@@ -685,19 +685,19 @@
      "H-t" 'switch-window))
 #+end_src
 
-* Chinese
+* 字体
 #+begin_src emacs-lisp
   (use-package cnfonts
-    :init
-    ;; (add-hook 'cnfonts-set-font-finish-hook '(lambda (fontsizes-list)
-    ;;                                            (set-fontset-font t 'unicode (font-spec :family "all-the-icons") nil 'append)))
-    (add-hook 'after-init-hook 'cnfonts-enable)
-    (setq cnfonts-use-face-font-rescale t
-          cnfonts-default-fontsize 22)
-    :config
-    (general-define-key
-     "s-=" 'cnfonts-increase-fontsize
-     "s--" 'cnfonts-decrease-fontsize))
+     :init
+     ;; (add-hook 'cnfonts-set-font-finish-hook '(lambda (fontsizes-list)
+     ;;                                            (set-fontset-font t 'unicode (font-spec :family "all-the-icons") nil 'append)))
+     (add-hook 'after-init-hook 'cnfonts-enable)
+     (setq cnfonts-use-face-font-rescale t
+           cnfonts-default-fontsize 22)
+     :config
+     (general-define-key
+      "s-=" 'cnfonts-increase-fontsize
+      "s--" 'cnfonts-decrease-fontsize))
 
   (defun private/emacs-module-header-root ()
     (let ((emacs-version (format "%d.%d.%d"
@@ -707,6 +707,13 @@
       (concat "/opt/homebrew/Cellar/emacs-plus@30/" emacs-version "/include"))
     )
 
+  (use-package fira-code-mode
+    :init
+    (global-fira-code-mode))
+#+end_src
+
+* Chinese
+#+begin_src emacs-lisp
   (use-package rime
     :init
     (setq default-input-method "rime"
