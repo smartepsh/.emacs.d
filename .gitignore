@@ -22,7 +22,7 @@ transient/
 bms
 .lsp-session*
 /pyim/dcache/
-/cnfonts
+/cnfonts/cnfonts.conf
 /magithub
 /tramp
 eln-cache/
