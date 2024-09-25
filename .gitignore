@@ -44,3 +44,4 @@ init_el.*
 elixir-ls
 forge-database-*
 .cache/
+/librime
