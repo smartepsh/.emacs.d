@@ -874,3 +874,16 @@
 #+begin_src emacs-lisp
   (org-babel-load-file (concat private/sub-config-directory "base.org"))
 #+end_src
+
+* 使用 Server Client 方式启动 emacs
+** 启动 frame
+使用 alfred workflow ，通过执行脚本的方式启动 frame 。注意，这个 frame 并没有初始化的时间。
+#+begin_src shell :tangle no
+  /usr/local/bin/emacsclient --socket-name=kenton --no-wait -c
+#+end_src
+** 关闭 frame
+这里有一个问题，默认的 =s-q= 快捷键是关闭 emacs ，这个行为会关闭 server ，影响我们这里的机制，所以需要重新定义。
+#+begin_src emacs-lisp
+  (general-define-key
+   "s-q" 'delete-frame)
+#+end_src
