@@ -45,3 +45,4 @@ elixir-ls
 forge-database-*
 .cache/
 /librime
+org-persist/
