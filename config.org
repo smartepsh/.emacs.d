@@ -458,7 +458,6 @@
   (use-package evil-collection
     :after (evil)
     :config
-    (message "This is evil collection")
     (evil-collection-init))
 #+end_src
 
