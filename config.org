@@ -141,7 +141,10 @@
 #+begin_src emacs-lisp
   (setq warning-minimum-level :error)
 #+end_src
-
+** 禁止鼠标中键
+#+begin_src emacs-lisp
+  (global-set-key (kbd "<mouse-2>") nil)
+#+end_src
 * 辅助代码、方法
 有一些辅助方法，之前存在于本文件中，但一般此类代码更新频率较低、代码量大，所以独立抽出文件管理。
 
