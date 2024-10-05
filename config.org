@@ -264,6 +264,56 @@
     )
 #+end_src
 
+
+** dashboard
+#+begin_src emacs-lisp
+  (use-package dashboard
+    :init
+    (add-hook 'dashboard-mode-hook (lambda () (setq-local mode-line-format nil)))
+    :config
+    (dashboard-modify-heading-icons '((agenda . "nf-oct-goal")
+                                      (projects . "nf-oct-project")
+                                      (recents   . "nf-oct-file_directory")))
+    (setq dashboard-items '((agenda    . 5)
+                            (projects  . 5)
+                            (recents   . 5))
+          dashboard-startupify-list '(;; dashboard-insert-banner
+                                      ;; dashboard-insert-newline
+                                      dashboard-insert-banner-title
+                                      ;; dashboard-insert-newline
+                                      ;; dashboard-insert-navigator
+                                      ;; dashboard-insert-newline
+                                      dashboard-insert-items
+                                      dashboard-insert-newline
+                                      dashboard-insert-init-info
+                                      )
+          dashboard-item-shortcuts '((recents   . "r")
+                                     (projects  . "p")
+                                     (agenda    . "a"))
+          dashboard-startup-banner 'official
+          dashboard-banner-logo-title "Welcome to Kenton's Emacs!"
+          dashboard-center-content t
+          dashboard-display-icons-p t
+          dashboard-icon-type 'nerd-icons
+          dashboard-set-heading-icons t
+          dashboard-set-file-icons t
+          dashboard-projects-backend 'projectile
+          dashboard-page-separator "\n\f\n"
+          )
+    (setq initial-buffer-choice (lambda ()
+                                  (get-buffer-create dashboard-buffer-name)
+                                  (dashboard-refresh-buffer)
+                                  )))
+  ;;(dashboard-setup-startup-hook))
+
+  ;;(message "%s" (dashboard-choose-banner 'logo))
+  ;; (image-type-available-p 'png)
+  ;; (cdr (assq 'png dynamic-library-alist))
+  (use-package page-break-lines
+    :defer t
+    :hook (dashboard-mode . page-break-lines-mode))
+#+end_src
+
 * 按键管理
 ** 绑定
 #+begin_src emacs-lisp
