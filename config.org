@@ -929,6 +929,12 @@
   (org-babel-load-file (concat private/sub-config-directory "base.org"))
 #+end_src
 
+
+* Programming
+#+begin_src emacs-lisp
+  (org-babel-load-file (concat private/sub-config-directory "prog.org"))
+#+end_src
+
 * 使用 Server Client 方式启动 emacs
 ** 启动 frame
 使用 alfred workflow ，通过执行脚本的方式启动 frame 。注意，这个 frame 并没有初始化的时间。

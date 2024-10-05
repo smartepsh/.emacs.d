@@ -1,0 +1,71 @@
+* Elixir
+虽说是主力语言，但配置并不算多。
+#+begin_src emacs-lisp
+  (use-package elixir-mode
+    :defer t
+    :config
+    ;; (add-hook 'elixir-mode-hook
+    ;; 	    (lambda() (add-hook 'before-save-hook 'elixir-format nil t)))
+
+    (defun +reset-mixfmt-args ()
+      (let* ((formatter-directory (locate-dominating-file default-directory ".formatter.exs"))
+             (formatter-file (concat formatter-directory ".formatter.exs")))
+        (if formatter-directory
+            (setq elixir-format-arguments (list "--dot-formatter" formatter-file))
+          (setq elixir-format-arguments nil))))
+
+    ;; (add-hook 'elixir-format-hook '+reset-mixfmt-args)
+    :general
+    (general-define-key
+     :keymaps '(elixir-mode)
+     "C-c C-c" 'elixir-format))
+
+  (use-package exunit
+    :defer t
+    :after elixir-mode
+    :config
+    :commands (exunit-verify-all
+               exunit-verify
+               exunit-verify-all-in-umbrella
+               exunit-verify-single
+               exunit-rerun
+               exunit-toggle-file-and-test)
+    :general
+    (general-define-key
+     :keymaps '(exunit-compilation-mode-map)
+     "SPC" nil)
+    (local-leader
+      "t" '(:ignore t :which-key "test")
+      "ta" 'exunit-verify-all
+      "tt" 'exunit-verify-single
+      "tb" 'exunit-verify
+      "tr" 'exunit-rerun
+      "tf" 'exunit-toggle-file-and-test))
+#+end_src
+* AppleScript
+做点自动化的操作，还是有好处的。只是又和 mac 加深了绑定。。。
+#+begin_src emacs-lisp
+  (use-package apples-mode
+    :defer t
+    :general
+    (general-define-key
+     :keymaps 'apples-mode-map
+     "C-c C-c" 'apples-run-region/buffer))
+#+end_src
+* 协作编程
+#+begin_src emacs-lisp
+  (use-package crdt
+    :defer t
+    :config
+    (setq crdt-ask-for-name nil))
+#+end_src
+
+* Web
+#+begin_src emacs-lisp
+  (use-package web-mode
+    :init
+    (setq web-mode-markup-indent-offset 2
+          web-mode-css-indent-offset 2
+          web-mode-code-indent-offset 2
+          web-mode-comment-style 2))
+#+end_src
