@@ -867,9 +867,9 @@
     :config
     (setq copilot-chat-frontend 'org)
     :general
-    (general-define-key
-     :keymaps 'override
-     "C-c C-c" 'copilot-chat-prompt-send)
+    ;; (general-define-key
+    ;;  :keymaps 'override
+    ;;  "C-c C-c" 'copilot-chat-prompt-send)
     )
 #+end_src
 
