@@ -274,8 +274,8 @@
     (dashboard-modify-heading-icons '((agenda . "nf-oct-goal")
                                       (projects . "nf-oct-project")
                                       (recents   . "nf-oct-file_directory")))
-    (setq dashboard-items '((agenda    . 5)
-                            (projects  . 5)
+    (setq dashboard-items '((agenda    . 10)
+                            (projects  . 10)
                             (recents   . 5))
           dashboard-startupify-list '(;; dashboard-insert-banner
                                       ;; dashboard-insert-newline
