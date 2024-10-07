@@ -10,6 +10,14 @@
 
 * 本体
 #+begin_src emacs-lisp
+    ;;    (applescript . t)
+    ;;    (org . t)
+    ;;    (haskell . t)
+    ;;    (lisp . t)
+    ;;    (plantuml . t)
+    ;;    (mermaid . t)
+    ;;    (racket . t)))
+    ;; (R . t)
   (use-package org
     :pin gnu
     :ensure nil
@@ -20,16 +28,8 @@
      'org-babel-load-languages
      '((emacs-lisp . t)
        (elixir . t)))
-    ;;    (applescript . t)
-    ;;    (org . t)
-    ;;    (haskell . t)
-    ;;    (lisp . t)
-    ;;    (plantuml . t)
-    ;;    (mermaid . t)
-    ;;    (racket . t)))
-    ;; (R . t)
     :config
-      ;;; auto display inline images on Org TAB cycle expand headlines.
+    ;;; auto display inline images on Org TAB cycle expand headlines.
     ;; (add-hook 'org-mode-hook 'scimax-src-keymap-mode)
     (defun shk-fix-inline-images ()
       (when org-inline-image-overlays
@@ -248,8 +248,8 @@ org-mode 用来干嘛呢？对吧？
 * 美观
 #+begin_src emacs-lisp
   (use-package org-modern
-    :init
-    (add-hook 'org-mode-hook 'global-org-modern-mode)
+  :defer t
+    :hook (org-mode . global-org-modern-mode)
     :config
     (setq org-pretty-entities t
           org-ellipsis " ☇"
