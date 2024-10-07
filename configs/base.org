@@ -248,7 +248,7 @@ org-mode 用来干嘛呢？对吧？
 * 美观
 #+begin_src emacs-lisp
   (use-package org-modern
-  :defer t
+    :defer t
     :hook (org-mode . global-org-modern-mode)
     :config
     (setq org-pretty-entities t
