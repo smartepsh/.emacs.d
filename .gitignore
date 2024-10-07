@@ -46,3 +46,4 @@ forge-database-*
 .cache/
 /librime
 org-persist/
+custom*
