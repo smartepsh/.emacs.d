@@ -79,6 +79,10 @@
     (interactive)
     (find-file "~/.emacs.d/config.org"))
 
+  (defun goto-prog-org ()
+    (interactive)
+    (find-file "~/.emacs.d/configs/prog.org"))
+
   (defun goto-base-org ()
     (interactive)
     (find-file "~/.emacs.d/configs/base.org"))
@@ -338,6 +342,7 @@
     (common-leader
       "fed" 'goto-configuration-org
       "fee" 'goto-base-org
+      "fep" 'goto-prog-org
       "SPC" 'execute-extended-command))
 #+end_src
 ** Evil
@@ -927,7 +932,6 @@
 #+begin_src emacs-lisp
   (org-babel-load-file (concat private/sub-config-directory "base.org"))
 #+end_src
-
 
 * Programming
 #+begin_src emacs-lisp
