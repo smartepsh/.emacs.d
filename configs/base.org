@@ -68,6 +68,7 @@
   (setq base-directory  (file-truename "~/KentonBase/")
         private/book-directory (concat base-directory "publications/")
         org-directory (concat base-directory "notes/")
+        agenda-file (concat org-directory "agenda.org")
         old-org-directory (concat base-directory "old-archives/"))
 #+end_src
 
@@ -77,10 +78,9 @@
            (org-roam-directory . "/Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/old-archives/")
            (org-roam-db-location . "/Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/old-archives/org-roam.db"))))
 #+end_src
-* Org Mode
-** Ebook Reader
+* Ebook Reader
 org-mode 用来干嘛呢？对吧？
-*** epub
+** epub
 #+begin_src emacs-lisp
   (use-package nov
     :mode ("\\.epub\\'" . nov-mode)
@@ -98,7 +98,7 @@ org-mode 用来干嘛呢？对吧？
     :config
     (add-hook 'nov-mode-hook 'nov-xwidget-inject-all-files))
 #+end_src
-*** DONE 设置翻页快捷键
+** DONE 设置翻页快捷键
 - State "DONE"       from "TODO"       [2021-11-14 Sun 21:55]
   检测当前是否有 nov buffer ，如果有，则执行 nov 翻页，否则执行 skim 翻页。
 
@@ -146,8 +146,8 @@ org-mode 用来干嘛呢？对吧？
         (skim-goto 1))))
 
 #+end_src
-** Helpers
-*** tab 循环展开图片
+* Helpers
+** tab 循环展开图片
 #+begin_src emacs-lisp
   ;;; Only display inline images under current subtree.
   (defun org-display-subtree-inline-images (&optional state)
@@ -186,7 +186,7 @@ org-mode 用来干嘛呢？对吧？
               (funcall hide-inline-images-local)))))))
 #+end_src
 
-*** 循环展开 properties
+** 循环展开 properties
 #+begin_src emacs-lisp
   (defun org-hide-properties ()
     "Hide all org-mode headline property drawers in buffer. Could be slow if it has a lot of overlays."
@@ -214,7 +214,7 @@ org-mode 用来干嘛呢？对吧？
       (org-hide-properties)))
 #+end_src
 
-*** mac 通知
+** mac 通知
 依赖于终端软件 =terminal-notifier= 。
 #+begin_src emacs-lisp
   (defun notify-osx (title message)
@@ -226,9 +226,13 @@ org-mode 用来干嘛呢？对吧？
                   "-mesage" message
                   "-activate" "org.gnu.Emacs"))
 #+end_src
-** Org-babel
-#+begin_src emacs-lisp :tangle no
+* Org-babel
+
+#+begin_src emacs-lisp
   (use-package ob-elixir :after org)
+#+end_src
+
+#+begin_src emacs-lisp :tangle no
   (use-package ox-gfm :after org)
   (use-package ob-applescript :after org)
   (use-package ob-racket
@@ -241,8 +245,7 @@ org-mode 用来干嘛呢？对吧？
     (setq ob-mermaid-cli-path "/opt/homebrew/bin/mmdc"))
 #+end_src
 
-** 美观
-有时候反而觉得原始状态挺好看。。。而且这个插件极度影响性能。。。所以先禁止掉。
+* 美观
 #+begin_src emacs-lisp
   (use-package org-modern
     :init
@@ -260,11 +263,13 @@ org-mode 用来干嘛呢？对吧？
           ;; 保持缩进，默认为 hide-leading ，会将各级 heading 对齐，并不是期待的效果。
           ;; org-modern-hide-stars "  "
           org-modern-hide-stars 'leading
+          org-modern-priority '((?A . "‼️")  ;; High priority
+                                (?B . "⚠️")  ;; Medium priority
+                                (?C . "️❕")) ;; Low priority
           org-modern-list
           '(;; (?- . "-")
             (?* . "•")
-            (?- . "‣")))
-    )
+            (?- . "‣"))))
 
   (use-package org-appear
     :defer t
@@ -275,9 +280,17 @@ org-mode 用来干嘛呢？对吧？
     (setq org-appear-autoemphasis t
           org-appear-autolinks t
           org-appear-autosubmarkers t))
+
+  (use-package org-sticky-header
+    :defer t
+    :hook (org-mode . org-sticky-header-mode)
+    :config
+    (setq org-sticky-header-full-path 'full
+          org-sticky-header-always-show-header t
+          org-sticky-header-prefix  "|| "))
 #+end_src
 
-** Citar & Bibtex
+* Citar & Bibtex
 #+begin_src emacs-lisp :tangle no
   (use-package citar
     :config
@@ -351,16 +364,16 @@ org-mode 用来干嘛呢？对吧？
     (setq citar-org-roam-note-title-template "${title}"
           citar-org-roam-capture-template-key "r"))
 #+end_src
-** skim with org-roam
+* skim with org-roam
 设置更加具有交互性的 skim 行为。探索中。。。想法 [[https://emacs-china.org/t/org-ref-integration-with-skim-app-update/4614/14][源自于此]] ，但这里的代码并不能成功运行，而且他是利用 skim 笔记在页面中的索引做导航的，所以干脆改为根据 note id 做导航吧。
 
-*** 资料数据库 Zotero
+** 资料数据库 Zotero
 在家庭网络环境中，有一台 calibredb 服务器保存了全量的发行物。但众所周知，本人一贯是“买过即看过”的忠实拥护者，所以里面的书籍，绝大多数都是只看了封面，那必然不配“污染”我的笔记环境。
 所以，我们会利用 Zotero 在本机来整理我们“阅读中”的资料。
 
 除发行物、论文外，Zotero 还可以抓取网页快照，非常适合资料的收集。并统一由 BetterBibtex 插件进行 bibtex 文件的导出，该 bibtex 文件会作为我们的 =资料数据库= 使用。
 
-*** 为 pdf 设置 citekey
+** 为 pdf 设置 citekey
 
 打开 pdf 有以下几个途径：
 1. 在 emacs 中通过 =citar-open= 方法选中对应的 pdf ，会通过 skim 打开；
@@ -376,7 +389,7 @@ org-mode 用来干嘛呢？对吧？
 2. 通过程序根据文件路径在 bibtex 文件中查找对应的 entry , 拿到 citekey
 3. 通过 Applescript 在 skim 中为 pdf 首页添加含有 citekey 的 note 记录。
 
-*** 创建 fleeting note
+** 创建 fleeting note
 
 针对 bibtex 中的每一个 entry ，我们都会创建一个对应的总笔记，用于集中与之相关的散笔记，和 fleeting 笔记，以供后续整理。
 
@@ -386,12 +399,12 @@ org-mode 用来干嘛呢？对吧？
 
 我们使用 alfred 的 workflow [[../Skim to org-roam.alfredworkflow]] 来整合流程。
 
-**** capture 模板
+*** capture 模板
 此处无法使用 file+olp target ，可能是个 bug ，参考[[https://github.com/org-roam/org-roam/issues/2199][该 issue]] 。
 
 具体代码见 [[*Org-roam][Org-roam]] 中的配置。
 
-**** protocol 配置
+*** protocol 配置
 #+begin_src emacs-lisp
   (defun skim-note-handler (data)
     (let ((body (private/get-data-from-plink data)))
@@ -414,7 +427,7 @@ org-mode 用来干嘛呢？对吧？
               body))))
 #+end_src
 
-*** 打开对应的 note org 文件
+** 打开对应的 note org 文件
 Note 文件一共分为 2 类：
 1. 与 bibtex entry 对应的总笔记
 2. 自己建立的各类分笔记
@@ -422,7 +435,7 @@ Note 文件一共分为 2 类：
 前者我们可以处理，后者仅通过 org-roam 处理。
 
 打开的情况分为两种：
-**** 在 skim 中仅打开文件，没有选中特定的 note
+*** 在 skim 中仅打开文件，没有选中特定的 note
 由 alfred 控制，通过 org-roam-ref-capture 创建/打开对应的 note 文件。 ref 为 citekey ，通过 pdf 首页的 note 获取。
 #+begin_src emacs-lisp :tangle no
   ;; 该值在后续代码中有设置，此处无需 tangle
@@ -434,11 +447,11 @@ Note 文件一共分为 2 类：
            :immediate-finish t
            :jump-to-captured t)))
 #+end_src
-**** 在 skim 中选中了某条特定的 note
+*** 在 skim 中选中了某条特定的 note
 
 通过读取 note 中设置的 org roam node id ，使用 emacsclient 直接打开。
 
-*** 打开 note 对应的 pdf 位置
+** 打开 note 对应的 pdf 位置
 
 每条记录对应的位置，都是一个 org roam node ，会设置一个 SKIM_LINK 的 property ，该链接可以直接在 skim 中打开到对应的 pdf 及位置。
 
@@ -496,7 +509,7 @@ Note 文件一共分为 2 类：
       (message "Error! No note.")))
 #+end_src
 
-*** 打开 skim 链接
+** 打开 skim 链接
 
 skim 链接只支持到 page 级别，无法定位 note 。
 
@@ -508,7 +521,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
   (org-link-set-parameters "skim" :follow 'private/follow-skim-link)
 #+end_src
 
-*** 创建 skim 链接
+** 创建 skim 链接
 
 按照设想，应该很少使用，但还是先处理掉。
 
@@ -544,7 +557,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
         (insert (org-make-link-string link (concat "P. " (match-string 1 link)))))))
 #+end_src
 
-*** TODO 打开 skim 书籍目录
+** TODO 打开 skim 书籍目录
 #+begin_src emacs-lisp
   (defun private/do-get-skim-toc (filepath)
     (let ((content (do-applescript (concat
@@ -636,7 +649,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
             (private/read-skim-toc-from-file filepath)
           (private/create-skim-toc-file key)))
 #+end_src
-** Org-roam
+* Org-roam
 查阅相关资料后，对于我这种没有知识整理，文档输出的人废物来说，org-ref 没什么大作用。。。
 计划使用 citar 和 skim 构建一个基于 pdf 文件的笔记系统。
 #+begin_src emacs-lisp
@@ -652,7 +665,6 @@ skim 链接只支持到 page 级别，无法定位 note 。
            (day (nth 2 first-day)))
       (concat (prefix-zero month) "-" (prefix-zero day))))
 
-  (first-day-of-this-week-str)
   (setq publication-bib (concat base-directory "publication_catelog.bib")
         zotero-bib (concat base-directory "zotero.bib")
         collections-bib (concat base-directory "collections.bib"))
@@ -706,6 +718,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
 
     (setq org-roam-completion-everywhere t
           org-roam-node-display-template "${directories:6} ${tags:16} ${title:100} ${backlinkscount:6}"
+          org-agenda-files `(,agenda-file)
           org-roam-capture-templates
           '(
             ("d" "new work node" plain "%?"
@@ -721,10 +734,6 @@ skim 链接只支持到 page 级别，无法定位 note 。
             ("w" "worklog" plain "* TODO ${title} :choiceform: \n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n %?"
              :target
              (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
-             :unnarrowed t)
-            ("f" "fleeting" plain "** TODO ${title}\n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n %?"
-             :target
-             (file+olp "%(concat org-directory \"fleeting.org\")" ("%<%Y>-W%<%W>/%(first-day-of-this-week-str)"))
              :unnarrowed t)
             ("n" "new node" plain "%?"
              :target
@@ -743,7 +752,13 @@ skim 链接只支持到 page 级别，无法定位 note 。
              :target
              (file+head "ref/@${citar-citekey}.org" "#+title: ${title}\n#+filetags: :Note:\n")
              :immediate-finish t
-             :unnarrowed t))
+             :unnarrowed t)
+            ("a" "Agenda Item" plain "** TODO ${title} \n SCHEDULED: %T\n"
+             :target
+             (file+olp "%(concat org-directory \"agenda.org\")" ("Fleeting TODOs"))
+             :unnarrowed t
+             :immediate-finish t)
+            )
           org-roam-capture-ref-templates '(
                                            ("n" "single note" plain "%?"
                                             :target
@@ -772,7 +787,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
                                                 (call-process "open" nil 0 nil "-a" "/Applications/Skim.app" fpath))))
 #+end_src
 
-*** Alternative to orb-note-actions
+** Alternative to orb-note-actions
 
 因为 orb-note-actions 默认模式没有快捷键，hydra 模式无法自定义快捷键，所以这里自己制作一个 hydra 菜单来替代他。
 #+begin_src emacs-lisp :tangle no
@@ -801,13 +816,13 @@ skim 链接只支持到 page 级别，无法定位 note 。
     ("c" (private/hydra-with-current-citekey 'private/open-skim-toc-in-new-buffer)  nil)
     ("q" nil nil))
 #+end_src
-** Org-clock
+* Org-clock
 #+begin_src emacs-lisp
   (setq org-clock-clocked-in-display nil
         org-clock-mode-line-total 'current)
 #+end_src
 
-** Org-pomodoro
+* Org-pomodoro
 番茄钟。但暂不使用。
 #+begin_src emacs-lisp :tangle no
   (use-package org-pomodoro
@@ -826,7 +841,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
               (lambda()
                 (notify-osx "Pomodoro Killed!" "One does not simply kill a pomodoro!"))))
 #+end_src
-** Org-download
+* Org-download
 #+begin_src emacs-lisp
   (use-package org-download
     :after org
@@ -840,13 +855,13 @@ skim 链接只支持到 page 级别，无法定位 note 。
           org-download-image-attr-list '("#+ATTR_HTML: :width 50% :align center"))
     (setq-default org-download-image-dir (concat org-directory "images/")))
 #+end_src
-** Toc-org
+* Toc-org
 #+begin_src emacs-lisp
   (use-package toc-org
     :init
     (add-hook 'org-mode-hook 'toc-org-mode))
 #+end_src
-** ox-hugo
+* ox-hugo
 #+begin_src emacs-lisp :tangle no
   (use-package ox-hugo
     :after ox
@@ -858,12 +873,12 @@ skim 链接只支持到 page 级别，无法定位 note 。
       (yas-expand "<mermaid"))
     )
 #+end_src
-** org-pandoc-import
+* org-pandoc-import
 #+begin_src emacs-lisp :tangle no
   (use-package org-pandoc-import
     :quelpa (org-pandoc-import :fetcher github :repo "tecosaur/org-pandoc-import" :branch "master" :files ("*.el" "filters" "preprocessors")))
 #+end_src
-** Org-media-note
+* Org-media-note
 使用了自己本地的修改，修改的内容是可以获取继承的 property ，可以播放父级下的视频。
 #+begin_src emacs-lisp :tangle no
   (use-package org-media-note
@@ -878,7 +893,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
           org-media-note-use-refcite-first t))
 #+end_src
 
-** 翻译
+* 翻译
 注意， =sdcv-dictionary-data-dir= 必须使用绝对地址。
 #+begin_src emacs-lisp :tangle no
   (use-package sdcv
@@ -904,7 +919,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
 
 #+RESULTS:
 
-** KeyBindings
+* KeyBindings
 整体规划 org-mode 的按键。涉及到默认按键更改、全局按键、org-mode 按键。
 #+begin_src emacs-lisp
   (setq special-org-roam-tags '("软考" "recite"))
@@ -1004,7 +1019,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
    [mouse-1] 'org-roam-visit-thing)
 #+end_src
 
-** pdf-tools
+* pdf-tools
 
 install =epdfinfo= server by run =pdf-tools-install .=
 
