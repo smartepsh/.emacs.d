@@ -163,9 +163,9 @@
 * 环境变量
 #+begin_src emacs-lisp
   (setq shell-file-name "/bin/zsh")
-  (use-package exec-path-from-shell
-    :config
-    (exec-path-from-shell-initialize))
+  ;; (use-package exec-path-from-shell
+  ;;   :config
+  ;;   (exec-path-from-shell-initialize))
 #+end_src
 * 外观
 ** modeline
