@@ -924,7 +924,7 @@
     :quelpa (copilot-chat :fetcher github :repo "chep/copilot-chat.el" :branch "master" :files ("*.el"))
     :config
     (setq copilot-chat-frontend 'org)
-    :general
+    ;;:general
     ;; (general-define-key
     ;;  :keymaps 'override
     ;;  "C-c C-c" 'copilot-chat-prompt-send)
@@ -935,11 +935,13 @@
 
 #+begin_src emacs-lisp
   (org-babel-load-file (concat private/sub-config-directory "base.org"))
+  (message "Load knowledge base configurations done!")
 #+end_src
 
 * Programming
 #+begin_src emacs-lisp
   (org-babel-load-file (concat private/sub-config-directory "prog.org"))
+  (message "Load programming configurations done!")
 #+end_src
 
 * 使用 Server Client 方式启动 emacs
