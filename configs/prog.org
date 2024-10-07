@@ -2,7 +2,10 @@
 虽说是主力语言，但配置并不算多。
 #+begin_src emacs-lisp
   (use-package elixir-ts-mode
-    :ensure nil
+    :defer t
+    :mode "\\.ex\\'"
+    :mode "\\.exs\\'"
+    :interpreter "elixir"
     )
   ;; (use-package elixir-mode
   ;;   :defer t
