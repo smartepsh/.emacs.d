@@ -26,8 +26,8 @@
        (lisp . t)
        (plantuml . t)
        (mermaid . t)
-       (racket . t)))
-    ;;(R . t)))
+       (racket . t)
+       (R . t)))
     :config
       ;;; auto display inline images on Org TAB cycle expand headlines.
     ;; (add-hook 'org-mode-hook 'scimax-src-keymap-mode)
@@ -162,7 +162,6 @@
 #+end_src
 
 * Org Mode
-
 ** Ebook Reader
 org-mode 用来干嘛呢？对吧？
 *** epub
@@ -742,8 +741,6 @@ skim 链接只支持到 page 级别，无法定位 note 。
         zotero-bib (concat base-directory "zotero.bib")
         collections-bib (concat base-directory "collections.bib"))
 
-  (use-package emacsql-sqlite-builtin)
-
   (use-package org-roam
     :init
     (add-hook 'after-init-hook 'org-roam-db-autosync-enable)
@@ -1143,4 +1140,19 @@ install =epdfinfo= server by run =pdf-tools-install .=
                              (org-noter--pretty-print-location location))))))))
     (with-eval-after-load 'pdf-annot
       (add-hook 'pdf-annot-activate-handler-functions 'org-noter-pdftools-jump-to-note)))
+#+end_src
+
+** paw
+#+begin_src emacs-lisp
+  (use-package focus
+    :defer t)
+  (use-package go-translate
+    :defer t)
+  (use-package paw
+    :defer t
+    :quelpa (paw :fetcher github :repo "chenyanming/paw" :branch "main")
+    :config
+    (setq paw-authorization-keys (plist-get (car (auth-source-search :host "eudic.net")) :api-key)))
+  (use-package gptel
+    :quelpa (gptel :fetcher github :repo "karthink/gptel" :branch "master"))
 #+end_src
