@@ -29,7 +29,12 @@
       "," 'lsp-bridge-find-def-return))
 #+end_src
 * Elixir
-虽说是主力语言，但配置并不算多。
+** lsp
+#+begin_src bash :tangle no
+  # under .emacs.d/lsp/
+  ln -s elixir-ls-v0.24.0/language_server.sh language_server.sh
+#+end_src
+** mode
 #+begin_src emacs-lisp
   (use-package elixir-ts-mode
     :ensure nil
