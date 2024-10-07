@@ -1,0 +1,8 @@
+# -*- mode: snippet -*-
+# name: rregex
+# key: rreg
+# --
+
+#+begin_src R :results replace value :post r-reg(regexp = *this*, text=\"$1\")
+  \"$0\"
+#+end_src

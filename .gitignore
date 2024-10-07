@@ -48,3 +48,4 @@ forge-database-*
 org-persist/
 custom*
 tree-sitter/
+.yas-compiled-snippets.el
