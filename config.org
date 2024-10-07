@@ -758,12 +758,16 @@
       "s--" 'cnfonts-decrease-fontsize))
 
   (defun private/emacs-module-header-root ()
-    (let ((emacs-version (format "%d.%d.%d"
-                                 emacs-major-version
-                                 emacs-minor-version
-                                 emacs-build-number)))
-      (concat "/opt/homebrew/Cellar/emacs-plus@30/" emacs-version "/include"))
-    )
+    (interactive)
+    (let* ((version-string (emacs-version))
+           (version-regex "\\([0-9]+\\)\\.\\([0-9]+\\)\\.\\([0-9]+\\)")
+           (match (string-match version-regex version-string))
+           (major (match-string 1 version-string))
+           (minor (match-string 2 version-string))
+           (build (match-string 3 version-string))
+           (formatted-version (format "%s.%s.%s" major minor build)))
+      (concat "/opt/homebrew/Cellar/emacs-plus@30/" emacs-version "/include")))
+
 
   (use-package fira-code-mode
     :init
