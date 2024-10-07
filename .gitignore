@@ -47,3 +47,4 @@ forge-database-*
 /librime
 org-persist/
 custom*
+tree-sitter/
