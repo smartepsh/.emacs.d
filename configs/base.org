@@ -44,6 +44,7 @@
     (org-babel-do-load-languages
      'org-babel-load-languages
      '((emacs-lisp . t)
+       (mermaid . t)
        (elixir . t)))
     :config
     ;;; auto display inline images on Org TAB cycle expand headlines.
@@ -230,19 +231,21 @@ org-mode 用来干嘛呢？对吧？
 
 #+begin_src emacs-lisp
   (use-package ob-elixir :after org)
+  ;; npm install -g @mermaid-js/mermaid-cli
+  (use-package ob-mermaid
+    :after org
+    :config
+    (setq ob-mermaid-cli-path "/opt/homebrew/bin/mmdc"))
+  (use-package ox-gfm :after org)
 #+end_src
 
 #+begin_src emacs-lisp :tangle no
-  (use-package ox-gfm :after org)
-  (use-package ob-applescript :after org)
-  (use-package ob-racket
-    :quelpa (ob-racket :fetcher github :repo "hasu/emacs-ob-racket" :branch "master")
-    :init
-    (setq ob-racket-default-lang "sicp")
-    :after org)
-  (use-package ob-mermaid :after org
-    :config
-    (setq ob-mermaid-cli-path "/opt/homebrew/bin/mmdc"))
+    (use-package ob-applescript :after org)
+    (use-package ob-racket
+      :quelpa (ob-racket :fetcher github :repo "hasu/emacs-ob-racket" :branch "master")
+      :init
+      (setq ob-racket-default-lang "sicp")
+      :after org)
 #+end_src
 
 * 美观

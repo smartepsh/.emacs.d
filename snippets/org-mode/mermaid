@@ -3,6 +3,5 @@
 # key: <mermaid
 # --
 
-#+begin_mermaid
-$0
-#+end_mermaid
+#+begin_src mermaid :file ../images/mermaids/$0
+#+end_src
