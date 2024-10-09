@@ -983,12 +983,28 @@ install =epdfinfo= server by run =pdf-tools-install .=
     (let ((stored-link (caar org-stored-links)))
       (if (null stored-link)
           (message "no stored link to insert.")
-          (call-interactively 'org-insert-last-stored-link)
-          (insert (concat "#+transclude: [[" stored-link "]]")))))
+        (call-interactively 'org-insert-last-stored-link)
+        (insert (concat "#+transclude: [[" stored-link "]]")))))
+
+  (defun org-transclusion-content-insert-add-overlay (beg end)
+    "Add fringe after transclusion."
+    (overlay-put (text-clone-make-overlay beg end (current-buffer))
+                 'line-prefix
+                 (org-transclusion-propertize-transclusion))
+    (overlay-put (text-clone-make-overlay beg end (current-buffer))
+                 'wrap-prefix
+                 (org-transclusion-propertize-transclusion)))
 
   (use-package org-transclusion
     :defer t
-    :commands org-transclusion-add)
+    :commands org-transclusion-add
+    :config
+    (add-hook 'org-transclusion-after-add-functions #'org-transclusion-content-insert-add-overlay)
+    (set-face-attribute
+     'org-transclusion-fringe nil
+     :foreground "gray50"
+     :background "gray50")
+    )
 #+end_src
 
 * TODO 预览脚注或者其他
