@@ -990,6 +990,51 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :defer t
     :commands org-transclusion-add)
 #+end_src
+
+* TODO 预览脚注或者其他
+可以预览链接（org-roam）或脚注。设置快捷键。
+#+begin_src emacs-lisp
+  (defun org-roam-tip ()
+    (interactive)
+    (save-excursion
+      (let* ((plist)
+             (link (org-element-context))
+             (id (org-element-property :path link))
+             (label (org-element-property :label link))
+             (mkr (ignore-errors (org-id-find id t)))
+             (content (plist-get (org-transclusion-content-org-marker mkr plist) :src-content))
+             (footnote (ignore-errors (buffer-substring-no-properties
+                                       (nth 1 (org-footnote-get-definition label))
+                                       (nth 2 (org-footnote-get-definition label))))))
+        (-posframe-tip (or content footnote))
+        )))
+#+transclude: [[:]]
+
+  (defun -posframe-tip (string)
+    "Show STRING using posframe-show."
+    (unless (and (require 'posframe nil t) (posframe-workable-p))
+      (error "Posframe not workable"))
+
+    (if string
+        (progn
+          (with-current-buffer (get-buffer-create "Org Roam Tip")
+            (let ((inhibit-read-only t))
+              (erase-buffer)
+              (insert string)
+              (goto-char (point-min))))
+          (posframe-show "Org Roam Tip"
+                         :left-fringe 8
+                         :right-fringe 8
+                         :internal-border-color (face-foreground 'default)
+                         :internal-border-width 1)
+          (unwind-protect
+              (push (read-event) unread-command-events)
+            (progn
+              (posframe-delete "Org Roam Tip")
+              (other-frame 0))))
+      (message "Nothing to look up")))
+#+end_src
+
 * agenda
 #+begin_src emacs-lisp :tangle no
   (use-package org-super-agenda)
