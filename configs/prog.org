@@ -66,6 +66,7 @@
      :keymaps '(exunit-compilation-mode-map)
      "SPC" nil)
     (local-leader
+      :keymaps 'exunit-mode-map
       "t" '(:ignore t :which-key "test")
       "ta" 'exunit-verify-all
       "tt" 'exunit-verify-single
