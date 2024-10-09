@@ -921,8 +921,84 @@ skim 链接只支持到 page 级别，无法定位 note 。
       "kf" 'sdcv-search-pointer))
 #+end_src
 
-#+RESULTS:
+* pdf-tools
 
+install =epdfinfo= server by run =pdf-tools-install .=
+
+#+begin_src emacs-lisp :tangle no
+  (use-package pdf-tools
+    :config
+    (setq pdf-view-selection-style 'glyph
+          pdf-view-use-imagemagick t)
+    (pdf-tools-install)
+    )
+
+  (use-package org-pdftools
+    :hook (org-mode . org-pdftools-setup-link))
+
+  (use-package org-noter
+    :config
+    ;; Your org-noter config ........
+    (require 'org-noter-pdftools))
+
+  (use-package org-noter-pdftools
+    :after org-noter
+    :config
+    ;; Add a function to ensure precise note is inserted
+    (defun org-noter-pdftools-insert-precise-note (&optional toggle-no-questions)
+      (interactive "P")
+      (org-noter--with-valid-session
+       (let ((org-noter-insert-note-no-questions (if toggle-no-questions
+                                                     (not org-noter-insert-note-no-questions)
+                                                   org-noter-insert-note-no-questions))
+             (org-pdftools-use-isearch-link t)
+             (org-pdftools-use-freepointer-annot t))
+         (org-noter-insert-note (org-noter--get-precise-info)))))
+
+    ;; fix https://github.com/weirdNox/org-noter/pull/93/commits/f8349ae7575e599f375de1be6be2d0d5de4e6cbf
+    (defun org-noter-set-start-location (&optional arg)
+      "When opening a session with this document, go to the current location.
+      With a prefix ARG, remove start location."
+      (interactive "P")
+      (org-noter--with-valid-session
+       (let ((inhibit-read-only t)
+             (ast (org-noter--parse-root))
+             (location (org-noter--doc-approx-location (when (called-interactively-p 'any) 'interactive))))
+         (with-current-buffer (org-noter--session-notes-buffer session)
+           (org-with-wide-buffer
+            (goto-char (org-element-property :begin ast))
+            (if arg
+                (org-entry-delete nil org-noter-property-note-location)
+              (org-entry-put nil org-noter-property-note-location
+                             (org-noter--pretty-print-location location))))))))
+    (with-eval-after-load 'pdf-annot
+      (add-hook 'pdf-annot-activate-handler-functions 'org-noter-pdftools-jump-to-note)))
+#+end_src
+
+* transclusion
+#+begin_src emacs-lisp
+  (defun private/insert-transclude-link ()
+    ;; like org-transclusion-make-from-link, insert the link then insert the transclusion link
+    (interactive)
+    (let ((stored-link (caar org-stored-links)))
+      (if (null stored-link)
+          (message "no stored link to insert.")
+          (call-interactively 'org-insert-last-stored-link)
+          (insert (concat "#+transclude: [[" stored-link "]]")))))
+
+  (use-package org-transclusion
+    :defer t
+    :commands org-transclusion-add)
+#+end_src
+* agenda
+#+begin_src emacs-lisp :tangle no
+  (use-package org-super-agenda)
+#+end_src
+** TODO TimeBlock
+#+begin_src emacs-lisp :tangle no
+  (use-package org-timeblock
+  :quelpa (org-timeblock :fetcher github :repo "ichernyshovvv/org-timeblock"))
+#+end_src
 * KeyBindings
 整体规划 org-mode 的按键。涉及到默认按键更改、全局按键、org-mode 按键。
 #+begin_src emacs-lisp
@@ -985,10 +1061,16 @@ skim 链接只支持到 page 级别，无法定位 note 。
     "ia" 'org-roam-alias-add
     "ir" 'org-roam-ref-add
     "it" 'org-roam-tag-add
+    "t" '(:ignore t :which-key "org-transclude")
+    "ta" 'org-transclusion-add
+    "td" 'org-transclusion-deactivate
+    "ti" 'private/insert-transclude-link
+    "tt" 'org-transclusion-make-from-link
     "l" '(:ignore t :which-key "link")
     ;; "lr" 'org-mac-skim-insert-page ;; skim
     ;; "ls"  'org-mac-safari-insert-frontmost-url ;; internet
     ;; "lf"  'org-mac-finder-insert-selected ;; finder
+    "lt" 'private/insert-transclude-link
     "ll" 'org-store-link
     "li" 'org-insert-last-stored-link)
 
@@ -1009,6 +1091,11 @@ skim 链接只支持到 page 级别，无法定位 note 。
    "r" 'org-roam-buffer-toggle
    "C-i" 'org-roam-node-insert
    "g" 'org-roam-graph
+   "t" '(:ignore t :which-key "org-transclude")
+   "t a" 'org-transclusion-add
+   "t d" 'org-transclusion-deactivate
+   "t i" 'private/insert-transclude-link
+   "t t" 'org-transclusion-make-from-link
    "i" '(:ignore t :which-key "add property")
    "i a" 'org-roam-alias-add
    "i r" 'org-roam-ref-add
@@ -1021,68 +1108,4 @@ skim 链接只支持到 page 级别，无法定位 note 。
   (general-define-key
    :keymaps 'org-roam-mode-map
    [mouse-1] 'org-roam-visit-thing)
-#+end_src
-
-* pdf-tools
-
-install =epdfinfo= server by run =pdf-tools-install .=
-
-#+begin_src emacs-lisp :tangle no
-  (use-package pdf-tools
-    :config
-    (setq pdf-view-selection-style 'glyph
-          pdf-view-use-imagemagick t)
-    (pdf-tools-install)
-    )
-
-  (use-package org-pdftools
-    :hook (org-mode . org-pdftools-setup-link))
-
-  (use-package org-noter
-    :config
-    ;; Your org-noter config ........
-    (require 'org-noter-pdftools))
-
-  (use-package org-noter-pdftools
-    :after org-noter
-    :config
-    ;; Add a function to ensure precise note is inserted
-    (defun org-noter-pdftools-insert-precise-note (&optional toggle-no-questions)
-      (interactive "P")
-      (org-noter--with-valid-session
-       (let ((org-noter-insert-note-no-questions (if toggle-no-questions
-                                                     (not org-noter-insert-note-no-questions)
-                                                   org-noter-insert-note-no-questions))
-             (org-pdftools-use-isearch-link t)
-             (org-pdftools-use-freepointer-annot t))
-         (org-noter-insert-note (org-noter--get-precise-info)))))
-
-    ;; fix https://github.com/weirdNox/org-noter/pull/93/commits/f8349ae7575e599f375de1be6be2d0d5de4e6cbf
-    (defun org-noter-set-start-location (&optional arg)
-      "When opening a session with this document, go to the current location.
-      With a prefix ARG, remove start location."
-      (interactive "P")
-      (org-noter--with-valid-session
-       (let ((inhibit-read-only t)
-             (ast (org-noter--parse-root))
-             (location (org-noter--doc-approx-location (when (called-interactively-p 'any) 'interactive))))
-         (with-current-buffer (org-noter--session-notes-buffer session)
-           (org-with-wide-buffer
-            (goto-char (org-element-property :begin ast))
-            (if arg
-                (org-entry-delete nil org-noter-property-note-location)
-              (org-entry-put nil org-noter-property-note-location
-                             (org-noter--pretty-print-location location))))))))
-    (with-eval-after-load 'pdf-annot
-      (add-hook 'pdf-annot-activate-handler-functions 'org-noter-pdftools-jump-to-note)))
-#+end_src
-
-* agenda
-#+begin_src emacs-lisp :tangle no
-  (use-package org-super-agenda)
-#+end_src
-** TODO TimeBlock
-#+begin_src emacs-lisp :tangle no
-  (use-package org-timeblock
-  :quelpa (org-timeblock :fetcher github :repo "ichernyshovvv/org-timeblock"))
 #+end_src
