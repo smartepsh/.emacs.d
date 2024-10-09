@@ -712,7 +712,7 @@
 #+begin_src emacs-lisp
   ;; emacs 根据这个设置判断是水平还是垂直划分窗口，默认为 160 。设置较小的值使其尽可能的默认垂直划分窗口
   ;; MacbookPro 16' 值为 140, MacbookAir 13' 值为 114 。
-  (setq split-width-threshold 114)
+  (setq split-width-threshold 96)
 #+end_src
 
 #+begin_src emacs-lisp
