@@ -50,3 +50,5 @@ custom*
 tree-sitter/
 .yas-compiled-snippets.el
 lsp/
+multisession/
+org-roam.db
