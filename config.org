@@ -563,6 +563,11 @@
                      (magit-find-file (plist-get info :id )
                                      (concat git-dir (plist-get info :filename))))))
                vc-msg-git-extra))))
+
+  (use-package forge
+    :defer t
+    :config
+      (push (list  "git.kenton.wang" nil "gitea.kenton.wang" forge-gitea-repository) forge-alist))
 #+end_src
 
 * Mini Buffer
