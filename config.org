@@ -163,9 +163,9 @@
 * 环境变量
 #+begin_src emacs-lisp
   (setq shell-file-name "/bin/zsh")
-  ;; (use-package exec-path-from-shell
-  ;;   :config
-  ;;   (exec-path-from-shell-initialize))
+  (use-package exec-path-from-shell
+    :config
+    (exec-path-from-shell-initialize))
 #+end_src
 * 外观
 ** modeline
@@ -831,7 +831,7 @@
 在 [[https://www.emacswiki.org/emacs/FlySpell][我的Wiki： Fly Spell]] 找到了自建词典的使用方法，见 =flyspell-learn-work-at-point= 方法。该方法会将收录的新词保存在 =~/.hunspell_en_US= 文件内，我会将该文件链接到 =.emacs.d= 项目中，方便同步。
 #+begin_src emacs-lisp
   (use-package flyspell
-    :ensure-system-package hunspell
+    ;;:ensure-system-package hunspell
     :hook (text-mode . flyspell-mode)
     :hook (prog-mode . flyspell-prog-mode)
     :init
