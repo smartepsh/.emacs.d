@@ -621,6 +621,9 @@
     (common-leader
       "/" 'consult-ripgrep))
 
+  (use-package color-rg
+    :quelpa (color-rg :fetcher github :repo "manateelazycat/color-rg" :branch "master" :files ("*")))
+
   (use-package embark
     :config
     (add-to-list 'display-buffer-alist
