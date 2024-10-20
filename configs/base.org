@@ -897,12 +897,14 @@ skim 链接只支持到 page 级别，无法定位 note 。
           org-media-note-use-refcite-first t))
 #+end_src
 
-* 翻译
-注意， =sdcv-dictionary-data-dir= 必须使用绝对地址。
+* Translation
+其中 ~sdcv~ 不再使用，转而使用 ~go-translate~ 。后者可以同时集成网络翻译及 sdcv 。
+
 #+begin_src emacs-lisp :tangle no
   (use-package sdcv
     :quelpa (sdcv :fetcher github :repo "manateelazycat/sdcv" :branch "master")
     :init
+    ;; 注意， =sdcv-dictionary-data-dir= 必须使用绝对地址。
     (setq sdcv-dictionary-data-dir (file-truename (concat  private/config-directory "dictionary/"))
           sdcv-program "/opt/homebrew/bin/sdcv")
     :config
@@ -919,6 +921,44 @@ skim 链接只支持到 page 级别，无法定位 note 。
       "ks" 'private/say-word-at-point
       "kk" 'sdcv-search-pointer+
       "kf" 'sdcv-search-pointer))
+#+end_src
+
+1. 通过 brew 安装 ~sdcv~
+2. 下载词库，并安装到 ~$HOME/.stardict/dic~ 目录
+3. 使用 ~sdcv -l~ 检查已安装的词典
+
+  #+begin_src emacs-lisp
+    ;; go-translate use it to send request by curl
+    (use-package plz)
+
+    (defun private/translation-key-binding ()
+      (let ((buf gt-posframe-pop-render-buffer))
+        (if (string-equal (buffer-name) buf)
+            (progn
+              (evil-local-set-key 'normal (kbd "q") `(lambda () (interactive) (posframe-delete ,buf)))
+              (evil-local-set-key 'normal (kbd "j") 'evil-scroll-line-down)
+              (evil-local-set-key 'normal (kbd "k") 'evil-scroll-line-up)))))
+
+    (use-package go-translate
+      :defer t
+      :commands gt-do-translate
+      :config
+      (add-hook 'gt-posframe-pop-render-init-hook 'private/translation-key-binding)
+      (setq gt-langs '(en zh)
+            ;; only cache the word
+            gt-default-cacher (gt-memory-cacher :if 'word)
+            gt-default-translator (gt-translator
+                                   :taker (gt-taker :langs '(en zh) :text 'word)
+                                   :engines (list
+                                             ;; (gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
+                                             (gt-stardict-engine :dict "Collins Cobuild English Dictionary" :exact t :if 'word)
+                                             (gt-stardict-engine :dict "Longman Dictionary of Contemporary English" :exact t :if 'word)
+                                             (gt-youdao-dict-engine :if 'not-word) (gt-google-engine :if 'not-word))
+                                   :render (gt-posframe-pop-render :frame-params (list :border-width 2 :border-color "gold4" :foreground-color "#A8DEDC" :background-color "#1D3557"))))
+      :general
+      (common-leader
+        "k" '(:igonre :which-key "translation")
+        "kk" 'gt-do-translate))
 #+end_src
 
 * pdf-tools
