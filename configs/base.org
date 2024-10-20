@@ -953,7 +953,8 @@ skim 链接只支持到 page 级别，无法定位 note 。
                                              ;; (gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Collins Cobuild English Dictionary" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Longman Dictionary of Contemporary English" :exact t :if 'word)
-                                             (gt-youdao-dict-engine :if 'not-word) (gt-google-engine :if 'not-word))
+                                             (gt-youdao-dict-engine)
+                                             (gt-google-engine :if 'not-word))
                                    :render (gt-posframe-pop-render :frame-params (list :border-width 2 :border-color "gold4" :foreground-color "#A8DEDC" :background-color "#1D3557"))))
       :general
       (common-leader
