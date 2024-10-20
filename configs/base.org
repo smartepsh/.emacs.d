@@ -1064,7 +1064,6 @@ install =epdfinfo= server by run =pdf-tools-install .=
                                        (nth 2 (org-footnote-get-definition label))))))
         (-posframe-tip (or content footnote))
         )))
-#+transclude: [[:]]
 
   (defun -posframe-tip (string)
     "Show STRING using posframe-show."
