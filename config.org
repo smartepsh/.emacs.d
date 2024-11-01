@@ -805,20 +805,22 @@
                                     rime-predicate-punctuation-after-ascii-p))
     (general-define-key
      :keymaps 'rime-mode-map
-     "C-`" 'rime-send-keybinding))
+     "C-`" 'rime-send-keybinding)
+    (general-define-key
+     "s-SPC" 'toggle-input-method))
 
   ;; 使用 key-echo 进行单修饰键触发（用于输入法切换）
-  (use-package key-echo
-    :quelpa (key-echo :fetcher github :repo "manateelazycat/key-echo" :branch "master" :files ("*"))
-    :config
-    (key-echo-enable)
-    (defun key-echo-shift-to-switch-input-method (key)
-      (interactive)
-      (when (string-equal key "Key.shift")
-        (if (string-equal current-input-method "rime")
-            (rime-inline-ascii)
-          (toggle-input-method))))
-    (setq key-echo-single-key-trigger-func 'key-echo-shift-to-switch-input-method))
+  ;; (use-package key-echo
+  ;;   :quelpa (key-echo :fetcher github :repo "manateelazycat/key-echo" :branch "master" :files ("*"))
+  ;;   :config
+  ;;   (key-echo-enable)
+  ;;   (defun key-echo-shift-to-switch-input-method (key)
+  ;;     (interactive)
+  ;;     (when (string-equal key "Key.shift")
+  ;;       (if (string-equal current-input-method "rime")
+  ;;           (rime-inline-ascii)
+  ;;         (toggle-input-method))))
+  ;;   (setq key-echo-single-key-trigger-func 'key-echo-shift-to-switch-input-method))
 #+end_src
 
 * 编辑相关
