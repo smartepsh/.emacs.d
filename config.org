@@ -581,7 +581,6 @@
       "fb" 'consult-buffer)
     (general-define-key
      :keymaps 'vertico-map
-     "?" 'minibuffer-completion-help
      "M-RET" 'minibuffer-force-complete-and-exit
      "M-TAB" 'minibuffer-complete))
 
