@@ -1,32 +1,79 @@
 * LSP
 #+begin_src emacs-lisp
-  (defun private/lsp-return ()
-    (interactive)
-    (acm-hide)
-    (newline))
+   (use-package eglot
+     :init
+     (add-hook 'prog-mode-hook 'eglot-ensure)
+     :config
+     (setq completion-category-overrides '((eglot (styles orderless))
+                                           (eglot-capf (styles orderless))))
+     (advice-add 'eglot-completion-at-point :around 'cape-wrap-buster)
+     :general
+     (common-leader
+       "." 'xref-find-definitions
+       "," 'xref-go-back))
 
-  (use-package lsp-bridge
-    :defer t
-    :quelpa (lsp-bridge :fetcher github :repo "manateelazycat/lsp-bridge" :branch "master" :files ("*"))
-    :init
-    (global-lsp-bridge-mode)
-    :config
-    (setq acm-fetch-candidate-doc-delay 1
-          acm-enable-doc nil
-          acm-enable-capf t
-          acm-enable-copilot nil
-          ;; "template-first-part-candidates"
-          acm-completion-backend-merge-order '("mode-first-part-candidates" "template-second-part-candidates" "mode-second-part-candidates"))
-    :general
-    (general-define-key
-     :keymaps 'acm-mode-map
-     [remap evil-complete-next] 'acm-select-next
-     [remap evil-complete-previous] 'acm-select-prev
-     "<return>" 'private/lsp-return
-     "<escape>" 'acm-hide)
-    (common-leader
-      "." 'lsp-bridge-find-def
-      "," 'lsp-bridge-find-def-return))
+   (use-package eglot-booster
+     :after eglot
+     :quelpa (eglot-booster :fetcher github :repo "jdtsmith/eglot-booster" :branch "main" :files ("*"))
+     :init
+     (defun lsp-booster--advice-json-parse (old-fn &rest args)
+       "Try to parse bytecode instead of json."
+       (or
+        (when (equal (following-char) ?#)
+          (let ((bytecode (read (current-buffer))))
+            (when (byte-code-function-p bytecode)
+              (funcall bytecode))))
+        (apply old-fn args)))
+     (advice-add (if (progn (require 'json)
+                            (fboundp 'json-parse-buffer))
+                     'json-parse-buffer
+                   'json-read)
+                 :around
+                 'lsp-booster--advice-json-parse)
+
+     (defun lsp-booster--advice-final-command (old-fn cmd &optional test?)
+       "Prepend emacs-lsp-booster command to lsp CMD."
+       (let ((orig-result (funcall old-fn cmd test?)))
+         (if (and (not test?)                             ;; for check lsp-server-present?
+                  (not (file-remote-p default-directory)) ;; see lsp-resolve-final-command, it would add extra shell wrapper
+                  lsp-use-plists
+                  (not (functionp 'json-rpc-connection))  ;; native json-rpc
+                  (executable-find "emacs-lsp-booster"))
+             (progn
+               (message "Using emacs-lsp-booster for %s!" orig-result)
+               (cons "emacs-lsp-booster" orig-result))
+           orig-result)))
+     (advice-add 'lsp-resolve-final-command :around 'lsp-booster--advice-final-command)
+     :config
+     (eglot-booster-mode))
+
+  ;;(defun private/lsp-return ()
+  ;;  (interactive)
+  ;;  (acm-hide)
+  ;;  (newline))
+
+  ;;(use-package lsp-bridge
+  ;;  :defer t
+  ;;  :quelpa (lsp-bridge :fetcher github :repo "manateelazycat/lsp-bridge" :branch "master" :files ("*"))
+  ;;  :init
+  ;;  (global-lsp-bridge-mode)
+  ;;  :config
+  ;;  (setq acm-fetch-candidate-doc-delay 1
+  ;;        acm-enable-doc nil
+  ;;        acm-enable-capf t
+  ;;        acm-enable-copilot nil
+  ;;        ;; "template-first-part-candidates"
+  ;;        acm-completion-backend-merge-order '("mode-first-part-candidates" "template-second-part-candidates" "mode-second-part-candidates"))
+  ;;  :general
+  ;;  (general-define-key
+  ;;   :keymaps 'acm-mode-map
+  ;;   [remap evil-complete-next] 'acm-select-next
+  ;;   [remap evil-complete-previous] 'acm-select-prev
+  ;;   "<return>" 'private/lsp-return
+  ;;   "<escape>" 'acm-hide)
+  ;;  (common-leader
+  ;;    "." 'lsp-bridge-find-def
+  ;;    "," 'lsp-bridge-find-def-return))
 #+end_src
 * Elixir
 ** lsp
