@@ -1102,8 +1102,10 @@ install =epdfinfo= server by run =pdf-tools-install .=
 #+end_src
 * Anki
 #+begin_src emacs-lisp
-    (use-package anki-editor
-      :quelpa (anki-editor :fetcher github :repo "anki-editor/anki-editor" :branch "master"))
+  (use-package anki-editor
+    :quelpa (anki-editor :fetcher github :repo "anki-editor/anki-editor" :branch "master")
+    :config
+    (setq anki-editor-allow-duplicates t))
 #+end_src
 * KeyBindings
 整体规划 org-mode 的按键。涉及到默认按键更改、全局按键、org-mode 按键。
