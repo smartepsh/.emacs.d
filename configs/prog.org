@@ -153,3 +153,12 @@
 #+begin_src emacs-lisp
   (use-package tree-sitter-langs)
 #+end_src
+
+* OpenSCAD
+#+begin_src emacs-lisp
+  (use-package scad-mode
+    :defer t
+    :config
+    (setq scad-command "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
+          scad-preview-colorscheme `("Cornfield" . "BeforeDawn")))
+#+end_src
