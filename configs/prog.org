@@ -162,3 +162,11 @@
     (setq scad-command "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
           scad-preview-colorscheme `("Cornfield" . "BeforeDawn")))
 #+end_src
+
+
+* Lisp
+
+** Racket
+#+begin_src emacs-lisp
+  (use-package geiser-racket)
+#+end_src
