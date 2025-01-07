@@ -723,25 +723,25 @@
 #+end_src
 
 #+begin_src emacs-lisp
-  (use-package eyebrowse
-    :defer t
-    :init
-    (add-hook 'after-init-hook 'eyebrowse-mode)
-    (setq eyebrowse-keymap-prefix "")
-    :config
-    (general-define-key
-     "H-1" 'eyebrowse-switch-to-window-config-1
-     "H-2" 'eyebrowse-switch-to-window-config-2
-     "H-3" 'eyebrowse-switch-to-window-config-3
-     "H-4" 'eyebrowse-switch-to-window-config-4
-     "H-5" 'eyebrowse-switch-to-window-config-5
-     "H-6" 'eyebrowse-switch-to-window-config-6
-     "H-7" 'eyebrowse-switch-to-window-config-7
-     "H-8" 'eyebrowse-switch-to-window-config-8
-     "H-9" 'eyebrowse-switch-to-window-config-9
-     "H-`" 'eyebrowse-rename-window-config
-     "H-q" 'eyebrowse-close-window-config
-     "s-t" 'eyebrowse-create-window-config))
+  ;; (use-package eyebrowse
+  ;;   :defer t
+  ;;   :init
+  ;;   (add-hook 'after-init-hook 'eyebrowse-mode)
+  ;;   (setq eyebrowse-keymap-prefix "")
+  ;;   :config
+  ;;   (general-define-key
+  ;;    "H-1" 'eyebrowse-switch-to-window-config-1
+  ;;    "H-2" 'eyebrowse-switch-to-window-config-2
+  ;;    "H-3" 'eyebrowse-switch-to-window-config-3
+  ;;    "H-4" 'eyebrowse-switch-to-window-config-4
+  ;;    "H-5" 'eyebrowse-switch-to-window-config-5
+  ;;    "H-6" 'eyebrowse-switch-to-window-config-6
+  ;;    "H-7" 'eyebrowse-switch-to-window-config-7
+  ;;    "H-8" 'eyebrowse-switch-to-window-config-8
+  ;;    "H-9" 'eyebrowse-switch-to-window-config-9
+  ;;    "H-`" 'eyebrowse-rename-window-config
+  ;;    "H-q" 'eyebrowse-close-window-config
+  ;;    "s-t" 'eyebrowse-create-window-config))
 
   (use-package switch-window
     :init
@@ -751,8 +751,33 @@
      "s-d" 'switch-window-then-split-right
      "s-[" 'windmove-left
      "s-]" 'windmove-right
-     "s-w" 'delete-window
      "H-t" 'switch-window))
+
+  (defun private/delete-window-or-tab ()
+    (interactive)
+    (if (length= (window-list) 1)
+        (tab-bar-close-tab)
+      (delete-window)))
+
+  (use-package vim-tab-bar
+    :defer t
+    :commands (tab-bar-new-tab)
+    :init
+    (setq tab-bar-show 1
+          tab-bar-tab-hints t)
+    :general
+    (general-define-key
+     "s-t" 'tab-bar-new-tab
+     "s-w" 'private/delete-window-or-tab
+     "s-1" (lambda () (interactive) (tab-bar-select-tab 1))
+     "s-2" (lambda () (interactive) (tab-bar-select-tab 2))
+     "s-3" (lambda () (interactive) (tab-bar-select-tab 3))
+     "s-4" (lambda () (interactive) (tab-bar-select-tab 4))
+     "s-5" (lambda () (interactive) (tab-bar-select-tab 5))
+     "s-6" (lambda () (interactive) (tab-bar-select-tab 6))
+     "s-7" (lambda () (interactive) (tab-bar-select-tab 7))
+     "s-8" (lambda () (interactive) (tab-bar-select-tab 8))
+     "s-9" (lambda () (interactive) (tab-bar-select-tab 9))))
 #+end_src
 
 * 字体
