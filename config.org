@@ -778,6 +778,11 @@
      "s-7" (lambda () (interactive) (tab-bar-select-tab 7))
      "s-8" (lambda () (interactive) (tab-bar-select-tab 8))
      "s-9" (lambda () (interactive) (tab-bar-select-tab 9))))
+
+  (use-package popwin
+    :defer t
+    :init
+    (add-hook 'after-init-hook 'popwin-mode))
 #+end_src
 
 * 字体
@@ -963,11 +968,13 @@
     :quelpa (copilot-chat :fetcher github :repo "chep/copilot-chat.el" :branch "master" :files ("*.el"))
     :config
     (setq copilot-chat-frontend 'org)
-    ;;:general
-    ;; (general-define-key
-    ;;  :keymaps 'override
-    ;;  "C-c C-c" 'copilot-chat-prompt-send)
-    )
+    :general
+    (general-define-key
+     :keymaps 'copilot-chat-prompt-mode-map
+     "s-<return>" 'copilot-chat-prompt-send)
+    (general-define-key
+     :keymaps 'copilot-chat-mode-map
+     "s-<return>" (lambda () (interactive) (popwin:popup-buffer "*Copilot-chat-prompt*"))))
 #+end_src
 
 * 知识库
