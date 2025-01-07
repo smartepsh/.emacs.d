@@ -85,25 +85,9 @@
 #+begin_src emacs-lisp
   (use-package elixir-ts-mode
     :ensure nil
-    )
-  ;; (use-package elixir-mode
-  ;;   :defer t
-  ;;   :config
-  ;;   ;; (add-hook 'elixir-mode-hook
-  ;;   ;; 	    (lambda() (add-hook 'before-save-hook 'elixir-format nil t)))
-
-  ;;   (defun +reset-mixfmt-args ()
-  ;;     (let* ((formatter-directory (locate-dominating-file default-directory ".formatter.exs"))
-  ;;            (formatter-file (concat formatter-directory ".formatter.exs")))
-  ;;       (if formatter-directory
-  ;;           (setq elixir-format-arguments (list "--dot-formatter" formatter-file))
-  ;;         (setq elixir-format-arguments nil))))
-
-  ;;   ;; (add-hook 'elixir-format-hook '+reset-mixfmt-args)
-  ;;   :general
-  ;;   (general-define-key
-  ;;    :keymaps '(elixir-mode)
-  ;;    "C-c C-c" 'elixir-format))
+    :config
+    (add-hook 'elixir-ts-mode-hook
+  	    (lambda () (add-hook 'before-save-hook 'eglot-format nil t))))
 
   (use-package exunit
     :defer t
