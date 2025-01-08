@@ -760,9 +760,8 @@
       (delete-window)))
 
   (use-package vim-tab-bar
-    :defer t
-    :commands (tab-bar-new-tab)
     :init
+    (vim-tab-bar-mode)
     (setq tab-bar-show 1
           tab-bar-tab-hints t)
     :general
