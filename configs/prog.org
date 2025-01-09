@@ -139,6 +139,14 @@
   (use-package tree-sitter-langs)
 #+end_src
 
+#+begin_src emacs-lisp
+  (use-package treesit-fold
+    :defer t
+    :quelpa (treesit-fold :fetcher github :repo "emacs-tree-sitter/treesit-fold" :branch "master")
+    :init
+    (global-treesit-fold-mode))
+#+end_src
+
 * OpenSCAD
 #+begin_src emacs-lisp
   (use-package scad-mode
