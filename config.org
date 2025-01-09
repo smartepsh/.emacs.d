@@ -561,13 +561,16 @@
                    (let* ((info vc-msg-previous-commit-info)
                           (git-dir (locate-dominating-file default-directory ".git")))
                      (magit-find-file (plist-get info :id )
-                                     (concat git-dir (plist-get info :filename))))))
+                                      (concat git-dir (plist-get info :filename))))))
                vc-msg-git-extra))))
 
   (use-package forge
     :defer t
     :config
-      (push (list  "git.kenton.wang" nil "gitea.kenton.wang" forge-gitea-repository) forge-alist))
+    (push (list  "git.kenton.wang" nil "gitea.kenton.wang" forge-gitea-repository) forge-alist))
+  (use-package magit-todos
+    :after magit
+    :config (magit-todos-mode 1))
 #+end_src
 
 * Mini Buffer
