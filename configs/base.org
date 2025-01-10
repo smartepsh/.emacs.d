@@ -35,15 +35,15 @@
     :config
     (setq ob-mermaid-cli-path "/opt/homebrew/bin/mmdc"))
   (use-package ox-gfm :after org)
+  (use-package ob-racket
+    :quelpa (ob-racket :fetcher github :repo "hasu/emacs-ob-racket" :branch "master")
+    :after org
+    :init
+    (setq ob-racket-default-lang "sicp"))
 #+end_src
 
 #+begin_src emacs-lisp :tangle no
     (use-package ob-applescript :after org)
-    (use-package ob-racket
-      :quelpa (ob-racket :fetcher github :repo "hasu/emacs-ob-racket" :branch "master")
-      :init
-      (setq ob-racket-default-lang "sicp")
-      :after org)
 #+end_src
 
 * 本体
