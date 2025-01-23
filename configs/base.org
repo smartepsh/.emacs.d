@@ -884,19 +884,17 @@ skim 链接只支持到 page 级别，无法定位 note 。
 #+end_src
 * Org-media-note
 使用了自己本地的修改，修改的内容是可以获取继承的 property ，可以播放父级下的视频。
-#+begin_src emacs-lisp :tangle no
+#+begin_src emacs-lisp
+  (use-package pretty-hydra)
   (use-package org-media-note
     :hook (org-mode .  org-media-note-mode)
     :quelpa (org-media-note :fetcher github :repo "yuchen-lea/org-media-note" :branch "master")
-    ;; :quelpa (org-media-note :fetcher file :path "~/Kenton/org-media-note")
-    :init
-    (setq org-media-note-use-org-ref nil
-          org-media-note-ref-key-field "Video_ID")
     :config
-    (setq org-media-note-screenshot-image-dir (concat org-directory "images/org-media/")
+    (setq org-media-note-use-org-ref nil
+          org-media-note-interface 'pretty-hydra
+          org-media-note-screenshot-image-dir (concat org-directory "images/org-media/")
           org-media-note-use-refcite-first t))
 #+end_src
-
 * Translation
 其中 ~sdcv~ 不再使用，转而使用 ~go-translate~ 。后者可以同时集成网络翻译及 sdcv 。
 
@@ -1150,7 +1148,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
    "C-c C-r" nil
    "C-c r" 'org-reveal
    "C-s-4" 'org-download-screenshot
-   "H-v" 'org-media-note-hydra/body
+   "H-v" 'org-media-note-show-interface
    "C-c ]" 'citar-insert-citation)
 
   (common-leader
