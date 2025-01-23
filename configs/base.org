@@ -885,13 +885,12 @@ skim 链接只支持到 page 级别，无法定位 note 。
 * Org-media-note
 使用了自己本地的修改，修改的内容是可以获取继承的 property ，可以播放父级下的视频。
 #+begin_src emacs-lisp
-  (use-package pretty-hydra)
   (use-package org-media-note
     :hook (org-mode .  org-media-note-mode)
     :quelpa (org-media-note :fetcher github :repo "yuchen-lea/org-media-note" :branch "master")
     :config
     (setq org-media-note-use-org-ref nil
-          org-media-note-interface 'pretty-hydra
+          org-media-note-interface 'transient
           org-media-note-screenshot-image-dir (concat org-directory "images/org-media/")
           org-media-note-use-refcite-first t))
 #+end_src
