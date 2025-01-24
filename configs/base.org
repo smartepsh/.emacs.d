@@ -1104,6 +1104,29 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :config
     (setq anki-editor-allow-duplicates t))
 #+end_src
+* Latex
+
+~brew install mactex~
+
+#+begin_src emacs-lisp
+  (use-package auctex
+    :defer t
+    :init
+    (setq org-preview-latex-image-directory (concat org-directory "images/latex/"))
+    (setq org-format-latex-options '(:foreground default :background default :scale 3.0 :html-foreground "Black" :html-background "Transparent" :html-scale 1.0 :matchers ("begin" "$1" "$" "$$" "\\(" "\\["))))
+  (use-package org-fragtog
+    ;; like org-modern, when cursor on fragment, edit it; left will render it.
+    :defer t
+    :hook (org-mode . org-fragtog-mode))
+  (use-package cdlatex
+    :defer t
+    :hook (org-mode . org-cdlatex-mode))
+#+end_src
+
+\begin{math}
+first 123
+\end{math}
+
 * KeyBindings
 整体规划 org-mode 的按键。涉及到默认按键更改、全局按键、org-mode 按键。
 #+begin_src emacs-lisp
