@@ -295,7 +295,7 @@ org-mode 用来干嘛呢？对吧？
 #+end_src
 
 * Citar & Bibtex
-#+begin_src emacs-lisp :tangle no
+#+begin_src emacs-lisp
   (use-package citar
     :config
     (defvar citar-indicator-files-icons
