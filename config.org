@@ -650,8 +650,11 @@
 * 自动补全
 #+begin_src emacs-lisp
   (use-package smartparens
+    :defer t
     :hook (prog-mode . smartparens-mode)
-    :hook (org-mode . smartparens-mode))
+    :hook (org-mode . smartparens-mode)
+    :config
+    (require 'smartparens-config))
 
   (use-package yasnippet
     :defer t
