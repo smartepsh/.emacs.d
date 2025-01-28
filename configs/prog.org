@@ -4,6 +4,8 @@
     :ensure nil
     :init
     (add-hook 'elixir-ts-mode-hook 'eglot-ensure)
+    ;; install.packages("languageserver")
+    (add-hook 'ess-r-mode-hook 'eglot-ensure)
     :config
     (setq completion-category-overrides '((eglot (styles orderless))
                                           (eglot-capf (styles orderless))))
@@ -162,4 +164,11 @@
 ** Racket
 #+begin_src emacs-lisp
   (use-package geiser-racket)
+#+end_src
+
+
+* R
+#+begin_src emacs-lisp
+  (use-package ess
+    :defer t)
 #+end_src
