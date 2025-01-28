@@ -285,13 +285,13 @@ org-mode 用来干嘛呢？对吧？
           org-appear-autolinks t
           org-appear-autosubmarkers t))
 
-  (use-package org-sticky-header
-    :defer t
-    :hook (org-mode . org-sticky-header-mode)
-    :config
-    (setq org-sticky-header-full-path 'full
-          org-sticky-header-always-show-header t
-          org-sticky-header-prefix  "|| "))
+  ;; (use-package org-sticky-header
+  ;;   :defer t
+  ;;   :hook (org-mode . org-sticky-header-mode)
+  ;;   :config
+  ;;   (setq org-sticky-header-full-path 'full
+  ;;         org-sticky-header-always-show-header t
+  ;;         org-sticky-header-prefix  "|| "))
 #+end_src
 
 * Citar & Bibtex
