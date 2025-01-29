@@ -6,7 +6,10 @@
     (add-hook 'elixir-ts-mode-hook 'eglot-ensure)
     ;; install.packages("languageserver")
     (add-hook 'ess-r-mode-hook 'eglot-ensure)
+    ;; (add-hook 'org-mode-hook 'eglot-ensure)
     :config
+    ;; (add-to-list 'eglot-server-programs
+    ;;       '((latex-mode tex-mode org-mode context-mode texinfo-mode bibtex-mode) . ("texlab")))
     (setq completion-category-overrides '((eglot (styles orderless))
                                           (eglot-capf (styles orderless))))
     (advice-add 'eglot-completion-at-point :around 'cape-wrap-buster)
@@ -158,14 +161,11 @@
           scad-preview-colorscheme `("Cornfield" . "BeforeDawn")))
 #+end_src
 
-
 * Lisp
-
 ** Racket
 #+begin_src emacs-lisp
   (use-package geiser-racket)
 #+end_src
-
 
 * R
 #+begin_src emacs-lisp
