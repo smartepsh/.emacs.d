@@ -1113,7 +1113,8 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :defer t
     :init
     (setq org-preview-latex-image-directory (concat org-directory "images/latex/")
-          org-format-latex-options (plist-put org-format-latex-options :scale 2.5)))
+          org-preview-latex-default-process 'dvisvgm
+          org-format-latex-options (plist-put org-format-latex-options :scale 2.0)))
   (use-package org-fragtog
     ;; like org-modern, when cursor on fragment, edit it; left will render it.
     :defer t
