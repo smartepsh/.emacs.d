@@ -847,6 +847,8 @@
           rime-show-preedit 'inline
           rime-disable-predicates '(rime-predicate-hydra-p
                                     rime-predicate-org-latex-mode-p
+                                    rime-predicate-prog-in-code-p
+                                    rime-predicate-punctuation-after-ascii-p))
     (general-define-key
      :keymaps 'rime-mode-map
      "C-`" 'rime-send-keybinding)
