@@ -1115,13 +1115,18 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :init
     (setq org-preview-latex-image-directory (concat org-directory "images/latex/")
           org-preview-latex-default-process 'dvisvgm
+          reftex-plug-into-AUCTeX t
           org-format-latex-options (plist-put org-format-latex-options :scale 2.0)))
+
   (use-package org-fragtog
     ;; like org-modern, when cursor on fragment, edit it; left will render it.
     :defer t
     :init
     (add-hook 'org-mode-hook 'org-latex-preview)
-    :hook (org-mode . org-fragtog-mode))
+    (add-hook 'org-mode-hook 'org-fragtog-mode)
+    :config
+    (setq org-fragtog-preview-delay 1))
+
   (use-package cdlatex
     :defer t
     :hook (org-mode . org-cdlatex-mode))
