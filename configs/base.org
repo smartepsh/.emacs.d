@@ -66,6 +66,7 @@
      'org-babel-load-languages
      '((emacs-lisp . t)
        (mermaid . t)
+       (racket . t)
        (elixir . t)))
     :config
     ;;; auto display inline images on Org TAB cycle expand headlines.
