@@ -1119,7 +1119,9 @@ install =epdfinfo= server by run =pdf-tools-install .=
     (setq org-preview-latex-image-directory (concat org-directory "images/latex/")
           org-preview-latex-default-process 'dvisvgm
           reftex-plug-into-AUCTeX t
-          org-format-latex-options (plist-put org-format-latex-options :scale 2.0)))
+          ;; org-latex-compiler "xelatex"
+          ;; org-latex-pdf-process '("xelatex %f")
+          org-format-latex-options (plist-put org-format-latex-options :scale 2.5)))
 
   (use-package org-fragtog
     ;; like org-modern, when cursor on fragment, edit it; left will render it.
@@ -1134,10 +1136,6 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :defer t
     :hook (org-mode . org-cdlatex-mode))
 #+end_src
-
-\begin{math}
-first 123
-\end{math}
 
 * KeyBindings
 整体规划 org-mode 的按键。涉及到默认按键更改、全局按键、org-mode 按键。
