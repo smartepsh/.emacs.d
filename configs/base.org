@@ -296,7 +296,10 @@ org-mode 用来干嘛呢？对吧？
 #+end_src
 
 * Citar & Bibtex
+=org-ref= 暂时用于 store 公式链接。其他用法待发掘。
 #+begin_src emacs-lisp
+  (use-package org-ref)
+
   (use-package citar
     :config
     (defvar citar-indicator-files-icons
