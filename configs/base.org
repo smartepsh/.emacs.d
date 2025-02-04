@@ -327,6 +327,27 @@ org-mode 用来干嘛呢？对吧？
   ;;         org-sticky-header-prefix  "|| "))
 #+end_src
 
+* BibLatex 管理
+** +资料数据库 Zotero+
+在家庭网络环境中，有一台 calibredb 服务器保存了全量的发行物。但众所周知，本人一贯是“买过即看过”的忠实拥护者，所以里面的书籍，绝大多数都是只看了封面，那必然不配“污染”我的笔记环境。
+
++所以，我们会利用 Zotero 在本机来整理我们“阅读中”的资料。+
+
++除发行物、论文外，Zotero 还可以抓取网页快照，非常适合资料的收集。并统一由 BetterBibtex 插件进行 bibtex 文件的导出，该 bibtex 文件会作为我们的 =资料数据库= 使用。+
+
+还是觉得 zetero 会受到一些限制，计划还是使用 ebib 自己维护吧 。
+
+** 资料数据库管理
+#+begin_src emacs-lisp
+  (setq zotero-bib (concat base-directory "zotero.bib")
+        collections-bib (concat base-directory "collections.bib"))
+
+  (use-package ebib
+    :config
+    (setq ebib-bibtex-dialect "biblatex"
+          ebib-preload-bib-files `(,collections-bib)))
+#+end_src
+
 * Citar & Bibtex
 +=org-ref= 暂时用于 store 公式链接。其他用法待发掘。+
 org-ref 仍然太重，还是使用 citar 。
@@ -402,24 +423,6 @@ org-ref 仍然太重，还是使用 citar 。
     (citar-org-roam-mode)
     (setq citar-org-roam-note-title-template "${title}"
           citar-org-roam-capture-template-key "r"))
-#+end_src
-
-* BibLatex 管理
-** +资料数据库 Zotero+
-在家庭网络环境中，有一台 calibredb 服务器保存了全量的发行物。但众所周知，本人一贯是“买过即看过”的忠实拥护者，所以里面的书籍，绝大多数都是只看了封面，那必然不配“污染”我的笔记环境。
-
-+所以，我们会利用 Zotero 在本机来整理我们“阅读中”的资料。+
-
-+除发行物、论文外，Zotero 还可以抓取网页快照，非常适合资料的收集。并统一由 BetterBibtex 插件进行 bibtex 文件的导出，该 bibtex 文件会作为我们的 =资料数据库= 使用。+
-
-还是觉得 zetero 会受到一些限制，计划还是使用 ebib 自己维护吧 。
-
-** 资料数据库管理
-#+begin_src emacs-lisp
-  (use-package ebib
-    :config
-    (setq ebib-bibtex-dialect "biblatex"
-          ebib-preload-bib-files `(,collections-bib)))
 #+end_src
 
 * skim with org-roam
@@ -717,10 +720,6 @@ skim 链接只支持到 page 级别，无法定位 note 。
            (day (nth 2 first-day)))
       (concat (prefix-zero month) "-" (prefix-zero day))))
 
-  (setq publication-bib (concat base-directory "publication_catelog.bib")
-        zotero-bib (concat base-directory "zotero.bib")
-        collections-bib (concat base-directory "collections.bib"))
-
   (use-package org-roam
     :init
     (add-hook 'after-init-hook 'org-roam-db-autosync-enable)
@@ -830,7 +829,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
 
   (use-package bibtex-completion
     :init
-    (setq bibtex-completion-bibliography `(,zotero-bib ,collections-bib))
+    (setq bibtex-completion-bibliography `(,collections-bib))
     :config
     (setq bibtex-completion-pdf-field "file"
           bibtex-completion-pdf-symbol "⌘"
@@ -1157,7 +1156,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
 ~brew install mactex~
 
 #+begin_src emacs-lisp
-  (setq org-preview-latex-image-directory (concat org-directory "images/latex/")
+  (setq org-preview-latex-image-directory (concat private/config-directory "temp/latex/")
         org-preview-latex-default-process 'dvisvgm
         org-format-latex-options (plist-put org-format-latex-options :scale 2.5)
         org-highlight-latex-and-related '(native latex entities)
