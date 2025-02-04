@@ -328,10 +328,9 @@ org-mode 用来干嘛呢？对吧？
 #+end_src
 
 * Citar & Bibtex
-=org-ref= 暂时用于 store 公式链接。其他用法待发掘。
++=org-ref= 暂时用于 store 公式链接。其他用法待发掘。+
+org-ref 仍然太重，还是使用 citar 。
 #+begin_src emacs-lisp
-  (use-package org-ref)
-
   (use-package citar
     :config
     (defvar citar-indicator-files-icons
@@ -369,7 +368,7 @@ org-mode 用来干嘛呢？对吧？
        :function 'citar-is-cited
        :padding "  "
        :tag "is:cited"))
-    (setq citar-bibliography `(,zotero-bib)
+    (setq citar-bibliography `(,collections-bib)
           org-cite-global-bibliography citar-bibliography
           org-cite-insert-processor 'citar
           org-cite-follow-processor 'citar
@@ -404,14 +403,27 @@ org-mode 用来干嘛呢？对吧？
     (setq citar-org-roam-note-title-template "${title}"
           citar-org-roam-capture-template-key "r"))
 #+end_src
+
+* BibLatex 管理
+** +资料数据库 Zotero+
+在家庭网络环境中，有一台 calibredb 服务器保存了全量的发行物。但众所周知，本人一贯是“买过即看过”的忠实拥护者，所以里面的书籍，绝大多数都是只看了封面，那必然不配“污染”我的笔记环境。
+
++所以，我们会利用 Zotero 在本机来整理我们“阅读中”的资料。+
+
++除发行物、论文外，Zotero 还可以抓取网页快照，非常适合资料的收集。并统一由 BetterBibtex 插件进行 bibtex 文件的导出，该 bibtex 文件会作为我们的 =资料数据库= 使用。+
+
+还是觉得 zetero 会受到一些限制，计划还是使用 ebib 自己维护吧 。
+
+** 资料数据库管理
+#+begin_src emacs-lisp
+  (use-package ebib
+    :config
+    (setq ebib-bibtex-dialect "biblatex"
+          ebib-preload-bib-files `(,collections-bib)))
+#+end_src
+
 * skim with org-roam
 设置更加具有交互性的 skim 行为。探索中。。。想法 [[https://emacs-china.org/t/org-ref-integration-with-skim-app-update/4614/14][源自于此]] ，但这里的代码并不能成功运行，而且他是利用 skim 笔记在页面中的索引做导航的，所以干脆改为根据 note id 做导航吧。
-
-** 资料数据库 Zotero
-在家庭网络环境中，有一台 calibredb 服务器保存了全量的发行物。但众所周知，本人一贯是“买过即看过”的忠实拥护者，所以里面的书籍，绝大多数都是只看了封面，那必然不配“污染”我的笔记环境。
-所以，我们会利用 Zotero 在本机来整理我们“阅读中”的资料。
-
-除发行物、论文外，Zotero 还可以抓取网页快照，非常适合资料的收集。并统一由 BetterBibtex 插件进行 bibtex 文件的导出，该 bibtex 文件会作为我们的 =资料数据库= 使用。
 
 ** 为 pdf 设置 citekey
 
@@ -818,7 +830,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
 
   (use-package bibtex-completion
     :init
-    (setq bibtex-completion-bibliography `(,zotero-bib))
+    (setq bibtex-completion-bibliography `(,zotero-bib ,collections-bib))
     :config
     (setq bibtex-completion-pdf-field "file"
           bibtex-completion-pdf-symbol "⌘"
@@ -1145,15 +1157,18 @@ install =epdfinfo= server by run =pdf-tools-install .=
 ~brew install mactex~
 
 #+begin_src emacs-lisp
+  (setq org-preview-latex-image-directory (concat org-directory "images/latex/")
+        org-preview-latex-default-process 'dvisvgm
+        org-format-latex-options (plist-put org-format-latex-options :scale 2.5)
+        org-highlight-latex-and-related '(native latex entities)
+
+        ;; org-latex-compiler "xelatex"
+        ;; org-latex-pdf-process '("xelatex %f")
+        )
   (use-package auctex
     :defer t
     :init
-    (setq org-preview-latex-image-directory (concat org-directory "images/latex/")
-          org-preview-latex-default-process 'dvisvgm
-          reftex-plug-into-AUCTeX t
-          ;; org-latex-compiler "xelatex"
-          ;; org-latex-pdf-process '("xelatex %f")
-          org-format-latex-options (plist-put org-format-latex-options :scale 2.5)))
+    (setq reftex-plug-into-AUCTeX t))
 
   (use-package org-fragtog
     ;; like org-modern, when cursor on fragment, edit it; left will render it.
