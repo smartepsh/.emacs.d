@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: name keyword
+# key: name
+# type: command
+# --
+(private/insert-name)

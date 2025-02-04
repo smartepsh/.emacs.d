@@ -249,6 +249,38 @@ org-mode 用来干嘛呢？对吧？
                   "-mesage" message
                   "-activate" "org.gnu.Emacs"))
 #+end_src
+
+** 自动插入 NAME 属性，方便公式引用
+
+#+begin_src emacs-lisp
+  (defun private/generate-random-text (length)
+    "Generate a random string of LENGTH."
+    (let ((charset "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+          (result ""))
+      (dotimes (_ length result)
+        (setq result (concat result (string (elt charset (random (length charset)))))))))
+
+  (defun private/get-current-date-mm-dd ()
+    "Return the current date as a string in the format 'mm-dd'."
+    (format-time-string "%m%d"))
+
+  (defun private/is-cursor-line-empty ()
+    "Check if the current cursor line is empty."
+    (interactive)
+    (save-excursion
+      (beginning-of-line)
+      (looking-at-p "^[[:space:]]*$")))
+
+  (defun private/insert-name ()
+    (interactive)
+    (let ((name (concat (private/get-current-date-mm-dd) "/" (private/generate-random-text 8))))
+      (if (private/is-cursor-line-empty)
+          (beginning-of-line)
+        (next-line))
+      (insert (concat "#+NAME: " name "\n"))))
+
+#+end_src
+
 * 美观
 #+begin_src emacs-lisp
   (use-package org-modern
