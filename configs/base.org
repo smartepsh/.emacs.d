@@ -3,9 +3,12 @@
 
 * 路径管理
 
-真实路径在 icloud 中。借由 icloud 实现云同步。
++真实路径在 icloud 中。借由 icloud 实现云同步。+
+因为被 icloud 用旧文件覆盖了新文件，决心放弃 icloud 存储，仅作备份。
+文件靠 rsync 到 icloud 做备份，和 git 跨设备同步。
 #+begin_src emacs-lisp
   (setq base-directory  (file-truename "~/KentonBase/")
+        base-temp-directory (concat base-directory "temp/")
         private/book-directory (concat base-directory "publications/")
         org-directory (concat base-directory "notes/")
         agenda-file (concat org-directory "agenda.org")
@@ -1164,7 +1167,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
 ~brew install mactex~
 
 #+begin_src emacs-lisp
-  (setq org-preview-latex-image-directory (concat private/config-directory "temp/latex/")
+  (setq org-preview-latex-image-directory (concat base-temp-directory "latex/")
         org-preview-latex-default-process 'dvisvgm
         org-format-latex-options (plist-put org-format-latex-options :scale 2.5)
         org-highlight-latex-and-related '(native latex entities)
