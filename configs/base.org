@@ -8,6 +8,7 @@
 文件靠 rsync 到 icloud 做备份，和 git 跨设备同步。
 #+begin_src emacs-lisp
   (setq base-directory  (file-truename "~/KentonBase/")
+        document-directory  (file-truename "~/KentonBase/documents")
         base-temp-directory (concat base-directory "temp/")
         private/book-directory (concat base-directory "publications/")
         org-directory (concat base-directory "notes/")
