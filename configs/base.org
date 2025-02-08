@@ -18,8 +18,8 @@
 为老的记录做个存档，进入该文件夹后依然可以进行搜索。
 #+begin_src emacs-lisp :tangle "/Users/smartepsh/KentonBase/old-archives/.dir-locals.el"
   ((nil . (
-           (org-roam-directory . "/Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/old-archives/")
-           (org-roam-db-location . "/Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/old-archives/org-roam.db"))))
+           (org-roam-directory . "/Users/smartepsh/KentonBase/old-archives/")
+           (org-roam-db-location . "/Users/smartepsh/KentonBase/old-archives/org-roam.db"))))
 #+end_src
 * 移除 org-mode
 移除 emacs 自带 org 。
