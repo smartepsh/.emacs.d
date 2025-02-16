@@ -81,6 +81,31 @@
   ;;    "." 'lsp-bridge-find-def
   ;;    "," 'lsp-bridge-find-def-return))
 #+end_src
+
+* Sideline
+#+begin_src emacs-lisp
+  (use-package sideline-eglot)
+  (use-package sideline-color)
+  (use-package sideline-eldoc
+    :config
+    (setq sideline-eldoc-documentation-max-line 15))
+  (use-package sideline
+    :init
+    (setq sideline-backends-left-skip-current-line t ; don't display on current line (left)
+          sideline-backends-right-skip-current-line t  ; don't display on current line (right)
+          sideline-order-left 'down                    ; or 'up
+          sideline-order-right 'up                     ; or 'down
+          sideline-format-left "%s   "                 ; format for left aligment
+          sideline-format-right "   %s"                ; format for right aligment
+          sideline-priority 100                        ; overlays' priority
+          sideline-display-backend-name t              ; display the backend name
+          sideline-force-display-if-exceeds t
+          sideline-backends-left '(sideline-color sideline-eldoc)
+          sideline-backends-right '(sideline-eglot)
+          )
+    (global-sideline-mode))
+#+end_src
+
 * Elixir
 ** lsp
 #+begin_src bash :tangle no
