@@ -38,27 +38,29 @@
 我们使用 [[https://github.com/jwiegley/use-package][jwiegley/use-package]] 进行 melpa 包管理，同时配合 [[https://github.com/quelpa/quelpa][quelpa/quelpa]] 进行源码包管理（含 github），并使用 [[https://github.com/Silex/package-utils][Silex/package-utils]] 提供 helper 方便使用。
 
 #+begin_src emacs-lisp
-  (setq package-native-compile nil
-        use-package-expand-minimally t
-        use-package-always-ensure t
-        package-enable-at-startup t
-        package-archives '(("melpa" . "https://melpa.org/packages/")
-                           ("nongnu"   . "https://elpa.nongnu.org/nongnu/")
-                           ("gnu"   . "https://elpa.gnu.org/packages/")))
+    (setq package-native-compile nil
+          use-package-expand-minimally t
+          use-package-always-ensure t
+          package-enable-at-startup t
+          package-archives '(("melpa" . "https://melpa.org/packages/")
+                             ("nongnu"   . "https://elpa.nongnu.org/nongnu/")
+                             ("gnu"   . "https://elpa.gnu.org/packages/")
+                             ( "jcs-elpa" . "https://jcs-emacs.github.io/jcs-elpa/packages/")))
 
-  (require 'use-package)
-  (use-package quelpa
-    :init
-    ;; disable update during quelpa initialized
-    (setq quelpa-update-melpa-p nil
-          quelpa-checkout-melpa-p t))
 
-  (use-package quelpa-use-package
-    :config
-    (quelpa-use-package-activate-advice))
+    (require 'use-package)
+    (use-package quelpa
+      :init
+      ;; disable update during quelpa initialized
+      (setq quelpa-update-melpa-p nil
+            quelpa-checkout-melpa-p t))
 
-  (use-package package-utils
-    :defer t)
+    (use-package quelpa-use-package
+      :config
+      (quelpa-use-package-activate-advice))
+
+    (use-package package-utils
+      :defer t)
 #+end_src
 * 基础配置
 ** 加速启动时间的技巧
