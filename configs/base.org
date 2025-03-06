@@ -779,7 +779,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
                            (org-roam-node-id node)))))
         (format "[%d]" count)))
 
-    (setq org-roam-completion-everywhere t
+    (setq org-roam-completion-everywhere nil
           org-roam-node-display-template "${directories:6} ${tags:16} ${title:100} ${backlinkscount:6}"
           org-agenda-files `(,agenda-file)
           org-roam-capture-templates
