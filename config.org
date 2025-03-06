@@ -997,6 +997,22 @@
      "s-<return>" (lambda () (interactive) (popwin:popup-buffer "*Copilot-chat-prompt*"))))
 #+end_src
 
+* DeepSeek
+#+begin_src emacs-lisp
+  (use-package gptel
+    ;; DeepSeek offers an OpenAI compatible API
+    :config
+    (setq gptel-model   'deepseek-chat
+          gptel-default-mode 'org-mode
+          gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
+                                           :host "api.deepseek.com"
+                                           :endpoint "/chat/completions"
+                                           :stream t
+                                           :key ""
+                                           :models '(deepseek-chat deepseek-coder)
+                                           )))
+#+end_src
+
 * 知识库
 
 #+begin_src emacs-lisp
