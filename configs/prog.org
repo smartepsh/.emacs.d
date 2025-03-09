@@ -82,10 +82,29 @@
   ;;    "," 'lsp-bridge-find-def-return))
 #+end_src
 
+
+* Flycheck
+#+begin_src emacs-lisp
+  (use-package flycheck
+    :defer t
+    :init
+    (add-hook 'after-init-hook 'global-flycheck-mode)
+    :config
+    ;; use sideline to show errors , not in minibuffer by default
+    (setq flycheck-display-errors-function nil))
+
+  (use-package flycheck-eglot
+    :defer t
+    :after (flycheck eglot)
+    :config
+    (global-flycheck-eglot-mode))
+#+end_src
+
 * Sideline
 #+begin_src emacs-lisp
   (use-package sideline-eglot)
   (use-package sideline-color)
+  (use-package sideline-flycheck :hook (flycheck-mode . sideline-flycheck-setup))
   (use-package sideline-eldoc
     :config
     (setq sideline-eldoc-documentation-max-line 15))
