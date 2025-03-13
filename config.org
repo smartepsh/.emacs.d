@@ -1013,6 +1013,26 @@
                                            )))
 #+end_src
 
+* Vterm
+#+begin_src emacs-lisp
+  (use-package vterm)
+#+end_src
+* Aider
+
+~brew install aider~
+
+#+begin_src emacs-lisp
+  (use-package aidermacs
+    :init
+    (setenv "DEEPSEEK_API_KEY" "")
+    :config
+    (setq aidermacs-use-architect-mode t
+          aidermacs-backend 'vterm
+          aidermacs-editor-model "deepseek/deepseek-chat"
+          aidermacs-architect-model "deepseek/deepseek-chat"
+          aidermacs-default-model "deepseek/deepseek-chat"))
+#+end_src
+
 * 知识库
 
 #+begin_src emacs-lisp
