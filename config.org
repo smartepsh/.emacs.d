@@ -66,8 +66,11 @@
 ** 加速启动时间的技巧
 通过设置最大垃圾回收大小，在启动过程中避免垃圾回收；在启动之后，设置为 300mb 以减少垃圾回收启动频率。
 #+begin_src emacs-lisp
-  (setq gc-cons-threshold most-positive-fixnum)
+  (setq gc-cons-threshold most-positive-fixnum
+        read-process-output-max (* 1024 1024)  ;; Better LSP performance
+        )
   (add-hook 'after-init-hook '(lambda () (setq gc-cons-threshold 31457280)))
+
 #+end_src
 ** 编译设置
 #+begin_src emacs-lisp
