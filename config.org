@@ -1008,7 +1008,7 @@
                                            :host "api.deepseek.com"
                                            :endpoint "/chat/completions"
                                            :stream t
-                                           :key ""
+                                           :key (getenv "DEEPSEEK_API_KEY")
                                            :models '(deepseek-chat deepseek-coder)
                                            )))
 #+end_src
@@ -1022,15 +1022,15 @@
 ~brew install aider~
 
 #+begin_src emacs-lisp
+  ;; api keys is in env
   (use-package aidermacs
-    :init
-    (setenv "DEEPSEEK_API_KEY" "")
     :config
     (setq aidermacs-use-architect-mode t
           aidermacs-backend 'vterm
           aidermacs-editor-model "deepseek/deepseek-chat"
           aidermacs-architect-model "deepseek/deepseek-chat"
           aidermacs-default-model "deepseek/deepseek-chat"))
+
 #+end_src
 
 * 知识库
