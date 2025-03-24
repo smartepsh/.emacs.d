@@ -991,14 +991,7 @@
     :defer t
     :quelpa (copilot-chat :fetcher github :repo "chep/copilot-chat.el" :branch "master" :files ("*.el"))
     :config
-    (setq copilot-chat-frontend 'org)
-    :general
-    (general-define-key
-     :keymaps 'copilot-chat-prompt-mode-map
-     "s-<return>" 'copilot-chat-prompt-send)
-    (general-define-key
-     :keymaps 'copilot-chat-mode-map
-     "s-<return>" (lambda () (interactive) (popwin:popup-buffer "*Copilot-chat-prompt*"))))
+    (setq copilot-chat-frontend 'org))
 #+end_src
 
 * DeepSeek
