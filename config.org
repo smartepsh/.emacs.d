@@ -833,10 +833,10 @@
            (formatted-version (format "%s.%s.%s" major minor build)))
       (concat "/opt/homebrew/Cellar/emacs-plus@30/" emacs-version "/include")))
 
-
-  (use-package fira-code-mode
-    :init
-    (global-fira-code-mode))
+  ;; It's cauased a bug on image-mode
+  ;; (use-package fira-code-mode
+  ;;   :init
+  ;;   (global-fira-code-mode))
 #+end_src
 
 * Chinese
