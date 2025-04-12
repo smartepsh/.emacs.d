@@ -44,6 +44,7 @@
     :after org
     :init
     (setq ob-racket-default-lang "sicp"))
+  (use-package ob-d2 :after org)
 #+end_src
 
 #+begin_src emacs-lisp :tangle no
@@ -71,6 +72,7 @@
      '((emacs-lisp . t)
        (mermaid . t)
        (racket . t)
+       (d2 . t)
        (elixir . t)))
     :config
     ;;; auto display inline images on Org TAB cycle expand headlines.
@@ -1193,6 +1195,13 @@ install =epdfinfo= server by run =pdf-tools-install .=
   (use-package cdlatex
     :defer t
     :hook (org-mode . org-cdlatex-mode))
+#+end_src
+* D2-Diagram
+
+~brew install d2~
+
+#+begin_src emacs-lisp
+  (use-package d2-mode)
 #+end_src
 
 * KeyBindings
