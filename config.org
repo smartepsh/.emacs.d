@@ -317,6 +317,10 @@
 
   ;;(message "%s" (dashboard-choose-banner 'logo))
   ;; (image-type-available-p 'png)
+  ;; (image-type-available-p 'svg)
+  ;; (auto-image-file-mode t)
+  ;; (setq imagemagick-enabled-types t)
+  ;; (setq imagemagick-render-command "inkscape")
   ;; (cdr (assq 'png dynamic-library-alist))
   (use-package page-break-lines
     :defer t
@@ -1011,7 +1015,7 @@
 #+end_src
 
 * Vterm
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package vterm)
 #+end_src
 * Aider
@@ -1032,7 +1036,7 @@
 
 * 知识库
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (org-babel-load-file (concat private/sub-config-directory "base.org"))
   (message "Load knowledge base configurations done!")
 #+end_src

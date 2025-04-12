@@ -1203,6 +1203,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
 
 #+begin_src emacs-lisp
   (use-package d2-mode)
+  ;; (setq image-use-external-converter 'convert)
 #+end_src
 
 * KeyBindings
