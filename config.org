@@ -817,7 +817,8 @@
     (add-hook 'after-init-hook 'popwin-mode)
     :config
     ;; do not popup *Org-Babel Error Output* buffer
-    (add-to-list 'popwin:special-display-config '(compilation-mode  :noselect t :height 0.0)))
+    (add-to-list 'popwin:special-display-config '(compilation-mode  :noselect t :height 0.0))
+    (add-to-list 'popwin:special-display-config '(grep-mode  :noselect nil :stick t)))
 #+end_src
 
 * 字体
