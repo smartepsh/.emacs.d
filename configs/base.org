@@ -45,6 +45,8 @@
     :init
     (setq ob-racket-default-lang "sicp"))
   (use-package ob-d2 :after org)
+  ;; display images automatically after org-babel
+  (add-hook 'org-babel-after-execute-hook 'org-display-inline-images)
 #+end_src
 
 #+begin_src emacs-lisp :tangle no
@@ -53,14 +55,13 @@
 
 * 本体
 #+begin_src emacs-lisp
-    ;;    (applescript . t)
-    ;;    (org . t)
-    ;;    (haskell . t)
-    ;;    (lisp . t)
-    ;;    (plantuml . t)
-    ;;    (mermaid . t)
-    ;;    (racket . t)))
-    ;; (R . t)
+  ;;    (applescript . t)
+  ;;    (org . t)
+  ;;    (haskell . t)
+  ;;    (lisp . t)
+  ;;    (plantuml . t)
+  ;;    (racket . t)))
+  ;; (R . t)
   (use-package org
     :pin gnu
     :ensure nil

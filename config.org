@@ -814,7 +814,10 @@
   (use-package popwin
     :defer t
     :init
-    (add-hook 'after-init-hook 'popwin-mode))
+    (add-hook 'after-init-hook 'popwin-mode)
+    :config
+    ;; do not popup *Org-Babel Error Output* buffer
+    (add-to-list 'popwin:special-display-config '(compilation-mode  :noselect t :height 0.0)))
 #+end_src
 
 * 字体
