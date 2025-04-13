@@ -323,6 +323,15 @@
     :hook (dashboard-mode . page-break-lines-mode))
 #+end_src
 
+
+** svg 显示
+
+使用 imagemagick 处理 svg 错误。退回到原生渲染。 [[https://github.com/d12frosted/homebrew-emacs-plus/issues/774][Related Issue]]
+
+#+begin_src emacs-lisp
+  (add-to-list 'imagemagick-types-inhibit 'SVG)
+#+end_src
+
 * 按键管理
 ** 绑定
 #+begin_src emacs-lisp
