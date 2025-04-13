@@ -34,6 +34,16 @@
     (message "no custom setting file!"))
 #+end_src
 
+** 使用 uv 管理的 python
+~brew install uv~
+~uv python install 3.12~
+~uv venv~
+~uv pip install xxx~
+
+#+begin_src emacs-lisp
+  (setq python-shell-interpreter (concat private/config-directory ".venv/bin/python3"))
+#+end_src
+
 * 包管理
 我们使用 [[https://github.com/jwiegley/use-package][jwiegley/use-package]] 进行 melpa 包管理，同时配合 [[https://github.com/quelpa/quelpa][quelpa/quelpa]] 进行源码包管理（含 github），并使用 [[https://github.com/Silex/package-utils][Silex/package-utils]] 提供 helper 方便使用。
 
@@ -875,17 +885,19 @@
      "s-SPC" 'toggle-input-method))
 
   ;; 使用 key-echo 进行单修饰键触发（用于输入法切换）
-  ;; (use-package key-echo
-  ;;   :quelpa (key-echo :fetcher github :repo "manateelazycat/key-echo" :branch "master" :files ("*"))
-  ;;   :config
-  ;;   (key-echo-enable)
-  ;;   (defun key-echo-shift-to-switch-input-method (key)
-  ;;     (interactive)
-  ;;     (when (string-equal key "Key.shift")
-  ;;       (if (string-equal current-input-method "rime")
-  ;;           (rime-inline-ascii)
-  ;;         (toggle-input-method))))
-  ;;   (setq key-echo-single-key-trigger-func 'key-echo-shift-to-switch-input-method))
+  (use-package key-echo
+    :quelpa (key-echo :fetcher github :repo "manateelazycat/key-echo" :branch "master" :files ("*"))
+    :init
+    (setq key-echo-python-command python-shell-interpreter)
+    :config
+    (key-echo-enable)
+    (defun key-echo-shift-to-switch-input-method (key)
+      (interactive)
+      (when (string-equal key "Key.shift")
+        (if (string-equal current-input-method "rime")
+            (rime-inline-ascii)
+          (toggle-input-method))))
+    (setq key-echo-single-key-trigger-func 'key-echo-shift-to-switch-input-method))
 #+end_src
 
 * 编辑相关
