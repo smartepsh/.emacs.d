@@ -1033,10 +1033,19 @@
                                            )))
 #+end_src
 
-* Vterm
+
+* eat
 #+begin_src emacs-lisp
-  (use-package vterm)
+  (use-package eat
+    :quelpa (eat :fetcher git
+              :url "https://codeberg.org/akib/emacs-eat"
+              :files ("*.el" ("term" "term/*.el") "*.texi"
+                      "*.ti" ("terminfo/e" "terminfo/e/*")
+                      ("terminfo/65" "terminfo/65/*")
+                      ("integration" "integration/*")
+                      (:exclude ".dir-locals.el" "*-tests.el"))))
 #+end_src
+
 * Aider
 
 ~brew install aider~
@@ -1046,7 +1055,7 @@
   (use-package aidermacs
     :config
     (setq aidermacs-use-architect-mode t
-          aidermacs-backend 'vterm
+          aidermacs-backend 'comint
           aidermacs-editor-model "deepseek/deepseek-chat"
           aidermacs-architect-model "deepseek/deepseek-chat"
           aidermacs-default-model "deepseek/deepseek-chat"))
