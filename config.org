@@ -766,6 +766,8 @@
      "s-]" 'windmove-right
      "H-t" 'switch-window))
 
+  (use-package hydra)
+
   (use-package windsize
     :config
     (defhydra hydra-resize (global-map "H-s")
@@ -1028,7 +1030,6 @@
                                            :models '(deepseek-chat deepseek-coder)
                                            )))
 #+end_src
-
 
 * eat
 #+begin_src emacs-lisp
