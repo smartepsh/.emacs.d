@@ -756,26 +756,6 @@
 #+end_src
 
 #+begin_src emacs-lisp
-  ;; (use-package eyebrowse
-  ;;   :defer t
-  ;;   :init
-  ;;   (add-hook 'after-init-hook 'eyebrowse-mode)
-  ;;   (setq eyebrowse-keymap-prefix "")
-  ;;   :config
-  ;;   (general-define-key
-  ;;    "H-1" 'eyebrowse-switch-to-window-config-1
-  ;;    "H-2" 'eyebrowse-switch-to-window-config-2
-  ;;    "H-3" 'eyebrowse-switch-to-window-config-3
-  ;;    "H-4" 'eyebrowse-switch-to-window-config-4
-  ;;    "H-5" 'eyebrowse-switch-to-window-config-5
-  ;;    "H-6" 'eyebrowse-switch-to-window-config-6
-  ;;    "H-7" 'eyebrowse-switch-to-window-config-7
-  ;;    "H-8" 'eyebrowse-switch-to-window-config-8
-  ;;    "H-9" 'eyebrowse-switch-to-window-config-9
-  ;;    "H-`" 'eyebrowse-rename-window-config
-  ;;    "H-q" 'eyebrowse-close-window-config
-  ;;    "s-t" 'eyebrowse-create-window-config))
-
   (use-package switch-window
     :init
     (setq switch-window-auto-resize-window t
@@ -785,6 +765,20 @@
      "s-[" 'windmove-left
      "s-]" 'windmove-right
      "H-t" 'switch-window))
+
+  (use-package windsize
+    :config
+    (defhydra hydra-resize (global-map "H-s")
+      "zoom"
+      ("d" windsize-right "right")
+      ("a" windsize-left "left")
+      ("w" windsize-up "up")
+      ("d" windsize-down "down")
+      ("l" windsize-right "right")
+      ("h" windsize-left "left")
+      ("k" windsize-up "up")
+      ("j" windsize-down "down")
+      ("q" nil "quit" :exit t)))
 
   (defun private/delete-window-or-tab ()
     (interactive)
@@ -821,16 +815,16 @@
      "s-8" (lambda () (interactive) (tab-bar-select-tab 8))
      "s-9" (lambda () (interactive) (tab-bar-select-tab 9))))
 
-     (use-package shackle
-       :init
-       (add-hook 'after-init-hook 'shackle-mode)
-       :config
-       (setq shackle-select-reused-windows t
-             shackle-rules '((compilation-mode :noselect t)
-                             (grep-mode :select t :popup t :align 'right)
-                             (debugger-mode :noselect t :popup t :size 0.3)
-                             (eat-mode :select t :popup t :size 0.5 :align 'right))
-             shackle-default-rule '(:select t)))
+  (use-package shackle
+    :init
+    (add-hook 'after-init-hook 'shackle-mode)
+    :config
+    (setq shackle-select-reused-windows t
+          shackle-rules '((compilation-mode :noselect t)
+                          (grep-mode :select t :popup t :align 'right)
+                          (debugger-mode :noselect t :popup t :size 0.3)
+                          (eat-mode :select t :popup t :size 0.5 :align 'right))
+          shackle-default-rule '(:select t)))
 #+end_src
 
 * 字体
