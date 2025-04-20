@@ -1041,8 +1041,14 @@
   (defun private/open-or-close-eat-at-point ()
     (interactive)
     (if (derived-mode-p 'eat-mode)
-        (delete-window)
+        (private/close-eat-buffer-by-status (current-buffer))
       (private/open-eat)))
+
+  (defun private/close-eat-buffer-by-status (buffer)
+    (let* ((process (get-buffer-process buffer)))
+      (if process
+          (delete-window)
+        (kill-buffer))))
 
   (defun private/open-eat ()
     (interactive)
@@ -1059,7 +1065,6 @@
       (if buffer
           (display-buffer buffer)
         (eat nil))))
-
 
   (use-package eat
     :general
