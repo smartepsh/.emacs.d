@@ -1061,6 +1061,8 @@
         (eat nil))))
 
   (use-package eat
+    :config
+    (setq eat-term-scrollback-size nil)
     :general
     (general-define-key
      "s-SPC" 'private/open-or-close-eat-at-point))
