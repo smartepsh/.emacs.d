@@ -1039,13 +1039,33 @@
 
 * eat
 #+begin_src emacs-lisp
+  (defun private/open-or-close-eat-at-point ()
+    (interactive)
+    (if (derived-mode-p 'eat-mode)
+        (delete-window)
+      (private/open-eat)))
+
   (defun private/open-eat ()
     (interactive)
     (if (projectile-project-p)
-        (eat-project)
-      (eat)))
+        (let* ((project-name (projectile-project-name))
+               (eat-buffer-name (concat "*eat-" project-name "*")))
+          (private/open-or-create-new-eat eat-buffer-name))
+      (eat nil)))
 
-  (use-package eat)
+  (defun private/open-or-create-new-eat (buffer-name)
+    (let* ((buffer (get-buffer buffer-name))
+           (default-directory (projectile-project-root))
+           (eat-buffer-name buffer-name))
+      (if buffer
+          (display-buffer buffer)
+        (eat nil))))
+
+
+  (use-package eat
+    :general
+    (general-define-key
+     "s-SPC" 'private/open-or-close-eat-at-point))
 #+end_src
 
 * Aider
