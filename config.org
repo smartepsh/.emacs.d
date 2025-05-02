@@ -822,7 +822,9 @@
     (add-hook 'after-init-hook 'shackle-mode)
     :config
     (setq shackle-select-reused-windows t
+          shackle-default-alignment 'right
           shackle-rules '((compilation-mode :noselect t)
+                          (exunit-compilation-mode :noselect t :other t :align 'right)
                           (grep-mode :select t :popup t :align 'right)
                           (debugger-mode :noselect t :popup t :size 0.3)
                           (eat-mode :select t :popup t :size 0.5 :align 'right))
