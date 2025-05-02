@@ -987,49 +987,6 @@
       "pl" 'projectile-switch-project))
 #+end_src
 
-* Copilot
-#+begin_src emacs-lisp
-  (use-package copilot
-    :defer t
-    :quelpa (copilot :fetcher github
-                     :repo "copilot-emacs/copilot.el"
-                     :branch "main"
-                     :files ("*.el"))
-    :init
-    (add-hook 'prog-mode-hook 'copilot-mode)
-    :config
-    (setq copilot-indent-offset-warning-disable t
-          copilot-max-char -1)
-    :general
-    (general-define-key
-     :states 'insert
-     :keymaps '(prog-mode-map acm-mode-map)
-     "\C-c \C-c" 'copilot-accept-completion
-     "\C-c \C-n" 'copilot-next-completion
-     "\C-c \C-p" 'copilot-previous-completion))
-
-  (use-package copilot-chat
-    :defer t
-    :quelpa (copilot-chat :fetcher github :repo "chep/copilot-chat.el" :branch "master" :files ("*.el"))
-    :config
-    (setq copilot-chat-frontend 'org))
-#+end_src
-
-* DeepSeek
-#+begin_src emacs-lisp
-  (use-package gptel
-    ;; DeepSeek offers an OpenAI compatible API
-    :config
-    (setq gptel-model   'deepseek-chat
-          gptel-default-mode 'org-mode
-          gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
-                                           :host "api.deepseek.com"
-                                           :endpoint "/chat/completions"
-                                           :stream t
-                                           :key (getenv "DEEPSEEK_API_KEY")
-                                           :models '(deepseek-chat deepseek-coder)
-                                           )))
-#+end_src
 
 * eat
 #+begin_src emacs-lisp
@@ -1069,7 +1026,52 @@
      "s-SPC" 'private/open-or-close-eat-at-point))
 #+end_src
 
-* Aider
+* AI
+** DeepSeek
+#+begin_src emacs-lisp
+  (use-package gptel
+    ;; DeepSeek offers an OpenAI compatible API
+    :config
+    (setq gptel-model   'deepseek-chat
+          gptel-default-mode 'org-mode
+          gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
+                                           :host "api.deepseek.com"
+                                           :endpoint "/chat/completions"
+                                           :stream t
+                                           :key (getenv "DEEPSEEK_API_KEY")
+                                           :models '(deepseek-chat deepseek-coder)
+                                           )))
+#+end_src
+
+** Copilot
+#+begin_src emacs-lisp
+  (use-package copilot
+    :defer t
+    :quelpa (copilot :fetcher github
+                     :repo "copilot-emacs/copilot.el"
+                     :branch "main"
+                     :files ("*.el"))
+    :init
+    (add-hook 'prog-mode-hook 'copilot-mode)
+    :config
+    (setq copilot-indent-offset-warning-disable t
+          copilot-max-char -1)
+    :general
+    (general-define-key
+     :states 'insert
+     :keymaps '(prog-mode-map acm-mode-map)
+     "\C-c \C-c" 'copilot-accept-completion
+     "\C-c \C-n" 'copilot-next-completion
+     "\C-c \C-p" 'copilot-previous-completion))
+
+  (use-package copilot-chat
+    :defer t
+    :quelpa (copilot-chat :fetcher github :repo "chep/copilot-chat.el" :branch "master" :files ("*.el"))
+    :config
+    (setq copilot-chat-frontend 'org))
+#+end_src
+
+** Aider
 
 ~brew install aider~
 
@@ -1083,6 +1085,40 @@
           aidermacs-architect-model "deepseek/deepseek-chat"
           aidermacs-default-model "deepseek/deepseek-chat"))
 
+#+end_src
+
+** MCP
+#+begin_src emacs-lisp
+  (use-package mcp
+    :defer t
+    :quelpa (mcp :fetcher github
+                 :repo "lizqwerscott/mcp.el"
+                 :branch "master"
+                 :files ("*.el"))
+    :config
+    (setq mcp-hub-servers '(
+                            ("local" . (:url "http://127.0.0.1:4000/sse"))
+                            ("github" . (
+                                         :command "/Users/smartepsh/Kenton/github-mcp-server/cmd/github-mcp-server/github-mcp-server"
+                                         :args ("stdio"))))))
+
+  (defun gptel-mcp-register-tool ()
+    (interactive)
+    (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
+      (mapcar #'(lambda (tool)
+                  (apply #'gptel-make-tool
+                         tool))
+              tools)))
+
+  (defun gptel-mcp-use-tool ()
+    (interactive)
+    (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
+      (mapcar #'(lambda (tool)
+                  (let ((path (list (plist-get tool :category)
+                                    (plist-get tool :name))))
+                    (push (gptel-get-tool path)
+                          gptel-tools)))
+              tools)))
 #+end_src
 
 * 知识库
