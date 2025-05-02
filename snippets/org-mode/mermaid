@@ -3,5 +3,6 @@
 # key: <mermaid
 # --
 
-#+begin_src mermaid :file ../images/mermaids/$0
+#+begin_src mermaid :file `(concat "../diagrams/" (format-time-string "%Y%m%d-%H%M%S") ".svg")`
+$0
 #+end_src
