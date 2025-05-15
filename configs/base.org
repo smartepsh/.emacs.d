@@ -1210,7 +1210,36 @@ install =epdfinfo= server by run =pdf-tools-install .=
 #+begin_src emacs-lisp
   (use-package d2-mode)
 #+end_src
+* Paw
+~uv pip install emacs-paw~
 
+[[https://github.com/chenyanming/paw/blob/main/ENGLISH.org][Configuration FLow]]
+
+#+begin_src emacs-lisp
+  (use-package svg-lib)
+  (use-package focus)
+  (use-package paw
+    :quelpa (paw :fetcher github :repo "chenyanming/paw" :files ("*") :branch "main")
+    :config
+    (setq paw-python-program python-shell-interpreter
+          paw-ecdict-db (expand-file-name "stardict.db" private/config-directory)
+          paw-online-word-servers '(eudic)
+          paw-authorization-keys (getenv "EUDIC_API_KEY")
+          paw-annotation-show-unknown-words-p t
+          paw-ecdict-frq 0 ;; all possible words, 0 no frq data
+          paw-ecdict-bnc 0 ;; all possible words, 0 no bnc data
+          paw-ecdict-tags "cet4 cet6 ielts toefl gre empty" ;; no easy words
+          paw-ecdict-oxford 0 ;; no easy words
+          paw-ecdict-collins-max-level 3 ;; no easy words
+          paw-ecdict-show-tags-p t
+          paw-ecdict-show-translation-p t
+          paw-ecdict-show-definition-p t
+          paw-ecdict-known-words-files `(,(expand-file-name "english.txt" base-directory))
+          paw-ecdict-default-known-words-file (expand-file-name "english.txt" base-directory)
+          paw-default-online-studylist "ID: 1747325746, Language: en, Name: Reading"
+          paw-add-online-word-without-asking t
+          ))
+#+end_src
 * KeyBindings
 整体规划 org-mode 的按键。涉及到默认按键更改、全局按键、org-mode 按键。
 #+begin_src emacs-lisp

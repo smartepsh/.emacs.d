@@ -989,7 +989,6 @@
       "pl" 'projectile-switch-project))
 #+end_src
 
-
 * eat
 #+begin_src emacs-lisp
   (defun private/open-or-close-eat-at-point ()
