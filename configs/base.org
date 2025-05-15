@@ -114,6 +114,10 @@
 org-mode 用来干嘛呢？对吧？
 ** epub
 #+begin_src emacs-lisp
+  (defun my-nov-font-setup ()
+    (face-remap-add-relative 'variable-pitch :family "LXGW WenKai Mono" :height 1.0))
+
+  (add-hook 'nov-mode-hook 'my-nov-font-setup)
   (use-package nov
     :mode ("\\.epub\\'" . nov-mode)
     :init
