@@ -1239,6 +1239,11 @@ install =epdfinfo= server by run =pdf-tools-install .=
           paw-default-online-studylist "ID: 1747325746, Language: en, Name: Reading"
           paw-add-online-word-without-asking t
           ))
+
+  (defun private/locate-package-dir (name)
+    (let* ((lib-path (locate-library name))
+           (pkg-path (file-name-directory lib-path)))
+      pkg-path))
 #+end_src
 * KeyBindings
 整体规划 org-mode 的按键。涉及到默认按键更改、全局按键、org-mode 按键。
