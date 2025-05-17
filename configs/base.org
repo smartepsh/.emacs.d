@@ -1219,7 +1219,9 @@ install =epdfinfo= server by run =pdf-tools-install .=
   (use-package svg-lib)
   (use-package focus)
   (use-package paw
+    :defer t
     :quelpa (paw :fetcher github :repo "chenyanming/paw" :files ("*") :branch "main")
+    :hook (nov-mode . paw-annotation-mode)
     :config
     (setq paw-python-program python-shell-interpreter
           paw-ecdict-db (expand-file-name "stardict.db" private/config-directory)
@@ -1238,6 +1240,10 @@ install =epdfinfo= server by run =pdf-tools-install .=
           paw-ecdict-default-known-words-file (expand-file-name "english.txt" base-directory)
           paw-default-online-studylist "ID: 1747325746, Language: en, Name: Reading"
           paw-add-online-word-without-asking t
+          paw-ecdict-show-translation-p t
+          paw-ecdict-show-definition-p t
+          paw-view-note-click-enable nil
+          paw-svg-enable t
           ))
 
   (defun private/locate-package-dir (name)
