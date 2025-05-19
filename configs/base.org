@@ -126,13 +126,13 @@ org-mode 用来干嘛呢？对吧？
     (clear-spc
       :keymaps 'nov-mode-map))
 
-  (use-package nov-xwidget
-    :quelpa (nov-xwidget :fetcher github :repo "chenyanming/nov-xwidget" :branch "main")
-    :after nov
-    :init
-    (setq nov-xwidget-header-function nil)
-    :config
-    (add-hook 'nov-mode-hook 'nov-xwidget-inject-all-files))
+  ;; (use-package nov-xwidget
+  ;;   :quelpa (nov-xwidget :fetcher github :repo "chenyanming/nov-xwidget" :branch "main")
+  ;;   :after nov
+  ;;   :init
+  ;;   (setq nov-xwidget-header-function nil)
+  ;;   :config
+  ;;   (add-hook 'nov-mode-hook 'nov-xwidget-inject-all-files))
 #+end_src
 ** DONE 设置翻页快捷键
 - State "DONE"       from "TODO"       [2021-11-14 Sun 21:55]
