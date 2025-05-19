@@ -1223,6 +1223,10 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :quelpa (paw :fetcher github :repo "chenyanming/paw" :files ("*") :branch "main")
     :hook (nov-mode . paw-annotation-mode)
     :config
+    (defun private/lookup-and-add-online-word ()
+      (interactive)
+      (paw-add-offline-word)
+      (paw-view-note))
     (setq paw-python-program python-shell-interpreter
           paw-ecdict-db (expand-file-name "stardict.db" private/config-directory)
           paw-online-word-servers '(eudic)
