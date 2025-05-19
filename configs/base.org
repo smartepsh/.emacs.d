@@ -1221,34 +1221,46 @@ install =epdfinfo= server by run =pdf-tools-install .=
   (use-package paw
     :defer t
     :quelpa (paw :fetcher github :repo "chenyanming/paw" :files ("*") :branch "main")
+    :commands (paw-view-note)
     :hook (nov-mode . paw-annotation-mode)
+    :init
+    (setq paw-say-word-p nil)
     :config
     (defun private/lookup-and-add-online-word ()
       (interactive)
       (paw-add-offline-word)
       (paw-view-note))
+    (when (bound-and-true-p paw-annotation-mode)
+      (paw-clear-annotation-overlay)
+      (paw-show-all-annotations)
+      (if paw-annotation-show-wordlists-words-p
+          (paw-focus-find-words :wordlist t))
+      (if paw-annotation-show-unknown-words-p
+          (paw-focus-find-words)))
     (setq paw-python-program python-shell-interpreter
           paw-ecdict-db (expand-file-name "stardict.db" private/config-directory)
           paw-online-word-servers '(eudic)
           paw-authorization-keys (getenv "EUDIC_API_KEY")
           paw-annotation-show-unknown-words-p t
-          paw-ecdict-frq 0 ;; all possible words, 0 no frq data
-          paw-ecdict-bnc 0 ;; all possible words, 0 no bnc data
-          paw-ecdict-tags "cet4 cet6 ielts toefl gre empty" ;; no easy words
+          paw-ecdict-frq 3000 ;; all possible words, 0 no frq data
+          paw-ecdict-bnc -1 ;; all possible words, 0 no bnc data
+          paw-ecdict-tags "ielts toefl gre" ;; no easy words
           paw-ecdict-oxford 0 ;; no easy words
           paw-ecdict-collins-max-level 3 ;; no easy words
           paw-ecdict-show-tags-p t
-          paw-ecdict-show-translation-p t
+          paw-ecdict-show-translation-p nil
           paw-ecdict-show-definition-p t
           paw-ecdict-known-words-files `(,(expand-file-name "english.txt" base-directory))
           paw-ecdict-default-known-words-file (expand-file-name "english.txt" base-directory)
           paw-default-online-studylist "ID: 1747325746, Language: en, Name: Reading"
           paw-add-online-word-without-asking t
-          paw-ecdict-show-translation-p t
-          paw-ecdict-show-definition-p t
           paw-view-note-click-enable nil
-          paw-svg-enable t
-          ))
+          paw-sdcv-program "/opt/homebrew/bin/sdcv"
+          paw-sdcv-dictionary-data-dir (expand-file-name ".stardict/dic" "~")
+          paw-sdcv-dictionary-list '("Collins Cobuild English Dictionary" "Longman Dictionary of Contemporary English")
+          paw-nerd-icons-icon-enable t
+          paw-annotation-read-only-enable t
+          paw-svg-enable nil))
 
   (defun private/locate-package-dir (name)
     (let* ((lib-path (locate-library name))
