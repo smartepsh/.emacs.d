@@ -1009,22 +1009,33 @@ skim 链接只支持到 page 级别，无法定位 note 。
       :commands gt-do-translate
       :config
       (add-hook 'gt-posframe-pop-render-init-hook 'private/translation-key-binding)
+      (setq gt-chatgpt-key (getenv "DEEPSEEK_API_KEY")
+            gt-chatgpt-host "https://api.deepseek.com"
+            gt-chatgpt-path "/chat/completions"
+            gt-chatgpt-model "deepseek-chat"
+            gt-chatgpt-temperature 0.7)
       (setq gt-langs '(en zh)
             ;; only cache the word
             gt-default-cacher (gt-memory-cacher :if 'word)
             gt-default-translator (gt-translator
                                    :taker (gt-taker :langs '(en zh) :text 'word)
                                    :engines (list
-                                             ;; (gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
+                                             (gt-youdao-dict-engine)
+                                             (gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Collins Cobuild English Dictionary" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Longman Dictionary of Contemporary English" :exact t :if 'word)
-                                             (gt-youdao-dict-engine)
-                                             (gt-google-engine :if 'not-word))
-                                   :render (gt-posframe-pop-render :frame-params (list :border-width 2 :border-color "gold4" :foreground-color "#A8DEDC" :background-color "#1D3557"))))
+                                             (gt-chatgpt-engine :stream t))
+                                   :render (gt-posframe-pop-render :frame-params (list
+                                                                                  :border-width 2
+                                                                                  :border-color (doom-color 'base5)
+                                                                                  :foreground-color (doom-color 'fg)
+                                                                                  :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9)
+                                                                                  ))))
       :general
       (common-leader
         "k" '(:igonre :which-key "translation")
         "kk" 'gt-do-translate))
+
 #+end_src
 
 * pdf-tools
