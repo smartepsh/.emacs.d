@@ -1183,6 +1183,33 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :config
     (setq anki-editor-allow-duplicates t))
 #+end_src
+
+* Annotation
+#+begin_src emacs-lisp
+  (use-package org-remark
+    :defer t
+    :init
+    (add-hook 'after-init-mode-hook 'org-remark-global-tracking-mode)
+    (add-hook 'info-mode-hook 'org-remark-info-mode)
+    (add-hook 'eww-mode-hook 'org-remark-eww-mode)
+    (add-hook 'nov-mode-hook 'org-remark-nov-mode)
+    :config
+    (defun private/remark-file-name ()
+      (concat org-directory "fleetings/" (file-name-base (org-remark-notes-file-name-function)) ".org"))
+    (setq org-remark-notes-file-name 'private/remark-file-name
+          org-remark-use-org-id t))
+  ;; :bind (;; :bind keyword also implicitly defers org-remark itself.
+  ;;        ;; Keybindings before :map is set for global-map. Adjust the keybinds
+  ;;        ;; as you see fit.
+  ;;        ("C-c n m" . org-remark-mark)
+  ;;        ("C-c n l" . org-remark-mark-line)
+  ;;        :map org-remark-mode-map
+  ;;        ("C-c n o" . org-remark-open)
+  ;;        ("C-c n ]" . org-remark-view-next)
+  ;;        ("C-c n [" . org-remark-view-prev)
+  ;;        ("C-c n r" . org-remark-remove)
+  ;;        ("C-c n d" . org-remark-delete)))
+#+end_src
 * Latex
 
 ~brew install mactex~
