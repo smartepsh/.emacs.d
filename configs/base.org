@@ -1196,8 +1196,13 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :config
     (defun private/remark-file-name ()
       (concat org-directory "fleetings/" (file-name-base (org-remark-notes-file-name-function)) ".org"))
+    (org-remark-create "yellow"
+                       '(:underline "gold" :background "98be65")
+                       '(CATEGORY "important"))
     (setq org-remark-notes-file-name 'private/remark-file-name
-          org-remark-use-org-id t))
+          org-remark-use-org-id t)
+    :custom-face
+    (org-remark-highlighter ((t (:underline "#51afef" :background "#6c3163")))))
   ;; :bind (;; :bind keyword also implicitly defers org-remark itself.
   ;;        ;; Keybindings before :map is set for global-map. Adjust the keybinds
   ;;        ;; as you see fit.
