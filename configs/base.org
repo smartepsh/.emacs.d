@@ -1380,8 +1380,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
     "rr" 'citar-open)
 
   (common-leader
-    "a" '(:ignore t :which-key "annotation")
-    "aa" 'private/org-remark-action/body)
+    "a" 'private/org-remark-action/body)
 
   (local-leader
     :keymaps 'org-mode-map
