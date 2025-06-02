@@ -1201,6 +1201,17 @@ install =epdfinfo= server by run =pdf-tools-install .=
                        '(CATEGORY "important"))
     (setq org-remark-notes-file-name 'private/remark-file-name
           org-remark-use-org-id t)
+
+  (defhydra private/org-remark-action (:exit t :color blue)
+    ("i" org-remark-mark "mark")
+    ("j" org-remark-next "next")
+    ("k" org-remark-prev "prev")
+    ("c" org-remark-change "change")
+    ("o" org-remark-open "open")
+    ("t" org-remark-toggle "toggle")
+    ("r" org-remark-remove "remove")
+    ("q" nil nil))
+
     :custom-face
     (org-remark-highlighter ((t (:underline "#51afef" :background "#6c3163")))))
   ;; :bind (;; :bind keyword also implicitly defers org-remark itself.
@@ -1367,6 +1378,10 @@ install =epdfinfo= server by run =pdf-tools-install .=
     "wf" 'private/org-roam-node-find-with-specific-tag
     "wi" 'private/org-roam-node-insert-with-specific-tag
     "rr" 'citar-open)
+
+  (common-leader
+    "a" '(:ignore t :which-key "annotation")
+    "aa" 'private/org-remark-action/body)
 
   (local-leader
     :keymaps 'org-mode-map
