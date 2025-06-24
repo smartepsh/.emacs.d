@@ -1007,6 +1007,10 @@ skim 链接只支持到 page 级别，无法定位 note 。
     (use-package go-translate
       :defer t
       :commands gt-do-translate
+      :init
+      (defun private/ai-translator (text lang)
+        (format "将下面文本翻译成 %s 并执行后续的操作(如果查询的是单词，给出词根、词性、同义词、反义词、常用短语和2个例句；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；如果是句子，不做额外动作):\n\n%s\n\n"
+                (alist-get lang gt-lang-codes) text))
       :config
       (add-hook 'gt-posframe-pop-render-init-hook 'private/translation-key-binding)
       (setq gt-chatgpt-key (getenv "DEEPSEEK_API_KEY")
@@ -1015,27 +1019,27 @@ skim 链接只支持到 page 级别，无法定位 note 。
             gt-chatgpt-model "deepseek-chat"
             gt-chatgpt-temperature 0.7)
       (setq gt-langs '(en zh)
-            ;; only cache the word
-            gt-default-cacher (gt-memory-cacher :if 'word)
+            gt-chatgpt-system-prompt "你是一个翻译助手，你需要对语言学习者提供完善的翻译辅助。"
+            gt-chatgpt-user-prompt-template 'private/ai-translator
             gt-default-translator (gt-translator
                                    :taker (gt-taker :langs '(en zh) :text 'word)
                                    :engines (list
+                                             (gt-chatgpt-engine)
                                              (gt-youdao-dict-engine)
+                                             (gt-stardict-engine :dict "牛津现代英汉双解词典" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Collins Cobuild English Dictionary" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Longman Dictionary of Contemporary English" :exact t :if 'word)
-                                             (gt-chatgpt-engine :stream t))
+                                             )
                                    :render (gt-posframe-pop-render :frame-params (list
                                                                                   :border-width 2
                                                                                   :border-color (doom-color 'base5)
                                                                                   :foreground-color (doom-color 'fg)
-                                                                                  :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9)
-                                                                                  ))))
+                                                                                  :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9)))))
       :general
       (common-leader
         "k" '(:igonre :which-key "translation")
         "kk" 'gt-do-translate))
-
 #+end_src
 
 * pdf-tools
