@@ -458,10 +458,10 @@
     (global-anzu-mode +1)
     (setq anzu-cons-mode-line-p nil))
 
-  (use-package evil-cleverparens
-    :defer t
-    :hook (lisp-interaction-mode . evil-cleverparens-mode)
-    :hook (emacs-lisp-mode . evil-cleverparens-mode))
+  ;; (use-package evil-cleverparens
+  ;;   :defer t
+  ;;   :hook (lisp-interaction-mode . evil-cleverparens-mode)
+  ;;   :hook (emacs-lisp-mode . evil-cleverparens-mode))
   (use-package evil-matchit
     :hook (prog-mode . evil-matchit-mode))
 
