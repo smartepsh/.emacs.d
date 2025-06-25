@@ -1082,9 +1082,9 @@
     :config
     (setq aidermacs-use-architect-mode t
           aidermacs-backend 'comint
-          aidermacs-editor-model "deepseek/deepseek-chat"
-          aidermacs-architect-model "deepseek/deepseek-chat"
-          aidermacs-default-model "deepseek/deepseek-chat"))
+          aidermacs-watch-files t
+          aidermacs-show-diff-after-change nil
+          aideremacs-default-mdoel "openai/claude-sonnet-4"))
 
 #+end_src
 
