@@ -1004,44 +1004,54 @@ skim 链接只支持到 page 级别，无法定位 note 。
               (evil-local-set-key 'normal (kbd "j") 'evil-scroll-line-down)
               (evil-local-set-key 'normal (kbd "k") 'evil-scroll-line-up)))))
 
+    (defun private/add-word-to-eudic (gt-translator)
+      (let* ((word (car (oref gt-translator text))))
+        (eudic-add-word-to-studylist word)))
+
     (use-package go-translate
       :defer t
       :commands gt-do-translate
-      :init
-      (defun private/ai-translator (text lang)
-        (format "将下面文本翻译成 %s 并执行后续的操作(如果查询的是单词，给出词根、词性、同义词、反义词、常用短语和2个例句；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；如果是句子，不做额外动作):\n\n%s\n\n"
-                (alist-get lang gt-lang-codes) text))
       :config
       (add-hook 'gt-posframe-pop-render-init-hook 'private/translation-key-binding)
-      (setq gt-chatgpt-key (getenv "DEEPSEEK_API_KEY")
-            gt-chatgpt-host "https://api.deepseek.com"
-            gt-chatgpt-path "/chat/completions"
-            gt-chatgpt-model "deepseek-chat"
-            gt-chatgpt-temperature 0.7)
       (setq gt-langs '(en zh)
-            gt-chatgpt-system-prompt "你是一个翻译助手，你需要对语言学习者提供完善的翻译辅助。"
+            gt-chatgpt-system-prompt "You are a translation assistant. You will returning the result with emacs org-mode format."
             gt-chatgpt-user-prompt-template 'private/ai-translator
             gt-default-translator (gt-translator
-                                   :taker (gt-taker :langs '(en zh) :text 'word)
+                                   :taker (gt-taker :langs '(en zh) :text 'word :then 'private/add-word-to-eudic)
                                    :engines (list
-                                             (gt-chatgpt-engine)
-                                             (gt-youdao-dict-engine)
+                                             (gt-chatgpt-engine :key (getenv "COPILOT_API_KEY") :host "https://api.githubcopilot.com" :path "/chat/completions" :model "gpt-4o" :temperature 0.7 :prompt "Explain word {{text}} and give tenses, parts of speech changes.")
+                                             (gt-chatgpt-engine :key (getenv "DEEPSEEK_API_KEY") :host "https://api.deepseek.com" :path "/chat/completions" :model "deepseek-chat" :temperature 0.7 :prompt "将下面文本翻译成 {{lang}} 并执行后续的操作(如果查询的是单词，给出词根、词性、同义词、反义词、常用短语和2个例句；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；如果是句子，不做额外动作)并以 org-mode 的格式返回结果: {{text}}")
+                                             ;;(gt-youdao-dict-engine)
                                              (gt-stardict-engine :dict "牛津现代英汉双解词典" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Collins Cobuild English Dictionary" :exact t :if 'word)
                                              (gt-stardict-engine :dict "Longman Dictionary of Contemporary English" :exact t :if 'word)
                                              )
-                                   :render (gt-posframe-pop-render :frame-params (list
-                                                                                  :border-width 2
-                                                                                  :border-color (doom-color 'base5)
-                                                                                  :foreground-color (doom-color 'fg)
-                                                                                  :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9)))))
+                                   :render (gt-buffer-render
+                                            :mode 'org-mode
+                                            )))
+      ;; (gt-posframe-pop-render :frame-params (list
+      ;;                    :border-width 2
+      ;;                   :border-color (doom-color 'base5)
+      ;;                  :foreground-color (doom-color 'fg)
+      ;;                 :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9)))))
       :general
       (common-leader
         "k" '(:igonre :which-key "translation")
         "kk" 'gt-do-translate))
 #+end_src
-
+* Eudic
+#+begin_src emacs-lisp
+  (use-package eudic
+  :defer t
+  :ensure nil
+  :commands (eudic-create-studylist eudic-delete-studylist eudic-refresh-studylists eudic-add-word-to-studylist)
+  :load-path "/Users/smartepsh/Kenton/eudic.el"
+  :config
+    (setq eudic-api-key (getenv "EUDIC_API_KEY")
+          eudic-default-studylist "133962088703401689")
+  )
+#+end_src
 * pdf-tools
 
 install =epdfinfo= server by run =pdf-tools-install .=
