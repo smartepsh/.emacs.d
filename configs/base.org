@@ -1043,14 +1043,13 @@ skim 链接只支持到 page 级别，无法定位 note 。
 * Eudic
 #+begin_src emacs-lisp
   (use-package eudic
-  :defer t
-  :ensure nil
-  :commands (eudic-create-studylist eudic-delete-studylist eudic-refresh-studylists eudic-add-word-to-studylist)
-  :load-path "/Users/smartepsh/Kenton/eudic.el"
-  :config
+    ;; :load-path "/Users/smartepsh/Kenton/eudic.el"
+    :quelpa (eudic :fetcher github :repo "smartepsh/eudic.el" :branch "master")
+    :defer t
+    :commands (eudic-create-studylist eudic-delete-studylist eudic-refresh-studylists eudic-add-word-to-studylist)
+    :config
     (setq eudic-api-key (getenv "EUDIC_API_KEY")
-          eudic-default-studylist "133962088703401689")
-  )
+          eudic-default-studylist "133962088703401689"))
 #+end_src
 * pdf-tools
 
