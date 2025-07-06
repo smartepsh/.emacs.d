@@ -1282,7 +1282,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
 
 [[https://github.com/chenyanming/paw/blob/main/ENGLISH.org][Configuration FLow]]
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package svg-lib)
   (use-package focus)
 
