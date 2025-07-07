@@ -1207,7 +1207,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
     (add-hook 'nov-mode-hook 'org-remark-nov-mode)
     :config
     (defun private/remark-file-name ()
-      (concat org-directory "fleetings/" (file-name-base (org-remark-notes-file-name-function)) ".org"))
+      (concat org-directory "remarks/" (file-name-base (org-remark-notes-file-name-function)) ".org"))
     (org-remark-create "yellow"
                        '(:underline "gold" :background "98be65")
                        '(CATEGORY "important"))
