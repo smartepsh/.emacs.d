@@ -1015,7 +1015,6 @@ skim 链接只支持到 page 级别，无法定位 note 。
       (add-hook 'gt-posframe-pop-render-init-hook 'private/translation-key-binding)
       (setq gt-langs '(en zh)
             gt-chatgpt-system-prompt "You are a translation assistant. You will returning the result with emacs org-mode format."
-            gt-chatgpt-user-prompt-template 'private/ai-translator
             gt-default-translator (gt-translator
                                    :taker (gt-taker :langs '(en zh) :text 'word :then 'private/add-word-to-eudic)
                                    :engines (list
