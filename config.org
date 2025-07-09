@@ -817,18 +817,41 @@
      "s-8" (lambda () (interactive) (tab-bar-select-tab 8))
      "s-9" (lambda () (interactive) (tab-bar-select-tab 9))))
 
-  (use-package shackle
+  (use-package popper
     :init
-    (add-hook 'after-init-hook 'shackle-mode)
-    :config
-    (setq shackle-select-reused-windows t
-          shackle-default-alignment 'right
-          shackle-rules '((compilation-mode :noselect t)
-                          (exunit-compilation-mode :noselect t :other t :align 'right)
-                          (grep-mode :select t :popup t :align 'right)
-                          (debugger-mode :noselect t :popup t :size 0.3)
-                          (eat-mode :select t :popup t :size 0.5 :align 'right))
-          shackle-default-rule '(:select t)))
+    (setq popper-display-function 'popper-select-popup-at-bottom
+          popper-window-height 20
+          popper-reference-buffers '(
+                                     "\\*Messages\\*"
+                                     "\\*Output\\*$"
+                                     "\\*Async Shell Command\\*"
+                                     "\\*gt-result\\*"
+                                     help-mode
+                                     eat-mode
+                                     exunit-compilation-mode
+                                     ;; grep-mode
+                                     compilation-mode))
+    (popper-mode t)
+    (popper-echo-mode t)
+    :general
+    (general-define-key
+     "s-SPC" 'popper-toggle
+     "s-<right>" 'popper-cycle
+     "s-<left>" 'popper-cycle-backwards
+     "<f5>" 'popper-toggle-type))
+
+  ;;(use-package shackle
+  ;;  :init
+  ;;  (add-hook 'after-init-hook 'shackle-mode)
+  ;;  :config
+  ;;  (setq shackle-select-reused-windows t
+  ;;        shackle-default-alignment 'right
+  ;;        shackle-rules '((compilation-mode :noselect t)
+  ;;                        (exunit-compilation-mode :noselect t :other t :align 'right)
+  ;;                        (grep-mode :select t :popup t :align 'right)
+  ;;                        (debugger-mode :noselect t :popup t :size 0.3)
+  ;;                        (eat-mode :select t :popup t :size 0.5 :align 'right))
+  ;;        shackle-default-rule '(:select t)))
 #+end_src
 
 * 字体
@@ -1021,10 +1044,7 @@
 
   (use-package eat
     :config
-    (setq eat-term-scrollback-size nil)
-    :general
-    (general-define-key
-     "s-SPC" 'private/open-or-close-eat-at-point))
+    (setq eat-term-scrollback-size nil))
 #+end_src
 
 * AI
