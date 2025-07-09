@@ -71,6 +71,7 @@
     (org-babel-do-load-languages
      'org-babel-load-languages
      '((emacs-lisp . t)
+       (sql . t)
        (mermaid . t)
        (racket . t)
        (d2 . t)
