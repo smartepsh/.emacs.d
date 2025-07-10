@@ -1019,17 +1019,16 @@ skim 链接只支持到 page 级别，无法定位 note 。
             gt-default-translator (gt-translator
                                    :taker (gt-taker :langs '(en zh) :text 'word :then 'private/add-word-to-eudic)
                                    :engines (list
-                                             (gt-chatgpt-engine :key (getenv "COPILOT_API_KEY") :host "https://api.githubcopilot.com" :path "/chat/completions" :model "gpt-4o" :temperature 0.7 :prompt "Explain word {{text}} and give tenses, parts of speech changes.")
-                                             (gt-chatgpt-engine :key (getenv "DEEPSEEK_API_KEY") :host "https://api.deepseek.com" :path "/chat/completions" :model "deepseek-chat" :temperature 0.7 :prompt "将下面文本翻译成 {{lang}} 并执行后续的操作(如果查询的是单词，给出词根、词性、同义词、反义词、常用短语和2个例句；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；如果是句子，不做额外动作)并以 org-mode 的格式返回结果: {{text}}")
+                                             (gt-chatgpt-engine :key (getenv "COPILOT_API_KEY") :host "https://api.githubcopilot.com" :path "/chat/completions" :model "gpt-4o" :temperature 0.7 :prompt "Explain word {{text}} and give tenses, parts of speech changes. Returns result with org-mode format." :stream t)
+                                             (gt-chatgpt-engine :key (getenv "DEEPSEEK_API_KEY") :host "https://api.deepseek.com" :path "/chat/completions" :model "deepseek-chat" :temperature 0.7 :prompt "将下面文本翻译成 {{lang}} 并执行后续的操作(如果查询的是单词，给出词根、词性、同义词、反义词、常用短语和2个例句；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；如果是句子，不做额外动作)并以 org-mode 的格式返回结果: {{text}}" :stream t)
                                              ;;(gt-youdao-dict-engine)
                                              (gt-stardict-engine :dict "牛津现代英汉双解词典" :exact t :if 'word)
-                                             (gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
-                                             (gt-stardict-engine :dict "Collins Cobuild English Dictionary" :exact t :if 'word)
-                                             (gt-stardict-engine :dict "Longman Dictionary of Contemporary English" :exact t :if 'word)
+                                             ;;(gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
+                                             ;;(gt-stardict-engine :dict "Collins Cobuild English Dictionary" :exact t :if 'word)
+                                             ;;(gt-stardict-engine :dict "Longman Dictionary of Contemporary English" :exact t :if 'word)
                                              )
                                    :render (gt-buffer-render
-                                            :mode 'org-mode
-                                            )))
+                                            :mode 'org-mode)))
       ;; (gt-posframe-pop-render :frame-params (list
       ;;                    :border-width 2
       ;;                   :border-color (doom-color 'base5)
