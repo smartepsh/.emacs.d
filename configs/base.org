@@ -8,11 +8,10 @@
 文件靠 rsync 到 icloud 做备份，和 git 跨设备同步。
 #+begin_src emacs-lisp
   (setq base-directory  (expand-file-name "~/KentonBase/")
-        document-directory  (expand-file-name "documents" base-directory)
+        document-directory  (expand-file-name "books/" base-directory)
         base-temp-directory (expand-file-name "temp/" base-directory)
         org-directory (expand-file-name "notes/" base-directory)
         agenda-file (expand-file-name "agenda.org" org-directory)
-        private/book-directory (expand-file-name "Books/" base-directory)
         old-org-directory (expand-file-name "old-archives/" base-directory))
 #+end_src
 
@@ -359,6 +358,9 @@ org-mode 用来干嘛呢？对吧？
   (use-package ebib
     :config
     (setq ebib-bibtex-dialect "biblatex"
+          ebib-link-file-path-type 'absolute
+          ;; to save file with absolute path, for citar use.
+          ebib-truncate-file-names nil
           ebib-preload-bib-files `(,collections-bib)))
 #+end_src
 
@@ -419,6 +421,8 @@ org-ref 仍然太重，还是使用 citar 。
           citar-open-note-functions '(orb-citar-edit-note)
           citar-file-open-functions '(("epub" . find-file) (t . citar-file-open-external))
           citar-notes-paths `(,org-directory)
+          citar-library-paths `(,document-directory)
+          citar-library-paths-recursive t
           citar-indicators (list citar-indicator-files-icons
                                  citar-indicator-links-icons
                                  citar-indicator-notes-icons
