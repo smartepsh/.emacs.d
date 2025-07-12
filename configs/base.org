@@ -930,13 +930,6 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :defer t
     :hook (org-mode . org-cdlatex-mode))
 #+end_src
-* D2-Diagram
-
-~brew install d2~
-
-#+begin_src emacs-lisp
-  (use-package d2-mode)
-#+end_src
 * Paw
 ~uv pip install emacs-paw~
 
