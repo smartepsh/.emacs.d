@@ -895,7 +895,8 @@
   (use-package rime
     :init
     (setq default-input-method "rime"
-          rime-librime-root (concat user-emacs-directory "librime/")
+          ;; brew install librime
+          rime-librime-root "/opt/homebrew"
           rime-emacs-module-header-root (private/emacs-module-header-root)
           rime-user-data-dir "~/Library/Rime"
           rime-show-candidate 'posframe
