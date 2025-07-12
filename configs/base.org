@@ -43,7 +43,6 @@
     :after org
     :init
     (setq ob-racket-default-lang "sicp"))
-  (use-package ob-d2 :after org)
   ;; display images automatically after org-babel
   (add-hook 'org-babel-after-execute-hook 'org-display-inline-images)
 #+end_src
@@ -73,7 +72,6 @@
        (sql . t)
        (mermaid . t)
        (racket . t)
-       (d2 . t)
        (elixir . t)))
     :config
     ;;; auto display inline images on Org TAB cycle expand headlines.
@@ -296,7 +294,6 @@ install =epdfinfo= server by run =pdf-tools-install .=
           (beginning-of-line)
         (next-line))
       (insert (concat "#+NAME: " name "\n"))))
-
 #+end_src
 
 * 美观
@@ -580,7 +577,7 @@ org-ref 仍然太重，还是使用 citar 。
 ** Alternative to orb-note-actions
 
 因为 orb-note-actions 默认模式没有快捷键，hydra 模式无法自定义快捷键，所以这里自己制作一个 hydra 菜单来替代他。
-#+begin_src emacs-lisp :tangle no
+#+begin_src emacs-lisp
   (defmacro private/hydra-with-current-citekey (function)
     "Macro to make functions in the hydra with citekey argument."
     (interactive)
@@ -840,7 +837,7 @@ org-ref 仍然太重，还是使用 citar 。
       (message "Nothing to look up")))
 #+end_src
 
-* agenda
+* Agenda
 #+begin_src emacs-lisp :tangle no
   (use-package org-super-agenda)
 #+end_src
