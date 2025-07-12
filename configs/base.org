@@ -531,10 +531,10 @@ org-ref 仍然太重，还是使用 citar 。
              (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
              :unnarrowed t
              :immediate-finish t)
-            ("w" "worklog" plain "* TODO ${title} :choiceform: \n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n %?"
-             :target
-             (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
-             :unnarrowed t)
+            ;; ("w" "worklog" plain "* TODO ${title} :choiceform: \n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n %?"
+            ;;  :target
+            ;;  (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
+            ;; :unnarrowed t)
             ("n" "new node" plain "%?"
              :target
              (file+head "${slug}.org" "#+title: ${title}\n")
@@ -542,7 +542,7 @@ org-ref 仍然太重，还是使用 citar 。
              :immediate-finish t)
             ("r" "bibliography reference" plain "%?"
              :target
-             (file+head "ref/@${citar-citekey}.org" "#+title: ${title}\n#+filetags: :Note:\n")
+             (file+head "${citar-citekey}.org" "#+title: ${title}\n#+filetags: :Note:Ref:\n")
              :immediate-finish t
              :unnarrowed t)
             ("a" "Agenda Item" plain "** TODO ${title} \n SCHEDULED: %T\n"
