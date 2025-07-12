@@ -1057,14 +1057,19 @@
 #+begin_src emacs-lisp
   (use-package gptel
     :config
-    (setq gptel-model   'deepseek-chat
+    (setq gptel-model   'deepseek-reasoner
           gptel-default-mode 'org-mode
+
+          gptel-log-level nil
           gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
-                                           :host "api.deepseek.com"
-                                           :endpoint "/chat/completions"
-                                           :stream t
-                                           :key (password-store-get "deepseek/api-key")
-                                           :models '(deepseek-chat deepseek-coder))))
+                          :protocol "http"
+                          :host "10.1.0.21:4620/dev/ai"
+                          :key "anything"
+                          ;; :host "api.deepseek.com"
+                          ;; :key (password-store-get "deepseek/api-key")
+                          :endpoint "/chat/completions"
+                          :stream t
+                          :models '(deepseek-chat deepseek-reasoner))))
 #+end_src
 
 ** Copilot
