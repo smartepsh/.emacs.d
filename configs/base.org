@@ -1058,11 +1058,11 @@ skim 链接只支持到 page 级别，无法定位 note 。
 
 install =epdfinfo= server by run =pdf-tools-install .=
 
-#+begin_src emacs-lisp :tangle no
+#+begin_src emacs-lisp
   (use-package pdf-tools
     :config
     (setq pdf-view-selection-style 'glyph
-          pdf-view-use-imagemagick t)
+          pdf-view-use-imagemagick nil)
     (pdf-tools-install))
 
   (use-package org-pdftools
