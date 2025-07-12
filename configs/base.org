@@ -134,54 +134,6 @@ org-mode 用来干嘛呢？对吧？
   ;;   :config
   ;;   (add-hook 'nov-mode-hook 'nov-xwidget-inject-all-files))
 #+end_src
-** DONE 设置翻页快捷键
-- State "DONE"       from "TODO"       [2021-11-14 Sun 21:55]
-  检测当前是否有 nov buffer ，如果有，则执行 nov 翻页，否则执行 skim 翻页。
-
-#+begin_src emacs-lisp :tangle no
-  ;;(add-to-list 'load-path "~/.emacs.d/helpers/")
-  (require 'skim)
-
-  (defun nov-buffer-in-current ()
-    (cl-find-if
-     (lambda (window)
-       (with-current-buffer (window-buffer window) (eq major-mode 'nov-mode)))
-     (window-list)))
-
-  (defun reader/scroll-up (arg)
-    (interactive "P")
-    (let ((nov-window (nov-buffer-in-current))
-          (current-window (get-buffer-window)))
-      (if nov-window
-          (progn
-            (select-window nov-window)
-            (nov-scroll-up arg)
-            (select-window current-window))
-        (skim-next-page))))
-
-  (defun reader/scroll-down (arg)
-    (interactive "P")
-    (let ((nov-window (nov-buffer-in-current))
-          (current-window (get-buffer-window)))
-      (if nov-window
-          (progn
-            (select-window nov-window)
-            (nov-scroll-down arg)
-            (select-window current-window))
-        (skim-prev-page))))
-
-  (defun reader/goto-pdf-first-page-or-nov-toc ()
-    (interactive)
-    (let ((nov-window (nov-buffer-in-current))
-          (current-window (get-buffer-window)))
-      (if nov-window
-          (progn
-            (select-window nov-window)
-            (nov-goto-toc)
-            (select-window current-window))
-        (skim-goto 1))))
-
-#+end_src
 * Helpers
 ** tab 循环展开图片
 #+begin_src emacs-lisp
@@ -451,288 +403,10 @@ org-ref 仍然太重，还是使用 citar 。
           citar-org-roam-capture-template-key "r"))
 #+end_src
 
-* skim with org-roam
-设置更加具有交互性的 skim 行为。探索中。。。想法 [[https://emacs-china.org/t/org-ref-integration-with-skim-app-update/4614/14][源自于此]] ，但这里的代码并不能成功运行，而且他是利用 skim 笔记在页面中的索引做导航的，所以干脆改为根据 note id 做导航吧。
-
-** 为 pdf 设置 citekey
-
-打开 pdf 有以下几个途径：
-1. 在 emacs 中通过 =citar-open= 方法选中对应的 pdf ，会通过 skim 打开；
-2. 在 Zotero 选中 entry 使用 skim 打开；
-3. 直接在 skim 中打开文件。
-
-可以看出，pdf 文件的入口均为 =skim= 。
-
-所以，我们在 alfred 中设置 workflow 来实现 =为 pdf 设置 citekey= 的功能。
-
-主要思路：
-1. 在 skim 中获取文件路径
-2. 通过程序根据文件路径在 bibtex 文件中查找对应的 entry , 拿到 citekey
-3. 通过 Applescript 在 skim 中为 pdf 首页添加含有 citekey 的 note 记录。
-
-** 创建 fleeting note
-
-针对 bibtex 中的每一个 entry ，我们都会创建一个对应的总笔记，用于集中与之相关的散笔记，和 fleeting 笔记，以供后续整理。
-
-我们最终采用 =org-protocol= 与 =org-roam-capture= 配合生成 note 。
-
-可以通过 emacsclient 打开 ="org-protocol://skimnote?nodeid={nodeid}&noteid={noteid}&ref={citekey}&body={quote}"= 该链接，会自动创建笔记
-
-我们使用 alfred 的 workflow [[../Skim to org-roam.alfredworkflow]] 来整合流程。
-
-*** capture 模板
-此处无法使用 file+olp target ，可能是个 bug ，参考[[https://github.com/org-roam/org-roam/issues/2199][该 issue]] 。
-
-具体代码见 [[*Org-roam][Org-roam]] 中的配置。
-
-*** protocol 配置
-#+begin_src emacs-lisp
-  (defun skim-note-handler (data)
-    (let ((body (private/get-data-from-plink data)))
-      (org-roam-capture-
-       :keys "s"
-       :node (org-roam-node-create :id (plist-get data :nodeid))
-       :info (list :ref (plist-get data :ref)
-                   :body (string-trim body)
-                   :noteid (plist-get data :noteid)
-                   :nodeid (plist-get data :nodeid))
-       :templates org-roam-capture-templates)
-      (message "capture skim note error."))
-    nil)
-
-  (defun private/get-data-from-plink (data)
-    (let* ((origin (plist-get data :body))
-           (body (if origin (string-trim origin))))
-      (if body
-          (if (not (string-equal body ""))
-              body))))
-#+end_src
-
-** 打开对应的 note org 文件
-Note 文件一共分为 2 类：
-1. 与 bibtex entry 对应的总笔记
-2. 自己建立的各类分笔记
-
-前者我们可以处理，后者仅通过 org-roam 处理。
-
-打开的情况分为两种：
-*** 在 skim 中仅打开文件，没有选中特定的 note
-由 alfred 控制，通过 org-roam-ref-capture 创建/打开对应的 note 文件。 ref 为 citekey ，通过 pdf 首页的 note 获取。
-#+begin_src emacs-lisp :tangle no
-  ;; 该值在后续代码中有设置，此处无需 tangle
-  (setq org-roam-capture-ref-templates
-        '(("n" "single note" plain "%?"
-           :target
-           (file+head "ref/${ref}.org" "#+title: ${title}\n#+filetags: :Note:\n")
-           :unnarrowed t
-           :immediate-finish t
-           :jump-to-captured t)))
-#+end_src
-*** 在 skim 中选中了某条特定的 note
-
-通过读取 note 中设置的 org roam node id ，使用 emacsclient 直接打开。
-
-** 打开 note 对应的 pdf 位置
-
-每条记录对应的位置，都是一个 org roam node ，会设置一个 SKIM_LINK 的 property ，该链接可以直接在 skim 中打开到对应的 pdf 及位置。
-
-实现效果：跳转到笔记所在页面，并选中该笔记。
-并未直接跳转到笔记的原因是，skim 默认跳转位置，会将笔记置于窗口的最上端，不符合需求；如果定制跳转规则，比较麻烦。
-
-#+begin_src emacs-lisp
-  (defun private/org-roam-get-property-at-point (key)
-    (let* ((node (org-roam-node-at-point))
-           (record (assoc key (org-roam-node-properties node))))
-      (if record
-          (cdr record)
-        (error (concat "No property - " key "found!")))))
-
-  (defun private/org-roam-get-skim-note-info-at-point ()
-    (let ((noteid (private/org-roam-get-property-at-point "SKIM_NOTE_ID"))
-          (citekey (orb-get-node-citekey nil 'assert))
-          )
-      (list 'noteid noteid 'citekey citekey)))
-
-  (defun private/open-note-in-skim ()
-    (interactive)
-    (let ((citekey (orb-get-node-citekey nil 'assert)))
-      (private/open-note-in-skim (list citekey))))
-
-  (defun private/open-note-in-skim (citekey)
-    (let* ((noteid (private/org-roam-get-property-at-point "SKIM_NOTE_ID"))
-           (key (car citekey))
-           (attachment (orb-get-attached-file key)))
-      (if attachment
-          (funcall 'private/do-open-note-in-skim
-                   (if orb-open-attached-file-as-truename
-                       (expand-file-name attachment)
-                     attachment)
-                   noteid)
-        (message "No PDF(s) found for this entry: %s" key))))
-
-  (defun private/do-open-note-in-skim (filepath noteid)
-    (if (string-equal (do-applescript
-                       (concat
-                        "tell application \"Skim\"\n"
-                        "  set theDoc to (open \"" filepath "\")\n"
-                        "  set theNotes to (every note of theDoc) whose id is \"" noteid "\"\n"
-                        "  if (count theNotes) is 0 then\n"
-                        "    return \"Error\"\n"
-                        "  else\n"
-                        "    set theNote to item 1 of theNotes\n"
-                        "    go theDoc to page of theNote\n"
-                        "    set (active note of theDoc) to theNote\n"
-                        "    return \"Success\"\n"
-                        "  end if\n"
-                        "end tell\n"
-                        )) "Success")
-        (message "Success open the note.")
-      (message "Error! No note.")))
-#+end_src
-
-** 打开 skim 链接
-
-skim 链接只支持到 page 级别，无法定位 note 。
-
-#+begin_src emacs-lisp
-  (defun private/follow-skim-link (link)
-    (let ((skimlink (concat "skim:" link)))
-    (call-process "open" nil 0 nil skimlink)))
-
-  (org-link-set-parameters "skim" :follow 'private/follow-skim-link)
-#+end_src
-
-** 创建 skim 链接
-
-按照设想，应该很少使用，但还是先处理掉。
-
-使用 =private/insert-skim-page-link= 可以在当前位置插入该链接。
-
-#+begin_src emacs-lisp
-  (defun private/get-skim-page-link ()
-    (let ((result (do-applescript
-                   (concat
-                    "tell application \"Skim\"\n"
-                    "  if (count of documents) is equal to 0 then\n"
-                    "    return \"false\"\n"
-                    "  else\n"
-                    "    set theDoc to document 1\n"
-                    "    set thePage to current page of theDoc\n"
-                    "    set theFile to file of theDoc\n"
-                    "    set theIndex to index of thePage\n"
-                    "    set thePath to POSIX path of theFile\n"
-                    "    set theLink to \"skim://\" & thePath & \"#page=\" & theIndex\n"
-                    "    return theLink\n"
-                    "  end if\n"
-                    "end tell\n"
-                    ))))
-
-      (if (string-equal result "false")
-          (error "No pdf opened in skim.")
-        result)))
-
-  (defun private/insert-skim-page-link ()
-    (interactive)
-    (let* ((link (private/get-skim-page-link)))
-      (when (string-match "page=\\([0-9]+\\)$" link)
-        (insert (org-make-link-string link (concat "P. " (match-string 1 link)))))))
-#+end_src
-
-** TODO 打开 skim 书籍目录
-#+begin_src emacs-lisp
-  (defun private/do-get-skim-toc (filepath)
-    (let ((content (do-applescript (concat
-                                    "tell application \"Skim\"\n"
-                                    "  set theDoc to (open \"" filepath "\")\n"
-                                    "  set acc to {}\n"
-                                    "  set theOuts to outlines of theDoc\n"
-                                    "  if (count theOuts) is not equal to 0 then\n"
-                                    "    repeat with xElement in theOuts\n" "set theName to name of xElement\n"
-                                    "      set thePage to page of xElement\n" "set theIndex to index of thePage\n"
-                                    "      set theOutline to outlines of xElement\n"
-                                    "      copy {1, theName, theIndex} to the end of acc\n"
-                                    "      set theOuts to outlines of xElement\n"
-                                    "      if (count theOuts) is not equal to 0 then\n"
-                                    "        repeat with yElement in theOuts\n"
-                                    "          set theName to name of yElement\n"
-                                    "          set thePage to page of yElement\n"
-                                    "          set theIndex to index of thePage\n"
-                                    "          set theOutline to outlines of yElement\n"
-                                    "          copy {2, theName, theIndex} to the end of acc\n"
-                                    "          set theOuts to outlines of yElement\n"
-                                    "          if (count theOuts) is not equal to 0 then\n"
-                                    "            repeat with zElement in theOuts\n"
-                                    "              set theName to name of zElement\n"
-                                    "              set thePage to page of zElement\n"
-                                    "              set theIndex to index of thePage\n"
-                                    "              set theOutline to outlines of zElement\n"
-                                    "              copy {3, theName, theIndex} to the end of acc\n"
-                                    "            end repeat\n"
-                                    "          end if\n"
-                                    "        end repeat\n"
-                                    "      end if\n"
-                                    "    end repeat\n"
-                                    "  end if\n"
-                                    "  set theFile to file of theDoc\n"
-                                    "  set thePath to POSIX path of theFile\n"
-                                    "  set theResult to \"\"\n"
-                                    "  repeat with x in acc\n"
-                                    "    set theLevel to item 1 of x\n"
-                                    "    set theName to item 2 of x\n"
-                                    "    set thePage to item 3 of x\n"
-                                    "    set levelStr to \"\"\n"
-                                    "      repeat theLevel times\n"
-                                    "        set levelStr to levelStr & \"*\"\n"
-                                    "      end repeat\n"
-                                    "    set theResult to theResult & levelStr & \" [[skim://\" & thePath & \"#page=\" & thePage & \"][\" & theName & \"]]\n\"\n"
-                                    "  end repeat\n"
-                                    "  return theResult\n"
-                                    "end tell\n"
-                                    ;; open file will activate skim, but I want to stay in emacs
-                                    "tell application \"Emacs\" to activate\n"
-                                    ))))
-      (if (string-equal content "")
-          (error (concat "No TOC of " filepath))
-        content)))
-
-  (defun private/read-skim-toc-from-file (filepath)
-    (let ((buf (find-file-noselect filepath)))
-      (with-current-buffer buf
-        (read-only-mode 1)
-        (view-buffer buf))))
-
-  (defun private/create-skim-toc-file (key)
-    (if-let ((title (or (cdr (assoc 'title (org-cite-basic--get-entry key))) "Skim TOC"))
-             (attachment (orb-get-attached-file key))
-             (not_used orb-open-attached-file-as-truename)
-             (filepath (expand-file-name attachment))
-             (content (concat title "\n\n" (private/do-get-skim-toc (or filepath attachment))))
-             (org-filepath (expand-file-name (concat org-directory "tocs/@" key ".org")))
-             (buf (generate-new-buffer org-filepath)))
-        (progn
-          (with-current-buffer buf
-            (insert content)
-            (read-only-mode 1)
-            (write-file org-filepath t))
-          (view-buffer buf))
-
-      (message "No PDF(s) found for this entry: %s" key)))
-
-  (defun private/open-skim-toc-in-new-buffer-interactive ()
-    (interactive)
-    (let ((citekey (orb-get-node-citekey nil 'assert)))
-      (private/open-skim-toc-in-new-buffer (list citekey))))
-
-  (defun private/open-skim-toc-in-new-buffer (citekey)
-    (if-let ((key (car citekey))
-             (filepath (expand-file-name (concat org-directory "tocs/@" key ".org")))
-             (file-exists (file-exists-p filepath)))
-            (private/read-skim-toc-from-file filepath)
-          (private/create-skim-toc-file key)))
-#+end_src
 * Org-roam
 查阅相关资料后，对于我这种没有知识整理，文档输出的人废物来说，org-ref 没什么大作用。。。
-计划使用 citar 和 skim 构建一个基于 pdf 文件的笔记系统。
++计划使用 citar 和 skim 构建一个基于 pdf 文件的笔记系统。+
+发现 pdf-tools 性能好像变得还可以了，摆脱 skim 。
 #+begin_src emacs-lisp
   (require 'date-calc)
 
@@ -758,10 +432,6 @@ skim 链接只支持到 page 级别，无法定位 note 。
     (require 'org-roam-protocol)
 
     :config
-    (push '("Skim note"
-            :protocol "skimnote"
-            :function skim-note-handler
-            ) org-protocol-protocol-alist)
     ;; must after use-package org-roam
     (cl-defmethod org-roam-node-filetitle ((node org-roam-node))
       "Return the file TITLE for the node."
@@ -817,14 +487,6 @@ skim 链接只支持到 page 级别，无法定位 note 。
              (file+head "${slug}.org" "#+title: ${title}\n")
              :unnarrowed t
              :immediate-finish t)
-            ("s" "fleeting skim note" entry "* TODO ${body}\n:PROPERTIES:\n:ID: ${nodeid}\n:ROAM_REFS: ${ref}\n:SKIM_NOTE_ID: ${noteid}\n:END:\n%?"
-             :target
-             ;;(file+olp "ref/${ref}.org" ("Fleeting"))
-             (file "ref/${ref}.org")
-             :unnarrowed t
-             :immediate-finish t
-             :jump-to-captured t
-             :prepend t)
             ("r" "bibliography reference" plain "%?"
              :target
              (file+head "ref/@${citar-citekey}.org" "#+title: ${title}\n#+filetags: :Note:\n")
@@ -859,9 +521,7 @@ skim 链接只支持到 page 级别，无法定位 note 。
     :config
     (setq bibtex-completion-pdf-field "file"
           bibtex-completion-pdf-symbol "⌘"
-          bibtex-completion-notes-symbol "✎"
-          bibtex-completion-pdf-open-function (lambda (fpath)
-                                                (call-process "open" nil 0 nil "-a" "/Applications/Skim.app" fpath))))
+          bibtex-completion-notes-symbol "✎"))
 #+end_src
 
 ** Alternative to orb-note-actions
@@ -878,19 +538,17 @@ skim 链接只支持到 page 级别，无法定位 note 。
     "
                 Orb Note Actions
 
-              | Skim                                | Bibtex                           |
-              |-------------------------------------+----------------------------------|
-              | _n_: Open note in skim                | _o_: Open PDF file(s)              |
-              | _c_: Open PDF Table of Content Buffer | _l_: Open URL or DOI in browser    |
-              |                                     | _d_: Show record in the bibtex file |
+              | Bibtex                           |
+              |----------------------------------|
+              | _o_: Open PDF file(s)            |
+              | _l_: Open URL or DOI in browser  |
+              | _d_: Show record in the bibtex file |
 
   _q_: quit
                   "
     ("o" (private/hydra-with-current-citekey 'orb-open-attached-file) nil)
     ("l" (private/hydra-with-current-citekey 'bibtex-completion-open-url-or-doi)  nil)
     ("d" (private/hydra-with-current-citekey 'bibtex-completion-show-entry)  nil)
-    ("n" (private/hydra-with-current-citekey 'private/open-note-in-skim)  nil)
-    ("c" (private/hydra-with-current-citekey 'private/open-skim-toc-in-new-buffer)  nil)
     ("q" nil nil))
 #+end_src
 * Org-clock
@@ -1417,17 +1075,6 @@ install =epdfinfo= server by run =pdf-tools-install .=
     "lt" 'private/insert-transclude-link
     "ll" 'org-store-link
     "li" 'org-insert-last-stored-link)
-
-  (general-define-key
-   :keymaps 'org-mode-map
-   "M-o" 'reader/goto-pdf-first-page-or-nov-toc
-   "M-n" 'reader/scroll-up
-   "M-p" 'reader/scroll-down)
-
-  (general-define-key
-   :keymaps 'nov-mode-map
-   "M-n" 'nov-scroll-up
-   "M-p" 'nov-scroll-down)
 
   (general-define-key
    :keymaps 'org-mode-map
