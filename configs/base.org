@@ -354,8 +354,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
 
 ** 资料数据库管理
 #+begin_src emacs-lisp
-  (setq zotero-bib (concat base-directory "zotero.bib")
-        collections-bib (concat base-directory "collections.bib"))
+  (setq collections-bib (concat base-directory "collections.bib"))
 
   (use-package ebib
     :config
@@ -430,11 +429,6 @@ org-ref 仍然太重，还是使用 citar 。
                                  citar-indicator-notes-icons
                                  citar-indicator-cited-icons))
     (private/replace-element 'main "${date year issued:4} ${title:48}  ${author editor:30%sn}" citar-templates)
-    (defun private/open-in-zotero (citekey)
-      "Open a reference item in Zotero."
-      (interactive (list (citar-select-ref)))
-      (citar-file-open-external
-       (concat "zotero://select/items/@" citekey)))
     :general
     (general-define-key
      :keymaps 'minibuffer-local-map
