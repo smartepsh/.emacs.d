@@ -110,7 +110,7 @@
                                  (org-roam-db-sync))))
 #+end_src
 
-* Ebook Reader
+* Ebook Reader & Notes
 org-mode 用来干嘛呢？对吧？
 ** epub
 #+begin_src emacs-lisp
@@ -134,6 +134,59 @@ org-mode 用来干嘛呢？对吧？
   ;;   :config
   ;;   (add-hook 'nov-mode-hook 'nov-xwidget-inject-all-files))
 #+end_src
+** pdf-tools
+
+install =epdfinfo= server by run =pdf-tools-install .=
+
+#+begin_src emacs-lisp
+  (use-package pdf-tools
+    :config
+    (setq pdf-view-selection-style 'glyph
+          pdf-view-use-imagemagick nil)
+    (pdf-tools-install))
+
+  (use-package org-pdftools
+    :hook (org-mode . org-pdftools-setup-link))
+
+  (use-package org-noter
+    :config
+    ;; Your org-noter config ........
+    (require 'org-noter-pdftools))
+
+  (use-package org-noter-pdftools
+    :after org-noter
+    :config
+    ;; Add a function to ensure precise note is inserted
+    (defun org-noter-pdftools-insert-precise-note (&optional toggle-no-questions)
+      (interactive "P")
+      (org-noter--with-valid-session
+       (let ((org-noter-insert-note-no-questions (if toggle-no-questions
+                                                     (not org-noter-insert-note-no-questions)
+                                                   org-noter-insert-note-no-questions))
+             (org-pdftools-use-isearch-link t)
+             (org-pdftools-use-freepointer-annot t))
+         (org-noter-insert-note (org-noter--get-precise-info)))))
+
+    ;; fix https://github.com/weirdNox/org-noter/pull/93/commits/f8349ae7575e599f375de1be6be2d0d5de4e6cbf
+    (defun org-noter-set-start-location (&optional arg)
+      "When opening a session with this document, go to the current location.
+      With a prefix ARG, remove start location."
+      (interactive "P")
+      (org-noter--with-valid-session
+       (let ((inhibit-read-only t)
+             (ast (org-noter--parse-root))
+             (location (org-noter--doc-approx-location (when (called-interactively-p 'any) 'interactive))))
+         (with-current-buffer (org-noter--session-notes-buffer session)
+           (org-with-wide-buffer
+            (goto-char (org-element-property :begin ast))
+            (if arg
+                (org-entry-delete nil org-noter-property-note-location)
+              (org-entry-put nil org-noter-property-note-location
+                             (org-noter--pretty-print-location location))))))))
+    (with-eval-after-load 'pdf-annot
+      (add-hook 'pdf-annot-activate-handler-functions 'org-noter-pdftools-jump-to-note)))
+#+end_src
+
 * Helpers
 ** tab 循环展开图片
 #+begin_src emacs-lisp
@@ -712,59 +765,6 @@ org-ref 仍然太重，还是使用 citar 。
     (setq eudic-api-key (password-store-get "eudic/api-key")
           eudic-default-studylist "133962088703401689"))
 #+end_src
-* pdf-tools
-
-install =epdfinfo= server by run =pdf-tools-install .=
-
-#+begin_src emacs-lisp
-  (use-package pdf-tools
-    :config
-    (setq pdf-view-selection-style 'glyph
-          pdf-view-use-imagemagick nil)
-    (pdf-tools-install))
-
-  (use-package org-pdftools
-    :hook (org-mode . org-pdftools-setup-link))
-
-  (use-package org-noter
-    :config
-    ;; Your org-noter config ........
-    (require 'org-noter-pdftools))
-
-  (use-package org-noter-pdftools
-    :after org-noter
-    :config
-    ;; Add a function to ensure precise note is inserted
-    (defun org-noter-pdftools-insert-precise-note (&optional toggle-no-questions)
-      (interactive "P")
-      (org-noter--with-valid-session
-       (let ((org-noter-insert-note-no-questions (if toggle-no-questions
-                                                     (not org-noter-insert-note-no-questions)
-                                                   org-noter-insert-note-no-questions))
-             (org-pdftools-use-isearch-link t)
-             (org-pdftools-use-freepointer-annot t))
-         (org-noter-insert-note (org-noter--get-precise-info)))))
-
-    ;; fix https://github.com/weirdNox/org-noter/pull/93/commits/f8349ae7575e599f375de1be6be2d0d5de4e6cbf
-    (defun org-noter-set-start-location (&optional arg)
-      "When opening a session with this document, go to the current location.
-      With a prefix ARG, remove start location."
-      (interactive "P")
-      (org-noter--with-valid-session
-       (let ((inhibit-read-only t)
-             (ast (org-noter--parse-root))
-             (location (org-noter--doc-approx-location (when (called-interactively-p 'any) 'interactive))))
-         (with-current-buffer (org-noter--session-notes-buffer session)
-           (org-with-wide-buffer
-            (goto-char (org-element-property :begin ast))
-            (if arg
-                (org-entry-delete nil org-noter-property-note-location)
-              (org-entry-put nil org-noter-property-note-location
-                             (org-noter--pretty-print-location location))))))))
-    (with-eval-after-load 'pdf-annot
-      (add-hook 'pdf-annot-activate-handler-functions 'org-noter-pdftools-jump-to-note)))
-#+end_src
-
 * transclusion
 #+begin_src emacs-lisp
   (defun private/insert-transclude-link ()
