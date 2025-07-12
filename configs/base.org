@@ -419,7 +419,7 @@ org-ref 仍然太重，还是使用 citar 。
           org-cite-activate-processor 'citar
           citar-at-point-function 'embark-act
           citar-open-note-functions '(orb-citar-edit-note)
-          citar-file-open-functions '(("epub" . find-file) (t . citar-file-open-external))
+          citar-file-open-functions '(("pdf" . find-file) ("epub" . find-file) (t . citar-file-open-external))
           citar-notes-paths `(,org-directory)
           citar-library-paths `(,document-directory)
           citar-library-paths-recursive t
@@ -1063,8 +1063,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
     :config
     (setq pdf-view-selection-style 'glyph
           pdf-view-use-imagemagick t)
-    (pdf-tools-install)
-    )
+    (pdf-tools-install))
 
   (use-package org-pdftools
     :hook (org-mode . org-pdftools-setup-link))
