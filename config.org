@@ -402,6 +402,10 @@
       "fee" 'goto-base-org
       "fep" 'goto-prog-org
       "SPC" 'execute-extended-command))
+
+  (use-package free-keys
+    :defer t
+    :commands (free-keys))
 #+end_src
 ** Evil
 经过 Meow 的试用，还是决定退回 evil 了。。。
