@@ -145,12 +145,13 @@ install =epdfinfo= server by run =pdf-tools-install .=
 
   (use-package org-pdftools
     :hook (org-mode . org-pdftools-setup-link))
+#+end_src
 
-  (use-package org-noter
-    :config
-    ;; Your org-noter config ........
-    (require 'org-noter-pdftools))
+** org-noter
 
+总是觉得他是个半成品，和各个方面的整合不佳。还是走基础的路子吧，能记录页码足以。
+
+#+begin_src emacs-lisp :tangle no
   (use-package org-noter-pdftools
     :after org-noter
     :config
@@ -168,7 +169,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
     ;; fix https://github.com/weirdNox/org-noter/pull/93/commits/f8349ae7575e599f375de1be6be2d0d5de4e6cbf
     (defun org-noter-set-start-location (&optional arg)
       "When opening a session with this document, go to the current location.
-      With a prefix ARG, remove start location."
+        With a prefix ARG, remove start location."
       (interactive "P")
       (org-noter--with-valid-session
        (let ((inhibit-read-only t)
@@ -183,6 +184,21 @@ install =epdfinfo= server by run =pdf-tools-install .=
                              (org-noter--pretty-print-location location))))))))
     (with-eval-after-load 'pdf-annot
       (add-hook 'pdf-annot-activate-handler-functions 'org-noter-pdftools-jump-to-note)))
+
+  (use-package org-noter
+    :config
+    (org-noter-enable-org-roam-integration)
+    (setq org-noter-notes-search-path '((concat org-directory "ref/"))
+          org-noter-always-create-frame nil
+          org-noter-highlight-selected-text t
+          org-noter-arrow-background-color "cyan"
+          org-noter-arrow-foreground-color "black")
+    (require 'org-noter-pdftools)
+    :general
+    (general-nmap
+      :keymaps '(org-noter-mode-map pdf-view-mode-map)
+      "i" 'org-noter-insert-note
+      "I" 'org-noter-insert-note-toggle-no-questions))
 #+end_src
 
 * Helpers
