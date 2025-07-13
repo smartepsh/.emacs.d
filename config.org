@@ -188,6 +188,36 @@
 #+end_src
 * 外观
 ** modeline
+#+begin_src emacs-lisp :tangle no
+  (use-package punch-line
+    ;; :hook ((after-init . punch-line-mode)        ;; Load punch-line
+    ;;         (after-init . punch-weather-update)   ;; Load weather
+    ;;         (after-init . punch-load-tasks))      ;; Load saved current tasks
+    :hook (after-init . punch-line-mode)
+    :quelpa (punch-line :fetcher github :repo "konrad1977/punch-line" :branch "master" :files ("*"))
+    :config
+    ;; Mode line size
+    (setq punch-line-modal-size 'small)  ; Options: 'small, 'medium, 'large
+    ;; Divider style
+    (setq punch-line-modal-divider-style 'arrow)  ; Options: 'arrow, 'flame, 'ice, 'circle
+
+    (setq
+     punch-line-left-separator " "
+     punch-line-right-separator "/"
+     ;; punch-line-music-info '(:service apple)      ;; Music service configuration
+     punch-line-music-info nil
+     punch-line-modal-use-fancy-icon t
+     punch-show-column-info t
+     punch-show-project-info nil
+     punch-show-buffer-position t
+     punch-show-git-info nil
+     punch-show-weather-info nil
+     punch-show-org-info nil
+     punch-line-show-time-info nil
+     punch-show-time-info nil
+     punch-line-music-max-length 80))
+#+end_src
+
 #+begin_src emacs-lisp
   (use-package doom-modeline
     :config
