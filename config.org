@@ -1019,6 +1019,16 @@
     :ensure nil
     :hook (after-init . global-auto-revert-mode))
 #+end_src
+** symbol-overlay
+
+#+begin_src emacs-lisp
+  (use-package symbol-overlay
+    :commands (symbol-overlay-put)
+    :gernal
+    (common-leader
+      ;; "s" '(:ignore t :which-key "symbol-overlay")
+      "s" 'symbol-overlay-put))
+#+end_src
 
 * Projectile
 默认 projectile 是对大小写敏感的，但 MacOS 默认并不敏感，所以可能会出现 projectile 里有两条一个大写一个小写的两条记录指向同一个项目，好难受。。。从 github 发现一个方法可以清理一下，注意，需要先 clear 所有记录才可以。
