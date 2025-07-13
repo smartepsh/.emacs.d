@@ -549,7 +549,7 @@ org-ref 仍然太重，还是使用 citar 。
              :immediate-finish t)
             ("r" "bibliography reference" plain "%?"
              :target
-             (file+head "${citar-citekey}.org" "#+title: ${title}\n#+filetags: :Note:Ref:\n")
+             (file+head "@${citar-citekey}.org" "#+title: ${title}\n#+filetags: :Note:Ref:\n")
              :immediate-finish t
              :unnarrowed t)
             ("a" "Agenda Item" plain "** TODO ${title} \n SCHEDULED: %T\n"
@@ -564,10 +564,7 @@ org-ref 仍然太重，还是使用 citar 。
                                             (file+head "ref/${ref}.org" "#+title: ${title}\n#+filetags: :Note:\n")
                                             :unnarrowed t
                                             :immediate-finish t
-                                            :jump-to-captured t
-                                            ))
-          )
-    )
+                                            :jump-to-captured t))))
 
   (use-package org-roam-bibtex
     :hook (org-mode . org-roam-bibtex-mode)
