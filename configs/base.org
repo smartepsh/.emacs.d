@@ -1053,7 +1053,35 @@ org-ref 仍然太重，还是使用 citar 。
     "rr" 'citar-open)
 
   (common-leader
+    :keymaps '(eww-mode-map nov-mode-map org-mode-map)
     "a" 'private/org-remark-action/body)
+
+  (common-leader
+    :keymaps '(pdf-view-mode-map)
+    "a" '(:ignore :t :which-key "annotation")
+    "aa" 'pdf-annot-list-annotations
+    "aq" 'pdf-annot-add-underline-markup-annotation
+    "aw" 'pdf-annot-add-highlight-markup-annotation
+    "ae" 'pdf-annot-add-squiggly-markup-annotation
+    "ar" 'pdf-annot-add-strikeout-markup-annotation
+    "ad" 'pdf-annot-delete)
+
+  (general-define-key
+   :keymaps 'pdf-annot-list-mode-map
+   :states 'normal
+   "d" 'tablist-flag-forward
+   "e" 'tablist-find-entry
+   "x" 'tablist-do-flagged-delete
+   "u" 'tablist-unmark-forward
+   "f" 'pdf-annot-list-follow-minor-mode
+   "<return>" 'pdf-annot-list-display-annotation-from-id)
+
+  (local-leader
+    :keymaps 'pdf-view-mode-map
+    "l" '(:ignore t :which-key "link")
+    "lt" 'private/insert-transclude-link
+    "ll" 'org-store-link
+    "li" 'org-insert-last-stored-link)
 
   (local-leader
     :keymaps 'org-mode-map
