@@ -579,6 +579,9 @@ org-ref 仍然太重，还是使用 citar 。
     (setq bibtex-completion-pdf-field "file"
           bibtex-completion-pdf-symbol "⌘"
           bibtex-completion-notes-symbol "✎"))
+
+  (use-package org-roam-ui
+    :after org-roam)
 #+end_src
 
 ** Alternative to orb-note-actions
