@@ -1102,9 +1102,9 @@
 #+begin_src emacs-lisp
   (use-package gptel
     :config
+    (gptel-make-gh-copilot "Copilot")
     (setq gptel-model   'deepseek-reasoner
           gptel-default-mode 'org-mode
-
           gptel-log-level nil
           gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
                           :protocol "http"
@@ -1152,12 +1152,17 @@
 #+begin_src emacs-lisp
   ;; api keys is in env
   (use-package aidermacs
+    :defer t
+    :commands (aidermacs-transient-menu)
     :config
     (setq aidermacs-use-architect-mode t
           aidermacs-backend 'comint
           aidermacs-watch-files t
           aidermacs-show-diff-after-change nil
-          aideremacs-default-mdoel "openai/claude-sonnet-4"))
+          aideremacs-default-mdoel "openai/claude-sonnet-4")
+    :general
+    (general-define-key
+     "C-c C-a" 'aidermacs-transient-menu))
 
 #+end_src
 
