@@ -96,12 +96,24 @@
   (use-package flycheck-eglot
     :defer t
     :after (flycheck eglot)
+    :hook (flycheck-mode . flycheck-eglot-mode))
+
+  (use-package flyover
+    :hook (flycheck-mode . flyover-mode)
     :config
-    (global-flycheck-eglot-mode))
+    (setq flyover-levels '(error warning info)
+          flyover-use-theme-colors t
+          flyover-info-icon "ℹ️"
+          flyover-warning-icon "⚠"
+          flyover-error-icon "✘"
+          flyover-background-lightness 45
+          flyover-percent-darker 40
+          flyover-text-tint 'lighter
+          flyover-text-tint-percent 50))
 #+end_src
 
 * Sideline
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package sideline-eglot)
   (use-package sideline-color)
   (use-package sideline-flycheck :hook (flycheck-mode . sideline-flycheck-setup))
