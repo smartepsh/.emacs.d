@@ -82,7 +82,6 @@
   ;;    "," 'lsp-bridge-find-def-return))
 #+end_src
 
-
 * Flycheck
 #+begin_src emacs-lisp
   (use-package flycheck
@@ -94,11 +93,10 @@
     (setq flycheck-display-errors-function nil))
 
   (use-package flycheck-eglot
-    :defer t
-    :after (flycheck eglot)
-    :hook (flycheck-mode . flycheck-eglot-mode))
+    :after (flycheck eglot))
 
   (use-package flyover
+    :defer t
     :hook (flycheck-mode . flyover-mode)
     :config
     (setq flyover-levels '(error warning info)
@@ -109,6 +107,7 @@
           flyover-background-lightness 45
           flyover-percent-darker 40
           flyover-text-tint 'lighter
+          flyover-hide-checker-name t
           flyover-text-tint-percent 50))
 #+end_src
 
@@ -148,8 +147,11 @@
   (use-package elixir-ts-mode
     :ensure nil
     :config
-    (add-hook 'elixir-ts-mode-hook
-  	    (lambda () (add-hook 'before-save-hook 'eglot-format nil t))))
+    :hook (elixir-ts-mode . (lambda ()
+                              ;; (setq flycheck-eglot-exclusive nil)
+                              (eglot-ensure)
+                              (add-hook 'before-save-hook 'eglot-format nil t)
+                              (flycheck-eglot-mode 1))))
 
   (use-package exunit
     :defer t
