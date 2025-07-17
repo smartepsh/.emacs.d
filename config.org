@@ -916,7 +916,9 @@
            (minor (match-string 2 version-string))
            (build (match-string 3 version-string))
            (formatted-version (format "%s.%s.%s" major minor build)))
-      (concat "/opt/homebrew/Cellar/emacs-plus@30/" emacs-version "/include")))
+      (concat "/opt/homebrew/Cellar/emacs-plus@" major "/" emacs-version "/include")))
+
+  (message (private/emacs-module-header-root))
 
   ;; It's cauased a bug on image-mode
   ;; (use-package fira-code-mode
