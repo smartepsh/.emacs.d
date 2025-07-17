@@ -81,6 +81,7 @@
         )
   (add-hook 'after-init-hook '(lambda () (setq gc-cons-threshold 31457280)))
 
+  (setq max-lisp-eval-depth 10000)
 #+end_src
 ** 编译设置
 #+begin_src emacs-lisp
