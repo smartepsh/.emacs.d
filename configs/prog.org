@@ -230,3 +230,20 @@
   (use-package ess
     :defer t)
 #+end_src
+
+* Markdown and Org Preview
+
+~GOBIN=~/.local/bin go install github.com/chrishrb/go-grip@latest~
+
+#+begin_src emacs-lisp
+  (use-package grip-mode
+    :defer t
+    :commands grip-mode
+    :config
+    (setq grip-command 'go-grip ;; auto, grip, go-grip or mdopen
+          grip-preview-use-webkit t)
+    :general
+    (general-define-key
+      :keymaps '(markdown-mode-command-map)
+      "C-c C-a" 'grip-mode))
+#+end_src
