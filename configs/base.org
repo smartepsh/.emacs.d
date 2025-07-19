@@ -880,6 +880,18 @@ org-ref 仍然太重，还是使用 citar 。
     (add-hook 'info-mode-hook 'org-remark-info-mode)
     (add-hook 'eww-mode-hook 'org-remark-eww-mode)
     (add-hook 'nov-mode-hook 'org-remark-nov-mode)
+    (defhydra private/org-remark-action (:exit t :color blue)
+      ("f" org-remark-mark-fleeting "fleeting")
+      ("i" org-remark-mark-important "important")
+      ("a" org-remark-mark-concept "concept")
+      ("j" org-remark-next "next")
+      ("k" org-remark-prev "prev")
+      ("c" org-remark-change "change")
+      ("o" org-remark-open "open")
+      ("t" org-remark-toggle "toggle")
+      ("r" org-remark-remove "remove")
+      ("d" org-remark-remove "remove")
+      ("q" nil nil))
     :config
     (defun private/remark-file-name ()
       (concat org-directory "remarks/" (file-name-base (org-remark-notes-file-name-function)) ".org"))
@@ -893,20 +905,7 @@ org-ref 仍然太重，还是使用 citar 。
                        '(CATEGORY "Important" help-echo "Need to write into notes..."))
     (setq org-remark-notes-file-name 'private/remark-file-name
           org-remark-create-default-pen-set nil
-          org-remark-use-org-id t)
-
-    (defhydra private/org-remark-action (:exit t :color blue)
-      ("f" org-remark-mark-fleeting "fleeting note")
-      ("i" org-remark-mark-important "important note")
-      ("a" org-remark-mark-concept "concept")
-      ("j" org-remark-next "next")
-      ("k" org-remark-prev "prev")
-      ("c" org-remark-change "change")
-      ("o" org-remark-open "open")
-      ("t" org-remark-toggle "toggle")
-      ("r" org-remark-remove "remove")
-      ("d" org-remark-remove "remove")
-      ("q" nil nil)))
+          org-remark-use-org-id t))
 #+end_src
 * Latex
 
