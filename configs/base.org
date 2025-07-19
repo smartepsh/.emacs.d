@@ -871,6 +871,7 @@ org-ref 仍然太重，还是使用 citar 。
 #+end_src
 
 * Annotation
+
 #+begin_src emacs-lisp
   (use-package org-remark
     :defer t
@@ -882,35 +883,30 @@ org-ref 仍然太重，还是使用 citar 。
     :config
     (defun private/remark-file-name ()
       (concat org-directory "remarks/" (file-name-base (org-remark-notes-file-name-function)) ".org"))
-    (org-remark-create "yellow"
-                       '(:underline "gold" :background "98be65")
-                       '(CATEGORY "important"))
+    (org-remark-create "fleeting"
+                       '(:background "#D08770" :foreground "black")
+                       '(CATEGORY "Fleeting" help-echo "have Doubt/Skip now, handle it later..."))
+    (org-remark-create "concept"
+                       '(:background "#A3BE8C" :foreground "IndianRed3"))
+    (org-remark-create "important"
+                       '(:background "#81A1C1" :foreground "black")
+                       '(CATEGORY "Important" help-echo "Need to write into notes..."))
     (setq org-remark-notes-file-name 'private/remark-file-name
+          org-remark-create-default-pen-set nil
           org-remark-use-org-id t)
 
-  (defhydra private/org-remark-action (:exit t :color blue)
-    ("i" org-remark-mark "mark")
-    ("j" org-remark-next "next")
-    ("k" org-remark-prev "prev")
-    ("c" org-remark-change "change")
-    ("o" org-remark-open "open")
-    ("t" org-remark-toggle "toggle")
-    ("r" org-remark-remove "remove")
-    ("q" nil nil))
-
-    :custom-face
-    (org-remark-highlighter ((t (:underline "#51afef" :background "#6c3163")))))
-  ;; :bind (;; :bind keyword also implicitly defers org-remark itself.
-  ;;        ;; Keybindings before :map is set for global-map. Adjust the keybinds
-  ;;        ;; as you see fit.
-  ;;        ("C-c n m" . org-remark-mark)
-  ;;        ("C-c n l" . org-remark-mark-line)
-  ;;        :map org-remark-mode-map
-  ;;        ("C-c n o" . org-remark-open)
-  ;;        ("C-c n ]" . org-remark-view-next)
-  ;;        ("C-c n [" . org-remark-view-prev)
-  ;;        ("C-c n r" . org-remark-remove)
-  ;;        ("C-c n d" . org-remark-delete)))
+    (defhydra private/org-remark-action (:exit t :color blue)
+      ("f" org-remark-mark-fleeting "fleeting note")
+      ("i" org-remark-mark-important "important note")
+      ("a" org-remark-mark-concept "concept")
+      ("j" org-remark-next "next")
+      ("k" org-remark-prev "prev")
+      ("c" org-remark-change "change")
+      ("o" org-remark-open "open")
+      ("t" org-remark-toggle "toggle")
+      ("r" org-remark-remove "remove")
+      ("d" org-remark-remove "remove")
+      ("q" nil nil)))
 #+end_src
 * Latex
 
