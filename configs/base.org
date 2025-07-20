@@ -8,7 +8,8 @@
 文件靠 rsync 到 icloud 做备份，和 git 跨设备同步。
 #+begin_src emacs-lisp
   (setq base-directory  (expand-file-name "~/KentonBase/")
-        document-directory  (expand-file-name "~/Library/Mobile Documents/3L68KQB4HG~com~readdle~CommonDocuments/Documents/")
+        document-directory (expand-file-name "books" base-directory)
+        ;; document-directory  (expand-file-name "~/Library/Mobile Documents/3L68KQB4HG~com~readdle~CommonDocuments/Documents/")
         base-temp-directory (expand-file-name "temp/" base-directory)
         org-directory (expand-file-name "notes/" base-directory)
         agenda-file (expand-file-name "agenda.org" org-directory)
@@ -108,31 +109,210 @@
                                  (org-roam-db-sync))))
 #+end_src
 
-* Ebook Reader & Notes
+* Ebook Reader & Webpage & Notes
 org-mode 用来干嘛呢？对吧？
-** epub
+** Shrface
 #+begin_src emacs-lisp
-  (defun my-nov-font-setup ()
-    (face-remap-add-relative 'variable-pitch :family "LXGW WenKai Mono" :height 1.0))
+  (use-package shr-tag-pre-highlight)
+    (use-package shrface
+      :defer t
+      :config
+      (defvar shrface-general-rendering-functions
+        (append '((title . eww-tag-title)
+                  (form . eww-tag-form)
+                  (input . eww-tag-input)
+                  (button . eww-form-submit)
+                  (textarea . eww-tag-textarea)
+                  (select . eww-tag-select)
+                  (link . eww-tag-link)
+                  (meta . eww-tag-meta)
+                  (code . shrface-tag-code)
+                  (pre . shrface-shr-tag-pre-highlight))
+                shrface-supported-faces-alist))
 
-  (add-hook 'nov-mode-hook 'my-nov-font-setup)
+      (defvar shrface-nov-rendering-functions
+        (append '((img . nov-render-img)
+                  (svg . nov-render-svg)
+                  (title . nov-render-title)
+                  (pre . shrface-shr-tag-pre-highlight)
+                  (code . shrface-tag-code)
+                  (form . eww-tag-form)
+                  (input . eww-tag-input)
+                  (button . eww-form-submit)
+                  (textarea . eww-tag-textarea)
+                  (select . eww-tag-select)
+                  (link . eww-tag-link)
+                  (meta . eww-tag-meta))
+                shrface-supported-faces-alist))
+
+      (defvar shrface-anki-rendering-functions
+        (append '((img . anki-render-img)
+                  (pre . shrface-shr-tag-pre-highlight)
+                  (code . shrface-tag-code)
+                  (form . eww-tag-form)
+                  (input . eww-tag-input)
+                  (button . eww-form-submit)
+                  (textarea . eww-tag-textarea)
+                  (select . eww-tag-select)
+                  (link . eww-tag-link)
+                  (meta . eww-tag-meta))
+                shrface-supported-faces-alist))
+
+      (require 'shr-tag-pre-highlight)
+      (setq
+       shrface-bullets-bullet-list '("☯" "☰" "☱" "☲" "☳" "☴" "☵" "☶" "☷")
+       shr-tag-pre-highlight-lang-modes
+       '(("ocaml" . tuareg) ("elisp" . emacs-lisp) ("ditaa" . artist)
+         ("asymptote" . asy) ("dot" . fundamental) ("sqlite" . sql)
+         ("calc" . fundamental) ("C" . c) ("cpp" . c++) ("C++" . c++)
+         ("screen" . shell-script) ("shell" . sh) ("bash" . sh)
+         ("rust" . rustic)
+         ("rust" . rustic)
+         ("awk" . bash)
+         ("json" . "js")
+         ;; Used by language-detection.el
+         ("emacslisp" . emacs-lisp)
+         ;; Used by Google Code Prettify
+         ("el" . emacs-lisp)))
+
+      (defun shrface-eww-setup ()
+        (unless shrface-toggle-bullets
+          (shrface-regexp)
+          (setq-local imenu-create-index-function #'shrface-imenu-get-tree))
+        ;; workaround to show annotations in eww
+        (shrface-show-all-annotations))
+      (defun shrface-shr-tag-pre-highlight (pre)
+        "Highlighting code in PRE."
+        (let* ((shr-folding-mode 'none)
+               (shr-current-font 'default)
+               (code (with-temp-buffer
+                       (shr-generic pre)
+                       ;; (indent-rigidly (point-min) (point-max) 2)
+                       (buffer-string)))
+               (lang (or (shr-tag-pre-highlight-guess-language-attr pre)
+                         (let ((sym (language-detection-string code)))
+                           (and sym (symbol-name sym)))))
+               (mode (and lang
+                          (shr-tag-pre-highlight--get-lang-mode lang))))
+          (shr-ensure-newline)
+          (shr-ensure-newline)
+          (setq start (point))
+          (insert
+           ;; (propertize (concat "#+BEGIN_SRC " lang "\n") 'face 'org-block-begin-line)
+           (or (and (fboundp mode)
+                    (with-demoted-errors "Error while fontifying: %S"
+                      (shr-tag-pre-highlight-fontify code mode)))
+               code)
+           ;; (propertize "#+END_SRC" 'face 'org-block-end-line )
+           )
+          (shr-ensure-newline)
+          (setq end (point))
+          (pcase (frame-parameter nil 'background-mode)
+            ('light
+             (add-face-text-property start end '(:background "#D8DEE9" :extend t)))
+            ('dark
+             (add-face-text-property start end '(:background "#292b2e" :extend t))))
+          (shr-ensure-newline)
+          (insert "\n")))
+
+      (defun shrface-nov-render-html ()
+        (require 'eww)
+        (let ((shrface-org nil)
+              (shr-bullet (concat (char-to-string shrface-item-bullet) " "))
+              (shr-table-vertical-line "|")
+              (shr-width 7000) ;; make it large enough, it would not fill the column (use visual-line-mode/writeroom-mode instead)
+              (shr-indentation 0) ;; remove all unnecessary indentation
+              (tab-width 4)
+              (shr-external-rendering-functions shrface-nov-rendering-functions)
+              (shrface-toggle-bullets nil)
+              (shrface-href-versatile t)
+              (shr-use-fonts nil)           ; nil to use default font
+              (shr-map nov-mode-map))
+
+          ;; HACK: `shr-external-rendering-functions' doesn't cover
+          ;; every usage of `shr-tag-img'
+          (cl-letf (((symbol-function 'shr-tag-img) 'nov-render-img))
+            (shr-render-region (point-min) (point-max)))
+          ;; workaround, need a delay to update the header line
+          (run-with-timer 0.01 nil 'shrface-update-header-line)
+          ;; workaround, show annotations when document updates
+          (shrface-show-all-annotations)))
+
+      (defun shrface-remove-blank-lines-at-the-end (start end)
+        "A fix for `shr--remove-blank-lines-at-the-end' which will remove image at the end of the document."
+        (save-restriction
+          (save-excursion
+            (narrow-to-region start end)
+            (goto-char end)
+            (when (and (re-search-backward "[^ \n]" nil t)
+                       (not (eobp)))
+              (forward-line 1)
+              (delete-region (point) (min (1+ (point)) (point-max)))))))
+
+      (defun shrface-nov-setup ()
+        (unless shrface-toggle-bullets
+          (shrface-regexp))
+        ;;(set-visited-file-name nil t)
+        (setq tab-width 4))
+
+      (defun shrface-render-advice (orig-fun &rest args)
+        (require 'eww)
+        (let ((shrface-org nil)
+              (shr-bullet (concat (char-to-string shrface-item-bullet) " "))
+              (shr-table-vertical-line "|")
+              (shr-width 65)
+              (shr-indentation 0)
+              (shr-external-rendering-functions shrface-general-rendering-functions)
+              (shrface-toggle-bullets nil)
+              (shrface-href-versatile t)
+              (shr-use-fonts nil))
+          ;; workaround, need a delay to update the header line
+          (run-with-timer 0.01 nil 'shrface-update-header-line)
+          (apply orig-fun args)))
+
+      (defun shrface-show-all-annotations()
+        (when (bound-and-true-p paw-annotation-mode)
+          (paw-clear-annotation-overlay)
+          (paw-show-all-annotations)
+          (if paw-annotation-show-wordlists-words-p
+              (paw-focus-find-words :wordlist t))
+          (if paw-annotation-show-unknown-words-p
+              (paw-focus-find-words)))))
+#+end_src
+** eww(webpage)
+#+begin_src emacs-lisp
+  (use-package eww
+  :defer t
+  :config
+  (require 'shrface)
+  (advice-add 'eww-display-html :around #'shrface-render-advice)
+  (add-hook 'eww-after-render-hook #'org-indent-mode)
+  (add-hook 'eww-after-render-hook #'eldoc-mode)
+  (add-hook 'eww-after-render-hook #'eldoc-box-hover-mode)
+  (add-hook 'eww-after-render-hook #'shrface-eww-setup))
+#+end_src
+** nov(epub)
+#+begin_src emacs-lisp
   (use-package nov
     :mode ("\\.epub\\'" . nov-mode)
     :init
     (setq nov-save-place-file (concat org-directory "nov-places"))
     :config
+    ;; (defun my-nov-font-setup ()
+    ;;   (face-remap-add-relative 'variable-pitch :family "Charter" :height 1.0))
+
+    ;; (add-hook 'nov-mode-hook 'my-nov-font-setup)
+    ;;(add-hook 'nov-mode-hook 'eldoc-mode)
+    ;; (add-hook 'nov-mode-hook 'org-indent-mode)
+    ;;(add-hook 'nov-mode-hook 'eldoc-box-hover-mode)
+    (add-hook 'nov-mode-hook 'shrface-nov-setup)
+    (require 'shrface)
+    (setq nov-render-html-function 'shrface-nov-render-html)
+    (advice-add 'shr--remove-blank-lines-at-the-end :override 'shrface-remove-blank-lines-at-the-end)
     (clear-spc
       :keymaps 'nov-mode-map))
-
-  ;; (use-package nov-xwidget
-  ;;   :quelpa (nov-xwidget :fetcher github :repo "chenyanming/nov-xwidget" :branch "main")
-  ;;   :after nov
-  ;;   :init
-  ;;   (setq nov-xwidget-header-function nil)
-  ;;   :config
-  ;;   (add-hook 'nov-mode-hook 'nov-xwidget-inject-all-files))
 #+end_src
-** pdf-tools
+** pdf-tools(pdf)
 
 install =epdfinfo= server by run =pdf-tools-install .=
 
@@ -384,6 +564,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
           ebib-link-file-path-type 'absolute
           ;; to save file with absolute path, for citar use.
           ebib-truncate-file-names nil
+          ebib-file-search-dirs `(,document-directory)
           ebib-preload-bib-files `(,collections-bib)))
 #+end_src
 
