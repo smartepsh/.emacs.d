@@ -1060,7 +1060,7 @@ org-ref 仍然太重，还是使用 citar 。
     :hook (info-mode . org-remark-info-mode)
     :hook (eww-mode . org-remark-eww-mode)
     :hook (nov-mode . org-remark-nov-mode)
-    :config
+    :init
     (defhydra private/org-remark-action (:exit t :color blue)
       ("f" org-remark-mark-fleeting "fleeting")
       ("i" org-remark-mark-important "important")
@@ -1073,6 +1073,7 @@ org-ref 仍然太重，还是使用 citar 。
       ("r" org-remark-remove "remove")
       ("d" org-remark-remove "remove")
       ("q" nil nil))
+    :config
     (defun private/remark-file-name ()
       (concat org-directory "remarks/" (file-name-base (org-remark-notes-file-name-function)) ".org"))
     (org-remark-create "fleeting"
