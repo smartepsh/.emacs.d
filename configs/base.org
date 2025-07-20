@@ -1179,6 +1179,23 @@ org-ref 仍然太重，还是使用 citar 。
            (pkg-path (file-name-directory lib-path)))
       pkg-path))
 #+end_src
+* Org 切换
+
+#+begin_src emacs-lisp
+  (defun private/ebook-reading-ui ()
+    (consult-theme 'doom-nord-light)
+    (cnfonts--select-profile "profile2"))
+
+  (defun private/prog-ui ()
+    (consult-theme 'doom-one)
+    (cnfonts--select-profile "profile1"))
+
+  (defun private/toggle-ui ()
+    (interactive)
+    (if (eq (car custom-enabled-themes) 'doom-one)
+        (private/ebook-reading-ui)
+      (private/prog-ui)))
+#+end_src
 * KeyBindings
 整体规划 org-mode 的按键。涉及到默认按键更改、全局按键、org-mode 按键。
 #+begin_src emacs-lisp
@@ -1308,4 +1325,7 @@ org-ref 仍然太重，还是使用 citar 。
   (general-define-key
    :keymaps 'org-roam-mode-map
    [mouse-1] 'org-roam-visit-thing)
+
+  (general-define-key
+   "H-q" 'private/toggle-ui)
 #+end_src
