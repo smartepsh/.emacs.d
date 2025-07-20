@@ -305,10 +305,10 @@ org-mode 用来干嘛呢？对吧？
     ;;(add-hook 'nov-mode-hook 'eldoc-mode)
     ;; (add-hook 'nov-mode-hook 'org-indent-mode)
     ;;(add-hook 'nov-mode-hook 'eldoc-box-hover-mode)
-    (add-hook 'nov-mode-hook 'shrface-nov-setup)
-    (require 'shrface)
-    (setq nov-render-html-function 'shrface-nov-render-html)
-    (advice-add 'shr--remove-blank-lines-at-the-end :override 'shrface-remove-blank-lines-at-the-end)
+    ;; (add-hook 'nov-mode-hook 'shrface-nov-setup)
+    ;; (require 'shrface)
+    ;; (setq nov-render-html-function 'shrface-nov-render-html)
+    ;; (advice-add 'shr--remove-blank-lines-at-the-end :override 'shrface-remove-blank-lines-at-the-end)
     (clear-spc
       :keymaps 'nov-mode-map))
 #+end_src
