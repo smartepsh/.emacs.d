@@ -8,7 +8,7 @@
 文件靠 rsync 到 icloud 做备份，和 git 跨设备同步。
 #+begin_src emacs-lisp
   (setq base-directory  (expand-file-name "~/KentonBase/")
-        document-directory  (expand-file-name "books/" base-directory)
+        document-directory  (expand-file-name "~/Library/Mobile Documents/3L68KQB4HG~com~readdle~CommonDocuments/Documents/")
         base-temp-directory (expand-file-name "temp/" base-directory)
         org-directory (expand-file-name "notes/" base-directory)
         agenda-file (expand-file-name "agenda.org" org-directory)
@@ -150,7 +150,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
   :after pdf-tools
   :hook (pdf-view-mode . pdf-view-store-mode)
   :config
-  (setq pdf-view-restore-filename (concat org-directory "books/.pdf-view-restore")))
+  (setq pdf-view-restore-filename (concat org-directory ".pdf-view-restore")))
 #+end_src
 
 ** org-noter
