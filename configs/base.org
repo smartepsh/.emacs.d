@@ -8,7 +8,7 @@
 文件靠 rsync 到 icloud 做备份，和 git 跨设备同步。
 #+begin_src emacs-lisp
   (setq base-directory  (expand-file-name "~/KentonBase/")
-        document-directory (expand-file-name "books" base-directory)
+        document-directory (expand-file-name "books/" base-directory)
         ;; document-directory  (expand-file-name "~/Library/Mobile Documents/3L68KQB4HG~com~readdle~CommonDocuments/Documents/")
         base-temp-directory (expand-file-name "temp/" base-directory)
         org-directory (expand-file-name "notes/" base-directory)
@@ -568,9 +568,12 @@ install =epdfinfo= server by run =pdf-tools-install .=
           ebib-preload-bib-files `(,collections-bib)))
 #+end_src
 
-* Citar & Bibtex
+* Citar & Bibtex & Org-ref
 +=org-ref= 暂时用于 store 公式链接。其他用法待发掘。+
-org-ref 仍然太重，还是使用 citar 。
++org-ref 仍然太重，还是使用 citar 。+
+
+org-ref 辅助。可以用来下载论文等。
+
 #+begin_src emacs-lisp
   (defun private/replace-element (key new-value alist)
     "Replace the element with KEY in ALIST with (KEY . NEW-VALUE)."
@@ -648,6 +651,16 @@ org-ref 仍然太重，还是使用 citar 。
     (citar-org-roam-mode)
     (setq citar-org-roam-note-title-template "${title}"
           citar-org-roam-capture-template-key "r"))
+#+end_src
+
+** Org-ref
+#+begin_src emacs-lisp
+  (use-package org-ref
+    :config
+    (setq org-ref-bibtex-pdf-download-dir document-directory
+          bibtex-completion-library-path document-directory
+          org-ref-insert-cite-function (lambda ()
+                                         (org-cite-insert nil))))
 #+end_src
 
 * Org-roam
