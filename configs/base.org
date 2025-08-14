@@ -875,13 +875,19 @@ org-ref 辅助。可以用来下载论文等。
 #+end_src
 * Org-media-note
 使用了自己本地的修改，修改的内容是可以获取继承的 property ，可以播放父级下的视频。
+因为发版的 mpv 有问题，无法成功调用，所以手动安装最新版本。注意，如果他之前已经作为 dependency 被安装了，记得手动删除再装一遍。
 #+begin_src emacs-lisp
+  (use-package mpv
+    :defer t
+    :quelpa (mpv :fetcher github :repo "kljohann/mpv.el" :branch "master" :files ("*.el")))
+
   (use-package org-media-note
     :hook (org-mode .  org-media-note-mode)
     :quelpa (org-media-note :fetcher github :repo "yuchen-lea/org-media-note" :branch "master")
+    :init
+    (setq  org-media-note-use-cite t)
     :config
-    (setq org-media-note-use-org-ref nil
-          org-media-note-interface 'transient
+    (setq org-media-note-interface 'transient
           org-media-note-screenshot-image-dir (concat org-directory "images/org-media/")
           org-media-note-use-refcite-first t))
 #+end_src
