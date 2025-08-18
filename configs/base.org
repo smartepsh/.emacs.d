@@ -877,29 +877,31 @@ org-ref 辅助。可以用来下载论文等。
 使用了自己本地的修改，修改的内容是可以获取继承的 property ，可以播放父级下的视频。
 +因为发版的 mpv 有问题，无法成功调用，所以手动安装最新版本。注意，如果他之前已经作为 dependency 被安装了，记得手动删除再装一遍。+
 
-#+begin_src emacs-lisp
-    (use-package mpv)
-    (use-package org-media-note
-      :hook (org-mode .  org-media-note-mode)
-      :quelpa (org-media-note :fetcher github :repo "yuchen-lea/org-media-note" :branch "master")
-      :init
-      (setq  org-media-note-use-cite t)
-      :config
-      ;; (add-to-list 'org-media-note-mpv-online-website-options-alist
-      ;;          '("\\(youtube\\.com\\|youtu\\.be\\)"
-      ;;           ;; best audio and best video that is 4K or lower, not using the av01 codec.
-      ;;           "--ytdl-format=bestvideo[height<=?2160][vcodec!=?av01]+bestaudio/best"
-      ;;           ;; download both automatically generated and manually created subtitles.
-      ;;           "--ytdl-raw-options=write-subs=,write-auto-subs=,sub-langs=\"en,zh-Hans\",no-simulate=,skip-download=,cookies-from-browser=firefox"))
-      ;; (add-to-list 'org-media-note-mpv-online-website-options-alist
-      ;;          '("bilibili\\.com"
-      ;;            ;; download subtitles and danmaku
-      ;;            "--ytdl-raw-options=use-postprocessor=danmaku:when=before_dl,write-subs=,no-simulate=,skip-download="))
+关于 B 站弹幕，通过[[https://github.com/UlyssesZh/bdanmaku][这个脚本]]实现。只需要把脚本放在对应的文件夹里即可。 关于弹幕设置 =biliass_options= 的设置，需要看[[https://github.com/yutto-dev/biliass/blob/d3a51fb1ddc76f6495d487f8eec8759ae881d45c/biliass/__main__.py][这里]] 。
 
-      (setq org-media-note-interface 'transient
-            org-media-note-ref-key-field "ROAM_REFS"
-            org-media-note-screenshot-image-dir (concat org-directory "images/org-media/")
-            org-media-note-use-refcite-first t))
+#+begin_src emacs-lisp
+  (use-package mpv)
+  (use-package org-media-note
+    :hook (org-mode .  org-media-note-mode)
+    :quelpa (org-media-note :fetcher github :repo "yuchen-lea/org-media-note" :branch "master")
+    :init
+    (setq  org-media-note-use-cite t)
+    :config
+    ;; (add-to-list 'org-media-note-mpv-online-website-options-alist
+    ;;          '("\\(youtube\\.com\\|youtu\\.be\\)"
+    ;;           ;; best audio and best video that is 4K or lower, not using the av01 codec.
+    ;;           "--ytdl-format=bestvideo[height<=?2160][vcodec!=?av01]+bestaudio/best"
+    ;;           ;; download both automatically generated and manually created subtitles.
+    ;;           "--ytdl-raw-options=write-subs=,write-auto-subs=,sub-langs=\"en,zh-Hans\",no-simulate=,skip-download=,cookies-from-browser=firefox"))
+    (add-to-list 'org-media-note-mpv-online-website-options-alist
+                 '("bilibili\\.com"
+                   "--script-opts=biliass_options=\"-fn HYYueGuangWu -dm 12 -ds 5 -a 0.4 -fs 68\""))
+
+    (setq org-media-note-mpv-online-website-options-alist nil)
+    (setq org-media-note-interface 'transient
+          org-media-note-ref-key-field "ROAM_REFS"
+          org-media-note-screenshot-image-dir (concat org-directory "images/org-media/")
+          org-media-note-use-refcite-first t))
 #+end_src
 * Translation
 其中 ~sdcv~ 不再使用，转而使用 ~go-translate~ 。后者可以同时集成网络翻译及 sdcv 。
