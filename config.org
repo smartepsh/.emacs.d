@@ -1105,19 +1105,19 @@
 #+begin_src emacs-lisp
   (use-package gptel
     :config
-    (gptel-make-gh-copilot "Copilot")
     (setq gptel-model   'deepseek-reasoner
           gptel-default-mode 'org-mode
           gptel-log-level nil
-          gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
-                          :protocol "http"
-                          :host "10.1.0.21:4620/dev/ai"
-                          :key "anything"
-                          ;; :host "api.deepseek.com"
-                          ;; :key (password-store-get "deepseek/api-key")
-                          :endpoint "/chat/completions"
-                          :stream t
-                          :models '(deepseek-chat deepseek-reasoner))))
+          gptel-backend (gptel-make-gh-copilot "Copilot")))
+          ;; gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
+          ;;                 :protocol "http"
+          ;;                 :host "10.1.0.21:4620/dev/ai"
+          ;;                 :key "anything"
+          ;;                 ;; :host "api.deepseek.com"
+          ;;                 ;; :key (password-store-get "deepseek/api-key")
+          ;;                 :endpoint "/chat/completions"
+          ;;                 :stream t
+          ;;                 :models '(deepseek-chat deepseek-reasoner))))
 #+end_src
 
 ** Copilot
