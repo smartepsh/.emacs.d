@@ -897,8 +897,8 @@ org-ref 辅助。可以用来下载论文等。
                  '("bilibili\\.com"
                    "--script-opts=biliass_options=\"-fn HYYueGuangWu -dm 12 -ds 5 -a 0.4 -fs 68\""))
 
-    (setq org-media-note-mpv-online-website-options-alist nil)
     (setq org-media-note-interface 'transient
+          org-media-note-cite-priority 'url-first
           org-media-note-ref-key-field "ROAM_REFS"
           org-media-note-screenshot-image-dir (concat org-directory "images/org-media/")
           org-media-note-use-refcite-first t))
