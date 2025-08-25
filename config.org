@@ -422,7 +422,6 @@
     :config
     (setq evil-shift-width 2)
     (evil-set-initial-state 'custom-mode 'emacs)
-    (evil-set-initial-state 'vterm-mode 'emacs)
     (evil-set-initial-state 'code-review-mode 'emacs)
     (with-eval-after-load 'evil-maps (define-key evil-motion-state-map (kbd "TAB") nil))
     (defun copy-to-clipboard()
@@ -860,7 +859,7 @@
   (use-package popper
     :init
     (setq popper-display-function 'popper-select-popup-at-bottom
-          popper-window-height 20
+          popper-window-height 30
           popper-reference-buffers '(
                                      "\\*Messages\\*"
                                      "\\*Output\\*$"
@@ -1096,8 +1095,16 @@
         (eat nil))))
 
   (use-package eat
+    :quelpa (eat :fetcher git
+              :url "https://codeberg.org/akib/emacs-eat"
+              :files ("*.el" ("term" "term/*.el") "*.texi"
+                      "*.ti" ("terminfo/e" "terminfo/e/*")
+                      ("terminfo/65" "terminfo/65/*")
+                      ("integration" "integration/*")
+                      (:exclude ".dir-locals.el" "*-tests.el")))
     :config
-    (setq eat-term-scrollback-size nil))
+    (setq eat-default-cursor-type '(nil nil t)
+          eat-term-scrollback-size nil))
 #+end_src
 
 * AI
@@ -1176,15 +1183,38 @@
 #+end_src
 
 ** ClaudeCode
-#+begin_src emacs-lisp :tangle no
+#+begin_src emacs-lisp
   (use-package claude-code
+    :defer t
+    :commands (claude-code)
     :quelpa (claude-code
              :fetcher github
              :repo "stevemolitor/claude-code.el"
              :branch "main"
              :files ("*.el"))
-    :config (claude-code-mode))
-    ;;:bind-keymap ("C-c C-a" . claude-code-command-map))
+    :init
+    (add-hook 'claude-code-process-environment-functions 'monet-start-server-function)
+    :config
+    (monet-mode t)
+    (setq claude-code-term-name "xterm-24bit"
+          claude-code-eat-read-only-mode-cursor-type '(nil nil t))
+    :general
+    (local-leader "c" '(:keymap claude-code-command-map :which-key "claude code")))
+
+  (use-package monet
+    :defer t
+    :quelpa (monet
+             :fetcher github
+             :repo "stevemolitor/monet"
+             :branch "main"
+             :files ("*.el"))
+    :config
+    (setq monet-prefix-key nil
+          monet-ediff-split-window-direction 'vertical
+          monet-diff-tool 'monet-ediff-tool
+          monet-ediff-accept-key "C-c C-c"
+          monet-ediff-quit-key "C-c C-k"
+          monet-diff-cleanup-tool 'monet-ediff-cleanup-tool))
 #+end_src
 ** MCP
 #+begin_src emacs-lisp
