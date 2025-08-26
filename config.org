@@ -636,7 +636,8 @@
   (use-package magit-todos
     :config
     (magit-todos-mode 1)
-    (setq magit-todos-keyword-suffix "\\(?:[([][^])]+[])]\\)?"))
+    (setq magit-todos-keyword-suffix "\\(?:[([][^])]+[])]\\)?"
+          magit-todos-exclude-globs '(".git/" "priv/" "**/*.tokenizer" "**/priv/**")))
 #+end_src
 
 * Mini Buffer
