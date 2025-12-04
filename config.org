@@ -587,6 +587,11 @@
     :after evil-collection
     :init
     (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh)
+    ;; ediff settings
+    (setq ediff-split-window-function 'split-window-horizontally
+          ediff-window-setup-function 'ediff-setup-windows-plain)
+    :config
+    (setq magit-ediff-dwim-show-on-hunks t)
     :general
     ;;(clear-spc
     ;;:keymaps
@@ -1211,7 +1216,7 @@
              :files ("*.el"))
     :config
     (setq monet-prefix-key nil
-          monet-ediff-split-window-direction 'vertical
+          monet-ediff-split-window-direction 'horizontal
           monet-diff-tool 'monet-ediff-tool
           monet-ediff-accept-key "C-c C-c"
           monet-ediff-quit-key "C-c C-k"
