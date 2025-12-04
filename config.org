@@ -1116,21 +1116,21 @@
 * AI
 ** DeepSeek
 #+begin_src emacs-lisp
+  ;; :host "api.deepseek.com"
+  ;; :key (password-store-get "deepseek/api-key")
+  ;; gptel-backend (gptel-make-gh-copilot "Copilot")))
   (use-package gptel
     :config
-    (setq gptel-model   'deepseek-reasoner
+    (setq gptel-model 'deepseek/deepseek-chat-v3.1
           gptel-default-mode 'org-mode
           gptel-log-level nil
-          gptel-backend (gptel-make-gh-copilot "Copilot")))
-          ;; gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
-          ;;                 :protocol "http"
-          ;;                 :host "10.1.0.21:4620/dev/ai"
-          ;;                 :key "anything"
-          ;;                 ;; :host "api.deepseek.com"
-          ;;                 ;; :key (password-store-get "deepseek/api-key")
-          ;;                 :endpoint "/chat/completions"
-          ;;                 :stream t
-          ;;                 :models '(deepseek-chat deepseek-reasoner))))
+          gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
+                          :protocol "http"
+                          :host "10.1.0.21:4620/dev/ai"
+                          :key "anything"
+                          :endpoint "/chat/completions"
+                          :stream t
+                          :models '(deepseek/deepseek-chat-v3.1 anthropic/claude-sonnet-4 deepseek-chat deepseek-reasoner))))
 #+end_src
 
 ** Copilot
@@ -1203,9 +1203,9 @@
     :config
     (monet-mode t)
     (setq claude-code-term-name "xterm-24bit"
-          claude-code-eat-read-only-mode-cursor-type '(nil nil t))
-    :general
-    (local-leader "c" '(:keymap claude-code-command-map :which-key "claude code")))
+          claude-code-eat-read-only-mode-cursor-type '(nil nil t)))
+  ;;   :general
+  ;;   (local-leader "c" '(:keymap claude-code-command-map :which-key "claude code")))
 
   (use-package monet
     :defer t
