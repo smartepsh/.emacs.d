@@ -1161,7 +1161,7 @@
     (setq copilot-chat-frontend 'org))
 #+end_src
 
-** Aider
+** +Aider+
 
 ~brew install aider~
 
@@ -1189,7 +1189,8 @@
 #+end_src
 
 ** ClaudeCode
-#+begin_src emacs-lisp
+I prefer to use terminal version.
+#+begin_src emacs-lisp :tangle no
   (use-package claude-code
     :defer t
     :commands (claude-code)
@@ -1206,7 +1207,9 @@
           claude-code-eat-read-only-mode-cursor-type '(nil nil t)))
   ;;   :general
   ;;   (local-leader "c" '(:keymap claude-code-command-map :which-key "claude code")))
+#+end_src
 
+#+begin_src emacs-lisp
   (use-package monet
     :defer t
     :quelpa (monet
