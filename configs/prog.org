@@ -94,7 +94,9 @@
     (setq flycheck-display-errors-function nil))
 
   (use-package flycheck-eglot
-    :after (flycheck eglot))
+    :after (flycheck eglot)
+    :config
+    (global-flycheck-eglot-mode t))
 
   (use-package flyover
     :defer t
