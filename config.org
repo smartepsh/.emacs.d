@@ -235,7 +235,7 @@
           doom-modeline-lsp nil
           doom-modeline-time-icon t)
     (doom-modeline-def-modeline 'my-modeline
-      '(major-mode matches bar buffer-info selection-info)
+      '(major-mode matches bar workspace-name buffer-info selection-info)
       '(input-method buffer-position))
     (add-hook 'doom-modeline-mode-hook '(lambda () (doom-modeline-set-modeline 'my-modeline 'default)))
     (column-number-mode t)
@@ -827,40 +827,36 @@
       ("j" windsize-down "down")
       ("q" nil "quit" :exit t)))
 
-  (defun private/delete-window-or-tab ()
-    (interactive)
-    (if (length= (window-list) 1)
-        (tab-bar-close-tab)
-      (delete-window)))
 
-  (defun private/name-tab-by-project-or-default ()
-    "Return project name if in a project, or default tab-bar name if not.
-  The default tab-bar name uses the buffer name."
-    (let ((project-name (projectile-project-name)))
-      (if (string= "-" project-name)
-          (tab-bar-tab-name-current)
-        (projectile-project-name))))
-
-  (use-package vim-tab-bar
+  ;; use built-in tab-bar-mode instead of vim-tab-bar
+  (use-package tab-bar
+    :ensure nil
+    :after (projectile)
     :init
-    (vim-tab-bar-mode)
-    (setq tab-bar-show 1
-          tab-bar-tab-hints t
-          tab-bar-tab-name-function 'private/name-tab-by-project-or-default
-          tab-bar-new-tab-choice "*dashboard*")
+    (setq tab-bar-show nil)
+    (tab-bar-mode)
+    :config
+    (defun private/tab-default-buffer ()
+      (switch-to-buffer "*dashboard*"))
+    (setq tab-bar-new-tab-choice 'private/tab-default-buffer)
+    (defun private/name-tab-by-project-or-default ()
+      "Return project name if in a project, or default tab-bar name if not.
+  The default tab-bar name uses the buffer name."
+      (let ((project-name (projectile-project-name)))
+        (if (string= "-" project-name)
+            (tab-bar-tab-name-current)
+          (projectile-project-name))))
+    (add-hook 'find-file-hook '(lambda () (tab-bar-rename-tab (private/name-tab-by-project-or-default))))
+    (defun private/delete-window-or-tab ()
+      (interactive)
+      (if (length= (window-list) 1)
+          (tab-bar-close-tab)
+        (delete-window)))
     :general
     (general-define-key
      "s-t" 'tab-bar-new-tab
      "s-w" 'private/delete-window-or-tab
-     "s-1" (lambda () (interactive) (tab-bar-select-tab 1))
-     "s-2" (lambda () (interactive) (tab-bar-select-tab 2))
-     "s-3" (lambda () (interactive) (tab-bar-select-tab 3))
-     "s-4" (lambda () (interactive) (tab-bar-select-tab 4))
-     "s-5" (lambda () (interactive) (tab-bar-select-tab 5))
-     "s-6" (lambda () (interactive) (tab-bar-select-tab 6))
-     "s-7" (lambda () (interactive) (tab-bar-select-tab 7))
-     "s-8" (lambda () (interactive) (tab-bar-select-tab 8))
-     "s-9" (lambda () (interactive) (tab-bar-select-tab 9))))
+     "s-l" 'tab-bar-select-tab-by-name))
 
   (use-package popper
     :init
