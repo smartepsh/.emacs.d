@@ -1113,18 +1113,20 @@
 ** gptel
 #+begin_src emacs-lisp
   (use-package gptel
+    :defer t
+    :commands (gptel gptel-mode gptel-magit-commit-generate gptel-magit-diff-explain-prompt gptel-magit-generate-message)
     :config
     (gptel-make-preset 'explain
       :system "Explain what this code does to a novice programmer.")
     (gptel-make-gh-copilot "Copilot")
+    (delete (assoc "ChatGPT" gptel--known-backends) gptel--known-backends)
     (setq gptel-org-branching-context t
           gptel-default-mode 'org-mode
           gptel-log-level nil
           gptel-model 'deepseek-reasoner
           gptel-backend (gptel-make-deepseek "DeepSeek"
                           :stream t
-                          :key (password-store-get "deepseek/api-key"))
-          ))
+                          :key (password-store-get "deepseek/api-key"))))
   ;; gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
   ;;                 :protocol "http"
   ;;                 :host "10.1.0.21:4620/dev/ai"
