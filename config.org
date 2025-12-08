@@ -1110,7 +1110,7 @@
 #+end_src
 
 * AI
-** gptel
+** GPTel
 #+begin_src emacs-lisp
   (use-package gptel
     :defer t
@@ -1120,10 +1120,12 @@
       :system "Explain what this code does to a novice programmer.")
     (gptel-make-gh-copilot "Copilot")
     (delete (assoc "ChatGPT" gptel--known-backends) gptel--known-backends)
-    (setq gptel-org-branching-context t
+    (setq gptel-org-branching-context nil
           gptel-default-mode 'org-mode
           gptel-log-level nil
+          gptel-expert-commands t
           gptel-model 'deepseek-reasoner
+          gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
           gptel-backend (gptel-make-deepseek "DeepSeek"
                           :stream t
                           :key (password-store-get "deepseek/api-key"))))
