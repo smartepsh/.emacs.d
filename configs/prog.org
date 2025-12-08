@@ -8,6 +8,7 @@
     (add-hook 'ess-r-mode-hook 'eglot-ensure)
     ;; (add-hook 'org-mode-hook 'eglot-ensure)
     :config
+    (setq eglot-stay-out-of '(flymake))
     ;; (add-to-list 'eglot-server-programs
     ;;       '((latex-mode tex-mode org-mode context-mode texinfo-mode bibtex-mode) . ("texlab")))
     (setq completion-category-overrides '((eglot (styles orderless))
