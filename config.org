@@ -1120,22 +1120,24 @@
       :system "Explain what this code does to a novice programmer.")
     (gptel-make-gh-copilot "Copilot")
     (delete (assoc "ChatGPT" gptel--known-backends) gptel--known-backends)
-    (setq gptel-org-branching-context nil
-          gptel-default-mode 'org-mode
-          gptel-log-level nil
-          gptel-expert-commands t
-          gptel-model 'deepseek-reasoner
-          gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
-          gptel-backend (gptel-make-deepseek "DeepSeek"
-                          :stream t
-                          :key (password-store-get "deepseek/api-key"))))
-  ;; gptel-backend (gptel-make-openai "DeepSeek"       ;Any name you want
-  ;;                 :protocol "http"
-  ;;                 :host "10.1.0.21:4620/dev/ai"
-  ;;                 :key "anything"
-  ;;                 :endpoint "/chat/completions"
-  ;;                 :stream t
-  ;;                 :models '(deepseek/deepseek-chat-v3.1 anthropic/claude-sonnet-4 deepseek-chat deepseek-reasoner))))
+    (gptel-make-openai "Choiceform"
+      :protocol "http"
+      :host "10.1.0.21:4620/dev/ai"
+      :key "no-key-required"
+      :endpoint "/chat/completions"
+      :stream t
+      :models '(openai/gpt-4o anthropic/claude-sonnet-4)
+
+      (setq gptel-org-branching-context nil
+            gptel-default-mode 'org-mode
+            gptel-log-level nil
+            gptel-expert-commands t
+            gptel-model 'deepseek-chat
+            gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
+            gptel-backend (gptel-make-deepseek "DeepSeek"
+                            :stream t
+                            :key (password-store-get "deepseek/api-key")))))
+
   (use-package gptel-magit
     :hook (magit-mode . gptel-magit-install)
     :config
