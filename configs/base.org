@@ -1154,6 +1154,18 @@ org-ref 辅助。可以用来下载论文等。
     :defer t
     :hook (org-mode . org-cdlatex-mode))
 #+end_src
+* Math equation OCR
+#+begin_src emacs-lisp
+  (use-package mathpix
+    :defer t
+    :commands (mathpix-screenshot)
+    :quelpa (mathpix :fetcher github :repo "jethrokuan/mathpix.el" :files ("*.el"))
+    :config
+    (setq mathpix-app-id (password-store-get "mathpix/app-id")
+          mathpix-app-key (password-store-get "mathpix/app-key")
+          mathpix-screenshot-method org-download-screenshot-method
+          ))
+#+end_src
 * Paw
 ~uv pip install emacs-paw~
 
