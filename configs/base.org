@@ -1163,8 +1163,7 @@ org-ref 辅助。可以用来下载论文等。
     :config
     (setq mathpix-app-id (password-store-get "mathpix/app-id")
           mathpix-app-key (password-store-get "mathpix/app-key")
-          mathpix-screenshot-method org-download-screenshot-method
-          ))
+          mathpix-screenshot-method org-download-screenshot-method))
 #+end_src
 * Paw
 ~uv pip install emacs-paw~

@@ -1116,8 +1116,6 @@
     :defer t
     :commands (gptel gptel-mode gptel-magit-commit-generate gptel-magit-diff-explain-prompt gptel-magit-generate-message)
     :config
-    (gptel-make-preset 'explain
-      :system "Explain what this code does to a novice programmer.")
     (gptel-make-gh-copilot "Copilot")
     (delete (assoc "ChatGPT" gptel--known-backends) gptel--known-backends)
     (gptel-make-openai "Choiceform"
@@ -1126,17 +1124,16 @@
       :key "no-key-required"
       :endpoint "/chat/completions"
       :stream t
-      :models '(openai/gpt-4o anthropic/claude-sonnet-4)
-
-      (setq gptel-org-branching-context nil
-            gptel-default-mode 'org-mode
-            gptel-log-level nil
-            gptel-expert-commands t
-            gptel-model 'deepseek-chat
-            gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
-            gptel-backend (gptel-make-deepseek "DeepSeek"
-                            :stream t
-                            :key (password-store-get "deepseek/api-key")))))
+      :models '(openai/gpt-4o anthropic/claude-sonnet-4))
+    (setq gptel-org-branching-context nil
+          gptel-default-mode 'org-mode
+          gptel-log-level nil
+          gptel-expert-commands t
+          gptel-model 'deepseek-chat
+          gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
+          gptel-backend (gptel-make-deepseek "DeepSeek"
+                          :stream t
+                          :key (password-store-get "deepseek/api-key"))))
 
   (use-package gptel-magit
     :hook (magit-mode . gptel-magit-install)
