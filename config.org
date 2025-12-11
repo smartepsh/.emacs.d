@@ -165,6 +165,10 @@
 #+begin_src emacs-lisp
   (global-set-key (kbd "<mouse-2>") nil)
 #+end_src
+** 禁止一些快捷键
+#+begin_src emacs-lisp
+  (global-set-key (kbd "C-z") nil)
+#+end_src
 * 密码管理
 #+begin_src emacs-lisp
   (use-package password-store)

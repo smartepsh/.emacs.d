@@ -318,6 +318,8 @@ install =epdfinfo= server by run =pdf-tools-install .=
 
 #+begin_src emacs-lisp
   (use-package pdf-tools
+    :init
+    (add-hook 'pdf-view-mode-hook 'turn-off-evil-mode)
     :config
     (setq pdf-view-selection-style 'glyph
           pdf-view-use-imagemagick nil)
@@ -1310,6 +1312,14 @@ org-ref 辅助。可以用来下载论文等。
     "ae" 'pdf-annot-add-squiggly-markup-annotation
     "ar" 'pdf-annot-add-strikeout-markup-annotation
     "ad" 'pdf-annot-delete)
+
+  ;; If pdf-view-mode with evil, disable this
+  ;; (remove-hook 'pdf-view-mode-hook (define-key evil-motion-state-map [down-mouse-1] nil))
+
+  (general-define-key
+   :keymaps 'pdf-view-mode-map
+   "y" 'pdf-view-kill-ring-save
+   "s-c" 'pdf-view-kill-ring-save)
 
   (general-define-key
    :keymaps 'pdf-annot-list-mode-map
