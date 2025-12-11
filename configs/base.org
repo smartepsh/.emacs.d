@@ -330,7 +330,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
 
   (use-package pdf-view-restore
   :after pdf-tools
-  :hook (pdf-view-mode . pdf-view-store-mode)
+  :hook (pdf-view-mode . pdf-view-restore-mode)
   :config
   (setq pdf-view-restore-filename (concat org-directory ".pdf-view-restore")))
 #+end_src
