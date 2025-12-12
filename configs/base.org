@@ -1288,6 +1288,7 @@ org-ref 辅助。可以用来下载论文等。
    "C-c C-r" nil
    "C-c r" 'org-reveal
    "C-s-4" 'org-download-screenshot
+   "C-s-$" 'mathpix-screenshot
    "H-v" 'org-media-note-show-interface
    "C-c ]" 'citar-insert-citation)
 
