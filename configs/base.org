@@ -3,24 +3,28 @@
 
 * 路径管理
 
-+真实路径在 icloud 中。借由 icloud 实现云同步。+
-因为被 icloud 用旧文件覆盖了新文件，决心放弃 icloud 存储，仅作备份。
-文件靠 rsync 到 icloud 做备份，和 git 跨设备同步。
+真实路径在 icloud 中。借由 icloud 实现云同步。
++因为被 icloud 用旧文件覆盖了新文件，决心放弃 icloud 存储，仅作备份。+
++文件靠 rsync 到 icloud 做备份，和 git 跨设备同步。+
+启用 icloud + git 双管理。
+
 #+begin_src emacs-lisp
-  (setq base-directory  (expand-file-name "~/KentonBase/")
+  (setq ;;base-directory  (expand-file-name "/Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/")
         document-directory (expand-file-name "books/" base-directory)
-        ;; document-directory  (expand-file-name "~/Library/Mobile Documents/3L68KQB4HG~com~readdle~CommonDocuments/Documents/")
         base-temp-directory (expand-file-name "temp/" base-directory)
         org-directory (expand-file-name "notes/" base-directory)
-        agenda-file (expand-file-name "agenda.org" org-directory)
-        old-org-directory (expand-file-name "old-archives/" base-directory))
+        agenda-file (expand-file-name "agenda.org" org-directory))
 #+end_src
 
+注意，需要在 =init.el= 中，手动加入
+
+=(defvar base-directory (expand-file-name "//Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/"))=
+
 为老的记录做个存档，进入该文件夹后依然可以进行搜索。
-#+begin_src emacs-lisp :tangle "/Users/smartepsh/KentonBase/old-archives/.dir-locals.el"
+#+begin_src emacs-lisp :tangle (expand-file-name "old-archives/.dir-locals.el" base-directory)
   ((nil . (
-           (org-roam-directory . "/Users/smartepsh/KentonBase/old-archives/")
-           (org-roam-db-location . "/Users/smartepsh/KentonBase/old-archives/org-roam.db"))))
+           (org-roam-directory . (expand-file-name "old-archives/" base-directory))
+           (org-roam-db-location . (expand-file-name "old-archives/org-roam.db" base-directory)))))
 #+end_src
 * 移除 org-mode
 移除 emacs 自带 org 。
