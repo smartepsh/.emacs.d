@@ -1000,6 +1000,8 @@ org-ref 辅助。可以用来下载论文等。
       ;;                  :foreground-color (doom-color 'fg)
       ;;                 :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9)))))
       :general
+      (general-define-key
+       "s-<mouse-1>" 'gt-do-translate)
       (common-leader
         "k" '(:igonre :which-key "translation")
         "kk" 'gt-do-translate))
