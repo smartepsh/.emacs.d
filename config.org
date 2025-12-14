@@ -131,7 +131,11 @@
 ** 编辑相关设置
 #+begin_src emacs-lisp
   (set-default-coding-systems 'utf-8-unix)
-  (add-hook 'before-save-hook 'delete-trailing-whitespace)
+  (defun before-save-function ()
+    (when (and (not (derived-mode-p 'pdf-view-mode 'doc-view-mode 'image-mode))
+               (buffer-file-name))
+      (delete-trailing-whitespace)))
+  (add-hook 'before-save-hook 'before-save-function)
   (setq auto-save-default nil
         make-backup-files nil
         create-lockfiles nil
