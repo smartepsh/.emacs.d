@@ -1,7 +1,8 @@
+;; -*- lexical-binding: t; -*-
 ;; `cnfonts--custom-set-fontsnames' 结构与 `cnfonts--fontnames-fallback' 相同。
 (setq cnfonts--custom-set-fontnames
       '(
-        ("Courier New" "Fira Code" "DejaVu Sans Mono" "Courier" "American Typewriter" "Menlo" "PT Mono" "Andale Mono" "Monaco" "LXGW WenKai Mono" "Consolas" "Droid Sans Mono" "PragmataPro Mono" "Ubuntu Mono" "Liberation Mono" "MonacoB" "MonacoB2" "MonacoBSemi" "Droid Sans Mono Pro" "Inconsolata" "Source Code Pro" "Lucida Console" "Envy Code R" "Lucida Sans Typewriter" "monoOne" "Lucida Typewriter" "Panic Sans" "Hack" "Bitstream Vera Sans Mono" "HyperFont" "Ti92Pluspc" "Excalibur Monospace" "Menlof" "Cousine" "Fira Mono" "Lekton" "M+ 1mn" "BPmono" "Free Mono" "Anonymous Pro" "ProFont" "ProFontWindows" "Latin Modern Mono" "Code 2002" "ProggyCleanTT" "ProggyTinyTT" "Iosevka Term" "Inconsolata-dz" "Anka/Coder Condensed" "Fantasque Sans Mono" "M+ 1m" "CamingoCode" "Office Code Pro" "Roboto Mono" "Input Mono" "Courier Prime Code" "NanumGothicCoding" "Monoid" "Edlo" "Iosevka" "Mononoki" "Robot Mono" "Fantasque" "Go Mono" "Noto Sans Mono CJK" "InputMonoCompressed" "Hasklig" "Terminus" "FantasqueSansMono" "AnonymousPro" "Arimo" "D2Coding" "Inconsolata-g" "Noto Mono" "ProFont for Powerline" "Meslo" "Meslo Dotted" "Symbol Neu" "Tinos" "Space Mono" "SFMono Nerd Font")
+        ("LXGW WenKai Mono" "Monaco" "Fira Code" "DejaVu Sans Mono" "Courier New" "Courier" "American Typewriter" "Menlo" "PT Mono" "Andale Mono" "Consolas" "Droid Sans Mono" "PragmataPro Mono" "Ubuntu Mono" "Liberation Mono" "MonacoB" "MonacoB2" "MonacoBSemi" "Droid Sans Mono Pro" "Inconsolata" "Source Code Pro" "Lucida Console" "Envy Code R" "Lucida Sans Typewriter" "monoOne" "Lucida Typewriter" "Panic Sans" "Hack" "Bitstream Vera Sans Mono" "HyperFont" "Ti92Pluspc" "Excalibur Monospace" "Menlof" "Cousine" "Fira Mono" "Lekton" "M+ 1mn" "BPmono" "Free Mono" "Anonymous Pro" "ProFont" "ProFontWindows" "Latin Modern Mono" "Code 2002" "ProggyCleanTT" "ProggyTinyTT" "Iosevka Term" "Inconsolata-dz" "Anka/Coder Condensed" "Fantasque Sans Mono" "M+ 1m" "CamingoCode" "Office Code Pro" "Roboto Mono" "Input Mono" "Courier Prime Code" "NanumGothicCoding" "Monoid" "Edlo" "Iosevka" "Mononoki" "Robot Mono" "Fantasque" "Go Mono" "Noto Sans Mono CJK" "InputMonoCompressed" "Hasklig" "Terminus" "FantasqueSansMono" "AnonymousPro" "Arimo" "D2Coding" "Inconsolata-g" "Noto Mono" "ProFont for Powerline" "Meslo" "Meslo Dotted" "Symbol Neu" "Tinos" "Space Mono" "SFMono Nerd Font")
         ("LXGW WenKai Mono" "华文仿宋" "HYYueGuangWu" "HYFangSong" "HYWenRunSongYun U" "HYBlackMyth Trailblazer" "微软雅黑" "Noto Sans Mono CJK SC" "Noto Sans Mono CJK TC" "Noto Sans CJK SC" "Noto Sans CJK TC" "Microsoft Yahei" "Microsoft YaHei Mono" "Microsoft_Yahei" "Ubuntu Mono" "文泉驿等宽微米黑" "文泉驿等宽正黑" "黑体" "Source Han Serif CN" "Source Han Sans CN" "思源黑体 CN" "思源宋体 CN" "Hiragino Sans GB" "文泉驿正黑" "文泉驿点阵正黑" "SimHei" "SimSun" "NSimSun" "FangSong" "KaiTi" "FangSong_GB2312" "KaiTi_GB2312" "LiSu" "YouYuan" "新宋体" "宋体" "楷体_GB2312" "仿宋_GB2312" "幼圆" "隶书" "STXihei" "STKaiti" "STSong" "STFangsong" "STXingkai" "华文行楷" "华文细黑" "华文楷体")
         ("HanaMinB" "SimSun-ExtB" "MingLiU-ExtB" "PMingLiU-ExtB" "MingLiU_HKSCS-ExtB" "Hanazono Mincho" "Hanazono Mincho A" "Hanazono Mincho B" "Hanazono Mincho C" "Hanazono Mincho Ex" "Hanazono Mincho Ex A1" "Hanazono Mincho Ex A2" "Hanazono Mincho Ex B" "Hanazono Mincho Ex C" "Hanazono Mincho I")
         ("Fira Code Symbol" "Segoe UI Symbol" "Symbola" "Standard Symbols L")
@@ -29,9 +30,9 @@
         (18   22.0 22.0 18   18  )
         (20   24.0 20.0 20   20  )
         (22   26.0 26.0 22   23.0)
-        (24   28.0 28.0 20.0 20.0)
-        (26   32.0 32.0 26   26  )
-        (28   34.0 34.0 28   28  )
-        (30   36.0 36.0 30   30  )
+        (24   28.0 24.5 20.0 20.0)
+        (26   32.0 26.5 26   26  )
+        (28   34.0 28.0 28   28  )
+        (30   36.0 30.5 30   30  )
         (32   39.0 32.5 32   32  )
         ))
