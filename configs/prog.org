@@ -171,11 +171,11 @@
       "tb" 'exunit-verify
       "tr" 'exunit-rerun
       "tf" 'exunit-toggle-file-and-test))
-  (with-eval-after-load 'eglot
-    (setf (alist-get '(elixir-mode elixir-ts-mode heex-ts-mode)
-                     eglot-server-programs
-                     nil nil #'equal)
-          '("expert_darwin_arm64" "--stdio")))
+  ;; (with-eval-after-load 'eglot
+  ;;   (setf (alist-get '(elixir-mode elixir-ts-mode heex-ts-mode)
+  ;;                    eglot-server-programs
+  ;;                    nil nil #'equal)
+  ;;         '("expert_darwin_arm64" "--stdio")))
 #+end_src
 * AppleScript
 做点自动化的操作，还是有好处的。只是又和 mac 加深了绑定。。。
