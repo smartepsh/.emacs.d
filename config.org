@@ -644,11 +644,11 @@
     :config
     (push (list  "git.kenton.wang" nil "gitea.kenton.wang" forge-gitea-repository) forge-alist))
 
-  (use-package magit-todos
-    :config
-    (magit-todos-mode 1)
-    (setq magit-todos-keyword-suffix "\\(?:[([][^])]+[])]\\)?"
-          magit-todos-exclude-globs '(".git/" "priv/" "**/*.tokenizer" "**/priv/**")))
+  ;; (use-package magit-todos
+  ;;   :config
+  ;;   (magit-todos-mode 1)
+  ;;   (setq magit-todos-keyword-suffix "\\(?:[([][^])]+[])]\\)?"
+  ;;         magit-todos-exclude-globs '(".git/" "priv/" "**/*.tokenizer" "**/priv/**")))
 #+end_src
 
 * Mini Buffer
