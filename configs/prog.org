@@ -257,3 +257,14 @@
       :keymaps '(markdown-mode-command-map)
       "C-c C-a" 'grip-mode))
 #+end_src
+
+* OpenSpec
+#+begin_src emacs-lisp
+  (use-package openspec
+    :defer t
+    :quelpa (openspec :fetcher github :repo "Zacalot/openspec.el" :branch "master" :files ("*.el"))
+    :commands (openspec-status)
+    :general
+    (common-leader
+      "os" 'openspec-status))
+#+end_src
