@@ -266,5 +266,6 @@
     :commands (openspec-status)
     :general
     (common-leader
+      "o" '(:ignore t :which-key "openspec")
       "os" 'openspec-status))
 #+end_src
