@@ -1193,7 +1193,10 @@
                      :branch "main"
                      :files ("*.el"))
     :init
-    (add-hook 'prog-mode-hook 'copilot-mode)
+    (add-hook 'prog-mode-hook (lambda ()
+                                (unless (or (string-prefix-p " " (buffer-name))
+                                            (string-prefix-p "*temp*" (buffer-name)))
+                                  (copilot-mode))))
     :config
     (add-to-list 'copilot-major-mode-alist '("elixir-ts" . "elixir"))
     (setq copilot-indent-offset-warning-disable t
