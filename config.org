@@ -537,6 +537,7 @@
   (use-package evil-collection
     :after (evil)
     :config
+    (setq evil-collection-key-blacklist '("ZZ" "ZQ"))
     (evil-collection-init))
 #+end_src
 
