@@ -272,6 +272,7 @@
 #+begin_src emacs-lisp
   (scroll-bar-mode -1)
   (tool-bar-mode -1)
+  (menu-bar-mode -1)
   ;; no titlebar
   (add-to-list 'default-frame-alist '(undecorated-round . t))
 #+end_src
