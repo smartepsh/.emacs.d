@@ -575,6 +575,7 @@
 * 资源管理器
 使用默认的 dired 足矣。
 ~brew install fd poppler ffmpegthumbnailer mediainfo vips 7zip imagemagick~
+
 #+begin_src emacs-lisp
   (use-package dired
     :ensure nil
@@ -611,6 +612,9 @@
        ("d" "~/Downloads/"                "Downloads")
        ("k" "~/Kenton/"                   "Projects")))
     :general
+    (general-define-key
+       :keymaps 'dirvish-mode-map
+       "<return>" 'dired-find-alternate-file)
     (common-leader
       "fD" 'dirvish
       "fd" 'dirvish-side)
