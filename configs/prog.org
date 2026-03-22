@@ -246,21 +246,19 @@
 #+begin_src emacs-lisp
   (use-package maple-preview
     :defer t
-    :quelpa (maple-preview :fetcher github :repo "smartepsh/emacs-maple-preview" :files ("*.el" "index.html" "static"))
+    :quelpa (maple-preview :fetcher github :repo "honmaple/emacs-maple-preview" :files ("*.el" "index.html" "static"))
     :commands maple-preview-mode
     :hook (markdown-mode . maple-preview-mode)
     :hook (org-mode . maple-preview-mode)
     :config
     (setq maple-preview-allow-modes '(org-mode markdown-mode)
-          maple-preview-host "0.0.0.0"           ;; 监听所有接口
+          maple-preview-host "localhost"           ;; 监听所有接口
           maple-preview-port 12399               ;; 固定端口
-          maple-preview-domain "doc.kenton.wang"  ;; WebSocket 使用的公共域名
           maple-preview-auto-update t
           maple-preview-auto-scroll t
           maple-preview-auto-browser nil         ;; 不自动打开浏览器
           ;; 使用 GitHub Markdown Light 主题
           maple-preview-styles '("https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-light.min.css" "/preview/static/css/highlight.css"))
-
     (defun maple-preview-xwidget ()
       "Open maple-preview in xwidget-webkit buffer."
       (interactive)
@@ -271,10 +269,7 @@
        0.5 nil
        (lambda ()
          (when maple-preview-server
-           (let ((url (format "https://doc.kenton.wang/preview"
-                              (if (booleanp maple-preview-port)
-                                  (process-contact (ws-process maple-preview-server) :service t)
-                                maple-preview-port))))
+           (let ((url (format "http://%s:%d/preview" maple-preview-host maple-preview-port)))
              (xwidget-webkit-browse-url url))))))
     :general
     (general-define-key
