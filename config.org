@@ -1151,7 +1151,7 @@
           gptel-default-mode 'org-mode
           gptel-log-level nil
           gptel-expert-commands t
-          gptel-model 'deepseek-chat
+          gptel-model 'gpt-4o
           gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
           gptel-backend (gptel-make-gh-copilot "Copilot")))
 
@@ -1159,7 +1159,7 @@
     :hook (magit-mode . gptel-magit-install)
     :config
     ;; Note here must be a non reasoning model. Which gptel default is a reasoning model.
-    (setq gptel-magit-model 'deepseek-chat)
+    (setq gptel-magit-model 'Copilot:gpt-4o)
     (setq gptel-magit-commit-prompt "You are an expert at writing Git commits. Your job is to write a short clear commit message that summarizes the changes.
 
         The commit message should be structured as follows:
