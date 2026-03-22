@@ -611,12 +611,13 @@
     (dirvish-quick-access-entries
      '(("h" "~/"                          "Home")
        ("d" "~/Downloads/"                "Downloads")
+       ("p" "/sshx:proxy:/etc/nginx/conf.d/" "Nginx Reverse Proxy")
        ("k" "~/Kenton/"                   "Projects")))
     :general
     (general-define-key
-       :keymaps 'dirvish-mode-map
-       "TAB" 'dirvish-subtree-toggle
-       "<return>" 'dired-find-alternate-file)
+     :keymaps 'dirvish-mode-map
+     "TAB" 'dirvish-subtree-toggle
+     "<return>" 'dired-find-alternate-file)
     (common-leader
       "fD" 'dirvish
       "fd" 'dirvish-side)
@@ -705,6 +706,28 @@
   ;;   (magit-todos-mode 1)
   ;;   (setq magit-todos-keyword-suffix "\\(?:[([][^])]+[])]\\)?"
   ;;         magit-todos-exclude-globs '(".git/" "priv/" "**/*.tokenizer" "**/priv/**")))
+#+end_src
+
+
+* Tramp
+#+begin_src emacs-lisp
+  (use-package tramp
+    :ensure nil
+    :config
+    ;; Enable full-featured Dirvish over TRAMP on ssh connections
+    ;; https://www.gnu.org/software/tramp/#Improving-performance-of-asynchronous-remote-processes
+    (connection-local-set-profile-variables
+     'remote-direct-async-process
+     '((tramp-direct-async-process . t)))
+    (connection-local-set-profiles
+     '(:application tramp :protocol "sshx")
+     'remote-direct-async-process)
+    ;; Tips to speed up connections
+    (setq tramp-verbose 0)
+    (setq tramp-chunksize 2000)
+    (setq tramp-ssh-controlmaster-options nil))
+
+  (use-package sudo-edit)
 #+end_src
 
 * Mini Buffer
