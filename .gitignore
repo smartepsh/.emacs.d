@@ -54,3 +54,4 @@ multisession/
 org-roam.db
 .aider*
 stardict.db
+dirvish/*
