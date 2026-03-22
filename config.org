@@ -1137,15 +1137,23 @@
       :endpoint "/chat/completions"
       :stream t
       :models '(openai/gpt-4o anthropic/claude-sonnet-4))
+    (gptel-make-openai "Volcengine"
+      :protocol "https"
+      :host "https://ark.cn-beijing.volces.com/api/coding/v3"
+      :key (password-store-get "volcengine/api-key")
+      :endpoint "/chat/completions"
+      :stream t
+      :models '(doubao-seed-2.0-code​ doubao-seed-2.0-pro​ doubao-seed-2.0-lite​ doubao-seed-code​ minimax-m2.5​ glm-4.7​ deepseek-v3.2​ kimi-k2.5​))
+    (gptel-make-deepseek "DeepSeek"
+      :stream t
+      :key (password-store-get "deepseek/api-key"))
     (setq gptel-org-branching-context nil
           gptel-default-mode 'org-mode
           gptel-log-level nil
           gptel-expert-commands t
           gptel-model 'deepseek-chat
           gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
-          gptel-backend (gptel-make-deepseek "DeepSeek"
-                          :stream t
-                          :key (password-store-get "deepseek/api-key"))))
+          gptel-backend (gptel-make-gh-copilot "Copilot")))
 
   (use-package gptel-magit
     :hook (magit-mode . gptel-magit-install)
@@ -1154,23 +1162,23 @@
     (setq gptel-magit-model 'deepseek-chat)
     (setq gptel-magit-commit-prompt "You are an expert at writing Git commits. Your job is to write a short clear commit message that summarizes the changes.
 
-    The commit message should be structured as follows:
+        The commit message should be structured as follows:
 
-        <type>: <description>
+            <type>: <description>
 
-        [optional body]
+            [optional body]
 
-    - Commits MUST be prefixed with a type, which consists of one of the followings words: build, chore, ci, docs, feat, fix, perf, refactor, style, test
-    - The description are all in lower case
-    - The type feat MUST be used when a commit adds a new feature
-    - The type fix MUST be used when a commit represents a bug fix
-    - A description MUST immediately follow the type/scope prefix. The description is a short description of the code changes, e.g., fix: array parsing issue when multiple spaces were contained in string.
-    - Try to limit the whole subject line to 60 characters
-    - Capitalize the subject line
-    - Do not end the subject line with any punctuation
-    - A longer commit body MAY be provided after the short description, providing additional contextual information about the code changes. The body MUST begin one blank line after the description.
-    - Use the imperative mood in the subject line
-    - Keep the body short and concise (omit it entirely if not useful)"))
+        - Commits MUST be prefixed with a type, which consists of one of the followings words: build, chore, ci, docs, feat, fix, perf, refactor, style, test
+        - The description are all in lower case
+        - The type feat MUST be used when a commit adds a new feature
+        - The type fix MUST be used when a commit represents a bug fix
+        - A description MUST immediately follow the type/scope prefix. The description is a short description of the code changes, e.g., fix: array parsing issue when multiple spaces were contained in string.
+        - Try to limit the whole subject line to 60 characters
+        - Capitalize the subject line
+        - Do not end the subject line with any punctuation
+        - A longer commit body MAY be provided after the short description, providing additional contextual information about the code changes. The body MUST begin one blank line after the description.
+        - Use the imperative mood in the subject line
+        - Keep the body short and concise (omit it entirely if not useful)"))
 
   (use-package gptel-prompts
     :quelpa (gptel-prompts :fetcher github
