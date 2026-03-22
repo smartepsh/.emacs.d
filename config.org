@@ -614,6 +614,7 @@
     :general
     (general-define-key
        :keymaps 'dirvish-mode-map
+       "TAB" 'dirvish-subtree-toggle
        "<return>" 'dired-find-alternate-file)
     (common-leader
       "fD" 'dirvish
@@ -635,7 +636,6 @@
       "y" 'dirvish-yank-menu
       "N" 'dirvish-narrow
       "^" 'dirvish-history-last
-      "TAB" 'dirvish-subtree-toggle
       "M-f" 'dirvish-history-go-forward
       "M-b" 'dirvish-history-go-backward
       "M-e" 'dirvish-emerge-menu))
