@@ -574,6 +574,7 @@
 
 * 资源管理器
 使用默认的 dired 足矣。
+~brew install fd poppler ffmpegthumbnailer mediainfo vips 7zip imagemagick~
 #+begin_src emacs-lisp
   (use-package dired
     :ensure nil
@@ -599,12 +600,9 @@
     :config
     (setq dirvish-mode-line-bar-image-width 0
           dirvish-mode-line-height 25
-          dirvish-mode-line-format
-          '(:left (sort symlink) :right (omit yank index))
-          dirvish-attributes           ; The order *MATTERS* for some attributes
-          '(vc-state subtree-state nerd-icons collapse git-msg file-time file-size)
-          dirvish-side-attributes
-          '(vc-state nerd-icons collapse file-size)
+          dirvish-mode-line-format '(:left (sort symlink) :right (omit yank index))
+          dirvish-attributes '(vc-state subtree-state nerd-icons collapse git-msg file-time file-size)
+          dirvish-side-attributes '(vc-state nerd-icons collapse file-size)
           dirvish-use-header-line 'global)
     (dirvish-peek-mode)
     :custom
@@ -621,6 +619,7 @@
       ";" 'dired-up-directory
       "?" 'dirvish-dispatch
       "a" 'dirvish-setup-menu
+      "d" 'dired-up-directory
       "f" 'dirvish-file-info-menu
       "o" 'private/open-in-finder
       "q" 'dirvish-quick-access
