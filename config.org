@@ -1398,7 +1398,15 @@ I prefer to use terminal version.
                           gptel-tools)))
               tools)))
 #+end_src
-
+** Opencode
+#+begin_src emacs-lisp
+  (use-package opencode
+    :quelpa (opencode :fetcher codeberg :repo "sczi/opencode.el" :branch "main")
+    :config
+    (setq opencode-auto-start-server t
+          opencode-host "localhost"
+          opencode-port 4096))
+#+end_src
 * 知识库
 
 #+begin_src emacs-lisp
