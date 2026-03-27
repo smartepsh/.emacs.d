@@ -276,15 +276,3 @@
      :keymaps '(markdown-mode-map org-mode-map)
      "C-c C-p" 'maple-preview-xwidget))
 #+end_src
-
-* OpenSpec
-#+begin_src emacs-lisp
-  (use-package openspec
-    :defer t
-    :quelpa (openspec :fetcher github :repo "Zacalot/openspec.el" :branch "master" :files ("*.el"))
-    :commands (openspec-status)
-    :general
-    (common-leader
-      "o" '(:ignore t :which-key "openspec")
-      "os" 'openspec-status))
-#+end_src
