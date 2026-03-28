@@ -1398,7 +1398,7 @@ I prefer to use terminal version.
               tools)))
 #+end_src
 ** Opencode
-
+[[id:1BD9D4BB-2CA1-47C8-9244-225288A1BA53][OpenCode + OpenChamber macOS LaunchAgent 部署指南]]
 #+begin_src emacs-lisp
   (use-package opencode
     :defer t
@@ -1411,17 +1411,14 @@ I prefer to use terminal version.
         (if no-sessions
             (opencode-autoconnect (opencode-new-session))
           (opencode-autoconnect (opencode-select-open-session)))))
-    (setq opencode-auto-start-server t
+    (setq opencode-auto-start-server nil
           opencode-host "localhost"
-          opencode-port 4096)
+          opencode-port 3333)
     :general
     (general-define-key
      :states 'insert
      :keymaps 'opencode-session-mode-map
-     "<return>" 'newline)
-    (general-define-key
-     :keymaps 'opencode-session-mode-map
-     "s-<return>" 'comint-send-input)
+     "S-<return>" 'newline)
     (common-leader
       "o" '(ignore t :which-key "opencode")
       "oo" 'private/opencode
