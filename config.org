@@ -962,6 +962,7 @@
                                      help-mode
                                      eat-mode
                                      exunit-compilation-mode
+                                     opencode-session-control-mode
                                      ;; grep-mode
                                      compilation-mode))
     (popper-mode t)
@@ -1403,14 +1404,22 @@ I prefer to use terminal version.
   (use-package opencode
     :defer t
     :quelpa (opencode :fetcher codeberg :repo "sczi/opencode.el" :branch "main")
-    :commands (private/opencode)
+    :commands (opencode-autoconnect)
+    :init
+    (defun private/opencode-call (fn &rest args)
+      (if (and (boundp 'opencode--event-subscriptions)
+               opencode--event-subscriptions)
+          (apply fn args)
+        (opencode-autoconnect
+         (lambda ()
+           (apply fn args)))))
+
+    (defmacro p/op (fn)
+      `'(lambda ()
+          (interactive)
+          (private/opencode-call #',fn)))
+
     :config
-    (defun private/opencode ()
-      (interactive)
-      (let ((no-sessions (zerop (hash-table-count opencode-session-buffers))))
-        (if no-sessions
-            (opencode-autoconnect (opencode-new-session))
-          (opencode-autoconnect (opencode-select-open-session)))))
     (setq opencode-auto-start-server nil
           opencode-host "localhost"
           opencode-port 3333)
@@ -1420,16 +1429,19 @@ I prefer to use terminal version.
      :keymaps 'opencode-session-mode-map
      "S-<return>" 'newline)
     (common-leader
+      "fo" (p/op opencode-select-open-session)
       "o" '(ignore t :which-key "opencode")
-      "oo" 'private/opencode
-      "on" 'opencode-new-session
+      "oo" (p/op opencode-new-session)
+      "op" (p/op opencode-select-project)
       "oq" 'opencode-disconnect)
     (local-leader
       :keymaps '(opencode-session-mode-map)
-      "n" 'opencode-new-session
+      "." (p/op opencode-select-child-session)
+      "," (p/op opencode-open-parent)
+      "n" (p/op opencode-new-session)
       "q" 'opencode-kill-session
-      "s" 'opencode-rename-session
-      "m" 'opencode-select-model))
+      "s" (p/op opencode-rename-session)
+      "m" (p/op opencode-select-model)))
 #+end_src
 * 知识库
 
