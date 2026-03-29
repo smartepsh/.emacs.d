@@ -242,14 +242,17 @@
           doom-modeline-modal-icon nil
           doom-modeline-lsp nil
           doom-modeline-time-icon t)
-    (doom-modeline-def-modeline 'my-modeline
+    (doom-modeline-def-modeline 'main
       '(major-mode matches bar workspace-name buffer-info selection-info)
       '(input-method buffer-position))
-    (add-hook 'doom-modeline-mode-hook '(lambda () (doom-modeline-set-modeline 'my-modeline 'default)))
+    (doom-modeline-def-modeline 'opencode
+      '(major-mode matches bar process)
+      '(input-method buffer-position))
+    (add-hook 'opencode-session-mode-hook '(lambda () (doom-modeline-set-modeline 'opencode)))
     (column-number-mode t)
     (doom-modeline-mode t))
 #+end_src
-
+**
 ** theme
 #+begin_src emacs-lisp
   (use-package doom-themes
