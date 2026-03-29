@@ -1437,7 +1437,7 @@ I prefer to use terminal version.
     ;; open session under project
     (defun private/opencode-read-project-directory ()
       "Return current Projectile project, or prompt from known projects.
-  With prefix argument, always prompt for project selection."
+        With prefix argument, always prompt for project selection."
       (let ((project-directory (or (and (not current-prefix-arg)
                                         (projectile-project-p)
                                         (projectile-project-root))
@@ -1452,23 +1452,10 @@ I prefer to use terminal version.
       "Expand DIR to an absolute directory path with trailing slash."
       (file-name-as-directory (expand-file-name dir)))
 
-    (defun private/opencode-project-entry (&optional directory)
-      "Open or create an OpenCode session for DIRECTORY or a Projectile project."
-      (interactive)
-      (let ((dir (private/opencode-ensure-directory
-                  (or directory (private/opencode-read-project-directory)))))
-        (unless (file-directory-p dir)
-          (user-error "OpenCode project directory does not exist: %s" dir))
-        (let ((default-directory dir))
-          (opencode-autoconnect
-           (lambda ()
-             (opencode-process-events dir)
-             (private/opencode-select-or-create-session dir))))))
-
     (defun private/opencode-select-or-create-session (dir)
       "Select existing OpenCode session in DIR, or create one.
-  If minibuffer input does not match an existing session title, create a new
-  session with that title. Empty input creates a session with default title."
+        If minibuffer input does not match an existing session title, create a new
+        session with that title. Empty input creates a session with default title."
       (let ((default-directory dir))
         (opencode-api-sessions sessions
           (let* ((top-sessions (seq-remove (lambda (s) (alist-get 'parentID s))
@@ -1491,6 +1478,56 @@ I prefer to use terminal version.
                     session
                   (opencode-open-session session))))))))
 
+    (defun private/opencode-project-entry (&optional directory)
+      "Open or create an OpenCode session for DIRECTORY or a Projectile project."
+      (interactive)
+      (let ((dir (private/opencode-ensure-directory
+                  (or directory (private/opencode-read-project-directory)))))
+        (unless (file-directory-p dir)
+          (user-error "OpenCode project directory does not exist: %s" dir))
+        (let ((default-directory dir))
+          (opencode-autoconnect
+           (lambda ()
+             (opencode-process-events dir)
+             (private/opencode-select-or-create-session dir))))))
+
+    (defun private/opencode-open-session-control ()
+      "Open OpenCode session control with built-in UI.
+  Use current Projectile project when available, otherwise prompt for project."
+      (interactive)
+      (if (projectile-project-p)
+          (let ((project-directory (private/opencode-ensure-directory
+                                    (projectile-project-root))))
+            (private/opencode-call #'opencode-open-project project-directory))
+        (private/opencode-call #'opencode-select-project)))
+
+    (defhydra private/opencode-hydra (:color pink :exit t :hint nil)
+      "
+    ^Session^             ^Navigate^            ^Context^              ^Control^
+    ^^^^^^^^---------------------------------------------------------------------------------
+      _n_: new              _._: child            _m_: model             _F_: fork
+      _s_: rename           _,_: parent           _v_: variant           _R_: revert
+      _k_: kill             ^ ^                   _a_: add file          _A_: abort
+      _i_: idle             ^ ^                   _b_: add buffer        _Q_: disconnect
+      ^ ^                   ^ ^                   _r_: add region        _c_: cancel
+      "
+      ("n" (private/opencode-call 'opencode-new-session))
+      ("s" (private/opencode-call 'opencode-rename-session))
+      ("k" (private/opencode-call 'opencode-kill-session))
+      ("i" (private/opencode-call 'opencode-select-idle))
+      ("." (private/opencode-call 'opencode-select-child-session))
+      ("," (private/opencode-call 'opencode-open-parent))
+      ("m" (private/opencode-call 'opencode-select-model))
+      ("M" (private/opencode-call 'private/opencode-open-session-control))
+      ("v" (private/opencode-call 'opencode-select-variant))
+      ("a" (private/opencode-call 'opencode-add-file-dwim))
+      ("b" (private/opencode-call 'opencode-add-buffer-dwim))
+      ("r" (private/opencode-call 'opencode-add-region))
+      ("F" (private/opencode-call 'opencode-fork-session))
+      ("R" (private/opencode-call 'opencode-revert-message))
+      ("A" (private/opencode-call 'opencode-abort-session))
+      ("Q" opencode-disconnect :color blue)
+      ("q" nil "cancel" :color blue))
     (setq opencode-auto-start-server nil
           opencode-host "localhost"
           opencode-port 3333)
@@ -1500,14 +1537,10 @@ I prefer to use terminal version.
      :keymaps 'opencode-session-mode-map
      "S-<return>" 'newline)
     (common-leader
-      "po" 'private/opencode-project-entry
-      "fo" (p/op opencode-select-open-session)
-      "o" '(ignore t :which-key "opencode")
-      "oo" (p/op opencode-new-session)
-      "op" (p/op opencode-select-project)
-      "oq" 'opencode-disconnect)
+      "po" 'private/opencode-project-entry)
     (local-leader
       :keymaps '(opencode-session-mode-map)
+      "o" 'private/opencode-hydra/body
       "." (p/op opencode-select-child-session)
       "," (p/op opencode-open-parent)
       "n" (p/op opencode-new-session)
