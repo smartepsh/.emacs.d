@@ -177,6 +177,11 @@
 #+begin_src emacs-lisp
   (use-package password-store)
 #+end_src
+* HTTP 客户端
+#+begin_src emacs-lisp
+  (use-package plz
+    :quelpa (plz :fetcher github :repo "alphapapa/plz.el"))
+#+end_src
 * 辅助代码、方法
 有一些辅助方法，之前存在于本文件中，但一般此类代码更新频率较低、代码量大，所以独立抽出文件管理。
 
@@ -332,7 +337,6 @@
     )
 #+end_src
 
-
 ** dashboard
 #+begin_src emacs-lisp
   (use-package dashboard
@@ -381,7 +385,6 @@
     :defer t
     :hook (dashboard-mode . page-break-lines-mode))
 #+end_src
-
 
 ** svg 显示
 
