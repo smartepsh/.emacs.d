@@ -250,10 +250,6 @@
     (doom-modeline-def-modeline 'main
       '(major-mode matches bar workspace-name buffer-info selection-info)
       '(input-method buffer-position))
-    (doom-modeline-def-modeline 'opencode
-      '(major-mode matches bar process)
-      '(input-method buffer-position))
-    (add-hook 'opencode-session-mode-hook '(lambda () (doom-modeline-set-modeline 'opencode)))
     (column-number-mode t)
     (doom-modeline-mode t))
 #+end_src
@@ -1412,6 +1408,10 @@ I prefer to use terminal version.
     :quelpa (opencode :fetcher codeberg :repo "sczi/opencode.el" :branch "main")
     :commands (opencode-autoconnect)
     :init
+    (doom-modeline-def-modeline 'opencode
+      '(major-mode matches bar process)
+      '(input-method buffer-position))
+    (add-hook 'opencode-session-mode-hook '(lambda () (doom-modeline-set-modeline 'opencode)))
     (defun private/opencode-call (fn &rest args)
       (if (and (boundp 'opencode--event-subscriptions)
                opencode--event-subscriptions)
