@@ -24,6 +24,10 @@
 
 ** 系统及文件夹路径设置
 #+begin_src emacs-lisp
+  ;;; -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src emacs-lisp
   (setq private/cache-directory "~/.emacs.d/.cache/"
         private/system-is-mac (eq system-type 'darwin)
         private/config-directory "~/.emacs.d/"
@@ -1408,10 +1412,14 @@ I prefer to use terminal version.
     :quelpa (opencode :fetcher codeberg :repo "sczi/opencode.el" :branch "main")
     :commands (opencode-autoconnect)
     :init
+    ;; modeline setting
     (doom-modeline-def-modeline 'opencode
       '(major-mode matches bar process)
       '(input-method buffer-position))
     (add-hook 'opencode-session-mode-hook '(lambda () (doom-modeline-set-modeline 'opencode)))
+
+    ;; helpers
+    ;; ensure function call after connected
     (defun private/opencode-call (fn &rest args)
       (if (and (boundp 'opencode--event-subscriptions)
                opencode--event-subscriptions)
@@ -1423,9 +1431,66 @@ I prefer to use terminal version.
     (defmacro p/op (fn)
       `'(lambda ()
           (interactive)
-          (private/opencode-call #',fn)))
+          (private/opencode-call ',fn)))
 
     :config
+    ;; open session under project
+    (defun private/opencode-read-project-directory ()
+      "Return current Projectile project, or prompt from known projects.
+  With prefix argument, always prompt for project selection."
+      (let ((project-directory (or (and (not current-prefix-arg)
+                                        (projectile-project-p)
+                                        (projectile-project-root))
+                                   (projectile-completing-read
+                                    "Opening OpenCode for: "
+                                    projectile-known-projects))))
+        (unless project-directory
+          (user-error "No project found"))
+        (expand-file-name project-directory)))
+
+    (defun private/opencode-ensure-directory (dir)
+      "Expand DIR to an absolute directory path with trailing slash."
+      (file-name-as-directory (expand-file-name dir)))
+
+    (defun private/opencode-project-entry (&optional directory)
+      "Open or create an OpenCode session for DIRECTORY or a Projectile project."
+      (interactive)
+      (let ((dir (private/opencode-ensure-directory
+                  (or directory (private/opencode-read-project-directory)))))
+        (unless (file-directory-p dir)
+          (user-error "OpenCode project directory does not exist: %s" dir))
+        (let ((default-directory dir))
+          (opencode-autoconnect
+           (lambda ()
+             (opencode-process-events dir)
+             (private/opencode-select-or-create-session dir))))))
+
+    (defun private/opencode-select-or-create-session (dir)
+      "Select existing OpenCode session in DIR, or create one.
+  If minibuffer input does not match an existing session title, create a new
+  session with that title. Empty input creates a session with default title."
+      (let ((default-directory dir))
+        (opencode-api-sessions sessions
+          (let* ((top-sessions (seq-remove (lambda (s) (alist-get 'parentID s))
+                                           sessions))
+                 (candidates (mapcar (lambda (s)
+                                       (cons (alist-get 'title s) s))
+                                     top-sessions))
+                 (title (completing-read
+                         (format "OpenCode session (%s): "
+                                 (abbreviate-file-name dir))
+                         (mapcar #'car candidates) nil nil))
+                 (matched (alist-get title candidates nil nil #'string=)))
+            (if matched
+                (opencode-open-session matched)
+              (let ((default-directory dir))
+                (opencode-api-create-session
+                    (if (string-empty-p title)
+                        (make-hash-table)
+                      `((title . ,title)))
+                    session
+                  (opencode-open-session session))))))))
+
     (setq opencode-auto-start-server nil
           opencode-host "localhost"
           opencode-port 3333)
@@ -1435,6 +1500,7 @@ I prefer to use terminal version.
      :keymaps 'opencode-session-mode-map
      "S-<return>" 'newline)
     (common-leader
+      "po" 'private/opencode-project-entry
       "fo" (p/op opencode-select-open-session)
       "o" '(ignore t :which-key "opencode")
       "oo" (p/op opencode-new-session)
