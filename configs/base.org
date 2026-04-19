@@ -9,7 +9,7 @@
 启用 icloud + git 双管理。
 
 #+begin_src emacs-lisp
-  (setq ;;base-directory  (expand-file-name "/Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/")
+  (setq base-directory (expand-file-name "/Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/")
         document-directory (expand-file-name "books/" base-directory)
         base-temp-directory (expand-file-name "temp/" base-directory)
         org-directory (expand-file-name "notes/" base-directory)
