@@ -577,7 +577,18 @@ install =epdfinfo= server by run =pdf-tools-install .=
 
 ** 资料数据库管理
 #+begin_src emacs-lisp
-  (setq collections-bib (concat base-directory "collections.bib"))
+  (setq collections-bib (concat base-directory "collections.bib")
+        publications-dir (expand-file-name "publications/" user-emacs-directory)
+        publications-bib (expand-file-name "publications.bib" publications-dir))
+
+  (defun private/webdav-pull-publications ()
+    "Pull all publications from WebDAV to local publications directory."
+    (interactive)
+    (unless (file-directory-p publications-dir)
+      (make-directory publications-dir t))
+    (async-shell-command
+     (format "rclone sync %spublications/ \"%s\""
+             private/webdav-remote publications-dir)))
 
   (use-package ebib
     :config
@@ -586,7 +597,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
           ;; to save file with absolute path, for citar use.
           ebib-truncate-file-names nil
           ebib-file-search-dirs `(,document-directory)
-          ebib-preload-bib-files `(,collections-bib)))
+          ebib-preload-bib-files `(,collections-bib ,publications-bib)))
 #+end_src
 
 * Citar & Bibtex & Org-ref
@@ -640,7 +651,7 @@ org-ref 辅助。可以用来下载论文等。
        :function 'citar-is-cited
        :padding "  "
        :tag "is:cited"))
-    (setq citar-bibliography `(,collections-bib)
+    (setq citar-bibliography `(,collections-bib ,publications-bib)
           org-cite-global-bibliography citar-bibliography
           org-cite-insert-processor 'citar
           org-cite-follow-processor 'citar
@@ -649,7 +660,7 @@ org-ref 辅助。可以用来下载论文等。
           citar-open-note-functions '(orb-citar-edit-note)
           citar-file-open-functions '(("pdf" . find-file) ("epub" . find-file) (t . citar-file-open-external))
           citar-notes-paths `(,org-directory)
-          citar-library-paths `(,document-directory)
+          citar-library-paths `(,document-directory ,publications-dir)
           citar-library-paths-recursive t
           citar-indicators (list citar-indicator-files-icons
                                  citar-indicator-links-icons
@@ -795,7 +806,7 @@ org-ref 辅助。可以用来下载论文等。
 
   (use-package bibtex-completion
     :init
-    (setq bibtex-completion-bibliography `(,collections-bib))
+    (setq bibtex-completion-bibliography `(,collections-bib ,publications-bib))
     :config
     (setq bibtex-completion-pdf-field "file"
           bibtex-completion-pdf-symbol "⌘"
