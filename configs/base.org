@@ -1048,6 +1048,7 @@ org-ref 辅助。可以用来下载论文等。
                  (org-transclusion-propertize-transclusion)))
 
   (use-package org-transclusion
+    :straight (org-transclusion :type git :host github :repo "nobiot/org-transclusion")
     :defer t
     :commands org-transclusion-add
     :config

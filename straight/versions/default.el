@@ -124,7 +124,7 @@
  ("org-roam" . "7cd906b6f8b18a21766228f074aff24586770934")
  ("org-roam-bibtex" . "b065198f2c3bc2a47ae520acd2b1e00e7b0171e6")
  ("org-roam-ui" . "2894dcbf56d2eca8d3cae2b1ae183f51724b5db6")
- ("org-transclusion" . "2b010733bd888519d0dacb64f4acf023a2334a38")
+ ("org-transclusion" . "feda2f03db0b86bbcf109dbf729a1eee43dedbb3")
  ("ox-gfm" . "4f774f13d34b3db9ea4ddb0b1edc070b1526ccbb")
  ("ox-pandoc" . "1caeb56a4be26597319e7288edbc2cabada151b4")
  ("page-break-lines" . "f54aa2b96f6ed249e103346cdb872c97c3c98054")

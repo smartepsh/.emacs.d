@@ -4,6 +4,10 @@
 ;;; Code:
 (setq straight-check-for-modifications '(check-on-save find-when-checking))
 
+(defvar base-directory
+  (expand-file-name "/Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/")
+  "Root of the knowledge base on iCloud. Declared early so :tangle headers in configs/base.org can reference it.")
+
 (defvar bootstrap-version)
 (let ((bootstrap-file
        (expand-file-name
