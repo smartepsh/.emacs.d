@@ -59,7 +59,7 @@
     (setq ob-mermaid-cli-path "mmdc"))
   (use-package ox-gfm :after org)
   (use-package ob-racket
-    :quelpa (ob-racket :fetcher github :repo "hasu/emacs-ob-racket" :branch "master")
+    :straight (ob-racket :type git :host github :repo "hasu/emacs-ob-racket" :branch "master")
     :after org
     :init
     (setq ob-racket-default-lang "sicp"))
@@ -81,8 +81,6 @@
   ;;    (racket . t)))
   ;; (R . t)
   (use-package org
-    :pin gnu
-    :ensure nil
     ;; :ensure-system-package terminal-notifier
     :defer t
     :init
@@ -548,7 +546,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
 
   (use-package org-appear
     :defer t
-    :quelpa (org-appear :fetcher github :repo "awth13/org-appear" :branch "master")
+    :straight (org-appear :type git :host github :repo "awth13/org-appear" :branch "master")
     :init
     (add-hook 'org-mode-hook 'org-appear-mode)
     :config
@@ -903,7 +901,7 @@ org-ref 辅助。可以用来下载论文等。
 * org-pandoc-import
 #+begin_src emacs-lisp :tangle no
   (use-package org-pandoc-import
-    :quelpa (org-pandoc-import :fetcher github :repo "tecosaur/org-pandoc-import" :branch "master" :files ("*.el" "filters" "preprocessors")))
+    :straight (org-pandoc-import :type git :host github :repo "tecosaur/org-pandoc-import" :branch "master" :files ("*.el" "filters" "preprocessors")))
 #+end_src
 * Org-media-note
 使用了自己本地的修改，修改的内容是可以获取继承的 property ，可以播放父级下的视频。
@@ -915,7 +913,7 @@ org-ref 辅助。可以用来下载论文等。
   (use-package mpv)
   (use-package org-media-note
     :hook (org-mode .  org-media-note-mode)
-    :quelpa (org-media-note :fetcher github :repo "yuchen-lea/org-media-note" :branch "master")
+    :straight (org-media-note :type git :host github :repo "yuchen-lea/org-media-note" :branch "master")
     :init
     (setq  org-media-note-use-cite t)
     :config
@@ -944,7 +942,7 @@ org-ref 辅助。可以用来下载论文等。
 
 #+begin_src emacs-lisp :tangle no
   (use-package sdcv
-    :quelpa (sdcv :fetcher github :repo "manateelazycat/sdcv" :branch "master")
+    :straight (sdcv :type git :host github :repo "manateelazycat/sdcv" :branch "master")
     :init
     ;; 注意， =sdcv-dictionary-data-dir= 必须使用绝对地址。
     (setq sdcv-dictionary-data-dir (expand-file-name (concat  private/config-directory "dictionary/"))
@@ -986,6 +984,7 @@ org-ref 辅助。可以用来下载论文等。
         (eudic-add-word-to-studylist word)))
 
     (use-package go-translate
+      :straight (go-translate :type git :host github :repo "lorniu/gt.el")
       :defer t
       :commands gt-do-translate
       :config
@@ -1021,7 +1020,7 @@ org-ref 辅助。可以用来下载论文等。
 #+begin_src emacs-lisp
   (use-package eudic
     ;; :load-path "/Users/smartepsh/Kenton/eudic.el"
-    :quelpa (eudic :fetcher github :repo "smartepsh/eudic.el" :branch "master")
+    :straight (eudic :type git :host github :repo "smartepsh/eudic.el" :branch "master")
     :defer t
     :commands (eudic-create-studylist eudic-delete-studylist eudic-refresh-studylists eudic-add-word-to-studylist)
     :config
@@ -1110,12 +1109,12 @@ org-ref 辅助。可以用来下载论文等。
 ** TODO TimeBlock
 #+begin_src emacs-lisp :tangle no
   (use-package org-timeblock
-  :quelpa (org-timeblock :fetcher github :repo "ichernyshovvv/org-timeblock"))
+  :straight (org-timeblock :type git :host github :repo "ichernyshovvv/org-timeblock"))
 #+end_src
 * Anki
 #+begin_src emacs-lisp
   (use-package anki-editor
-    :quelpa (anki-editor :fetcher github :repo "anki-editor/anki-editor" :branch "master")
+    :straight (anki-editor :type git :host github :repo "anki-editor/anki-editor" :branch "master")
     :config
     (setq anki-editor-allow-duplicates t))
 #+end_src
@@ -1193,7 +1192,7 @@ org-ref 辅助。可以用来下载论文等。
   (use-package mathpix
     :defer t
     :commands (mathpix-screenshot)
-    :quelpa (mathpix :fetcher github :repo "jethrokuan/mathpix.el" :files ("*.el"))
+    :straight (mathpix :type git :host github :repo "jethrokuan/mathpix.el" :files ("*.el"))
     :config
     (setq mathpix-app-id (password-store-get "mathpix/app-id")
           mathpix-app-key (password-store-get "mathpix/app-key")
@@ -1224,7 +1223,7 @@ org-ref 辅助。可以用来下载论文等。
     (paw-view-note))
 
   (use-package paw
-    :quelpa (paw :fetcher github :repo "chenyanming/paw" :files ("*") :branch "main")
+    :straight (paw :type git :host github :repo "chenyanming/paw" :files ("*") :branch "main")
     :commands paw-view-note
     :init
     (add-hook 'nov-mode-hook 'private/nov-paw-hook-func)

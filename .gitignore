@@ -1,4 +1,3 @@
-init.el
 config.el
 config.org~
 elpa/
@@ -9,6 +8,7 @@ recentf~
 company-statistics-cache.el
 .last-package-update-day
 quelpa/
+straight/
 vimish-fold/
 custom.el
 company-statistics-cache.el
@@ -39,8 +39,6 @@ bookmarks
 helpers/*.el
 helpers/*.h
 configs/*.el
-init.el*
-init_el.*
 elixir-ls
 forge-database-*
 .cache/

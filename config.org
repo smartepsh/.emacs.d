@@ -6,6 +6,12 @@
 =spacemacs= 入坑，至今 202309 大约已经 6 年左右，经历过屡次配置调整，也在 Linux 下进行过相关体验，所以计划本次重新调整配置文件及组织形式。也趁机将主分支从 master 切换至 main 。
 于 202409 购入 13 寸 MBA，计划将其作为“随身”笔记本。原有配置文件繁杂，夹杂了一些不属于 emacs 的东西，所以借此机会抽出。
 
+* 包管理
+ +我们使用 [[https://github.com/jwiegley/use-package][jwiegley/use-package]] 进行 melpa 包管理，同时配合 [[https://github.com/radian-software/straight.el][straight.el]] 进行源码包管理（含 github），并使用 [[https://github.com/Silex/package-utils][Silex/package-utils]] 提供 helper 方便使用。+
+- use-package 合并到 Emacs 了，不需要安装和引用。
+- quelpa 已全面替换为 straight 。
+- straight 已经放在 =init.el= 中。
+
 * 使用 org-mode 进行配置管理
 需要在入口文件 =~/.emacs.d/init.el= 使用如下代码。
 该文件会进入 .gitignore ，不受 git 管理。理由是会有一些临时配置会影响该文件，眼不见为净。
@@ -15,6 +21,7 @@
 
   ;;; Code:
   (require 'org)
+  (use-package org)
   (org-babel-load-file
    (expand-file-name "config.org" user-emacs-directory))
 
@@ -48,51 +55,18 @@
   (setq python-shell-interpreter (concat private/config-directory ".venv/bin/python3"))
 #+end_src
 
-* 包管理
-我们使用 [[https://github.com/jwiegley/use-package][jwiegley/use-package]] 进行 melpa 包管理，同时配合 [[https://github.com/quelpa/quelpa][quelpa/quelpa]] 进行源码包管理（含 github），并使用 [[https://github.com/Silex/package-utils][Silex/package-utils]] 提供 helper 方便使用。
-
-#+begin_src emacs-lisp
-    (setq package-native-compile nil
-          use-package-expand-minimally t
-          use-package-always-ensure t
-          package-enable-at-startup t
-          package-archives '(("melpa" . "https://melpa.org/packages/")
-                             ("nongnu"   . "https://elpa.nongnu.org/nongnu/")
-                             ("gnu"   . "https://elpa.gnu.org/packages/")
-                             ( "jcs-elpa" . "https://jcs-emacs.github.io/jcs-elpa/packages/")))
-
-
-    (require 'use-package)
-    (use-package quelpa
-      :init
-      ;; disable update during quelpa initialized
-      (setq quelpa-update-melpa-p nil
-            quelpa-checkout-melpa-p t))
-
-    (use-package quelpa-use-package
-      :config
-      (quelpa-use-package-activate-advice))
-
-    (use-package package-utils
-      :defer t)
-#+end_src
 * 基础配置
 ** 加速启动时间的技巧
-通过设置最大垃圾回收大小，在启动过程中避免垃圾回收；在启动之后，设置为 300mb 以减少垃圾回收启动频率。
+启动期间的 GC 抑制及 =read-process-output-max= 设置在 =early-init.el= 中完成。
+此处在 =after-init-hook= 中把 GC 阈值降回 30MB，避免运行时长期不回收。
 #+begin_src emacs-lisp
-  (setq gc-cons-threshold most-positive-fixnum
-        read-process-output-max (* 1024 1024)  ;; Better LSP performance
-        )
   (add-hook 'after-init-hook '(lambda () (setq gc-cons-threshold 31457280)))
 
   (setq max-lisp-eval-depth 10000)
 #+end_src
 ** 编译设置
-#+begin_src emacs-lisp
-  (setq comp-async-jobs-number 5
-        comp-deferred-compilation t
-        native-comp-async-report-warnings-errors nil)
-#+end_src
+原生编译参数均在 =early-init.el= 中设置。 =comp-deferred-compilation= 在 Emacs 30 已被
+=native-comp-jit-compilation= 替代，默认即为 t ，无需再设置。
 ** 设置方法快速进入此文件
 #+begin_src emacs-lisp
   (defun goto-configuration-org ()
@@ -184,7 +158,7 @@
 * HTTP 客户端
 #+begin_src emacs-lisp
   (use-package plz
-    :quelpa (plz :fetcher github :repo "alphapapa/plz.el"))
+    :straight (plz :type git :host github :repo "alphapapa/plz.el"))
 #+end_src
 * 辅助代码、方法
 有一些辅助方法，之前存在于本文件中，但一般此类代码更新频率较低、代码量大，所以独立抽出文件管理。
@@ -212,7 +186,7 @@
     ;;         (after-init . punch-weather-update)   ;; Load weather
     ;;         (after-init . punch-load-tasks))      ;; Load saved current tasks
     :hook (after-init . punch-line-mode)
-    :quelpa (punch-line :fetcher github :repo "konrad1977/punch-line" :branch "master" :files ("*"))
+    :straight (punch-line :type git :host github :repo "konrad1977/punch-line" :branch "master" :files ("*"))
     :config
     ;; Mode line size
     (setq punch-line-modal-size 'small)  ; Options: 'small, 'medium, 'large
@@ -277,13 +251,7 @@
 #+end_src
 
 ** 关闭滚动条和工具条
-#+begin_src emacs-lisp
-  (scroll-bar-mode -1)
-  (tool-bar-mode -1)
-  (menu-bar-mode -1)
-  ;; no titlebar
-  (add-to-list 'default-frame-alist '(undecorated-round . t))
-#+end_src
+UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启动时闪烁。此处无需额外配置。
 
 ** 小猫咪 nyan-mode
 #+begin_src emacs-lisp
@@ -314,7 +282,7 @@
 发现他会影响 evil 的粘贴行为，导致 =yy= + =p= 会在光标处粘贴，而非另起新行，所以先移除。
 #+begin_src emacs-lisp :tangle no
   (use-package whitespace4r
-    :quelpa (whitespace4r :fetcher github :repo "twlz0ne/whitespace4r.el" :branch "main")
+    :straight (whitespace4r :type git :host github :repo "twlz0ne/whitespace4r.el" :branch "main")
     :init
     (whitespace4r-mode))
 #+end_src
@@ -584,7 +552,7 @@
 
 #+begin_src emacs-lisp
   (use-package dired
-    :ensure nil
+    :straight nil
     ;; :ensure-system-package (gls . coreutils)
     :commands (dired-jump dired-jump-other-window)
     :init
@@ -725,7 +693,7 @@
 * Tramp
 #+begin_src emacs-lisp
   (use-package tramp
-    :ensure nil
+    :straight nil
     :config
     ;; Enable full-featured Dirvish over TRAMP on ssh connections
     ;; https://www.gnu.org/software/tramp/#Improving-performance-of-asynchronous-remote-processes
@@ -773,6 +741,7 @@
 
    ;; only for orderless, not the input method
    (use-package pyim)
+
    (defun my-orderless-regexp (orig-func component)
      (let ((result (funcall orig-func component)))
        (pyim-cregexp-build result)))
@@ -794,7 +763,7 @@
       "/" 'consult-ripgrep))
 
   (use-package color-rg
-    :quelpa (color-rg :fetcher github :repo "manateelazycat/color-rg" :branch "master" :files ("*")))
+    :straight (color-rg :type git :host github :repo "manateelazycat/color-rg" :branch "master" :files ("*")))
 
   (use-package embark
     :config
@@ -833,8 +802,8 @@
      "M-y" 'yas-expand))
 
   (use-package yasnippet-snippets
-    :defer t
-    :hook (yas-minor-mode . yas-reload-all))
+    :after yasnippet
+    :config (yas-reload-all))
 
   (use-package consult-yasnippet
     :defer t
@@ -928,7 +897,7 @@
 
   ;; use built-in tab-bar-mode instead of vim-tab-bar
   (use-package tab-bar
-    :ensure nil
+    :straight nil
     :after (projectile)
     :init
     (setq tab-bar-show nil)
@@ -1050,7 +1019,7 @@
 
   ;; 使用 key-echo 进行单修饰键触发（用于输入法切换）
   (use-package key-echo
-    :quelpa (key-echo :fetcher github :repo "manateelazycat/key-echo" :branch "master" :files ("*"))
+    :straight (key-echo :type git :host github :repo "manateelazycat/key-echo" :branch "master" :files ("*"))
     :init
     (setq key-echo-python-command python-shell-interpreter)
     :config
@@ -1123,7 +1092,7 @@
 #+begin_src emacs-lisp :tangle no
   (use-package autorevert
     :defer t
-    :ensure nil
+    :straight nil
     :hook (after-init . global-auto-revert-mode))
 #+end_src
 ** symbol-overlay
@@ -1196,13 +1165,13 @@
         (eat nil))))
 
   (use-package eat
-    :quelpa (eat :fetcher git
-              :url "https://codeberg.org/akib/emacs-eat"
-              :files ("*.el" ("term" "term/*.el") "*.texi"
-                      "*.ti" ("terminfo/e" "terminfo/e/*")
-                      ("terminfo/65" "terminfo/65/*")
-                      ("integration" "integration/*")
-                      (:exclude ".dir-locals.el" "*-tests.el")))
+    :straight (eat :type git
+                   :repo "https://codeberg.org/akib/emacs-eat"
+                   :files ("*.el" ("term" "term/*.el") "*.texi"
+                           "*.ti" ("terminfo/e" "terminfo/e/*")
+                           ("terminfo/65" "terminfo/65/*")
+                           ("integration" "integration/*")
+                           (:exclude ".dir-locals.el" "*-tests.el")))
     :config
     (setq eat-default-cursor-type '(nil nil t)
           eat-term-scrollback-size nil))
@@ -1268,10 +1237,10 @@
         - Keep the body short and concise (omit it entirely if not useful)"))
 
   (use-package gptel-prompts
-    :quelpa (gptel-prompts :fetcher github
-                           :repo "jwiegley/gptel-prompts"
-                           :branch "main"
-                           :files ("*.el"))
+    :straight (gptel-prompts :type git :host github
+                             :repo "jwiegley/gptel-prompts"
+                             :branch "main"
+                             :files ("*.el"))
     :after (gptel)
     :demand t
     :config
@@ -1285,10 +1254,10 @@
 #+begin_src emacs-lisp
   (use-package copilot
     :defer t
-    :quelpa (copilot :fetcher github
-                     :repo "copilot-emacs/copilot.el"
-                     :branch "main"
-                     :files ("*.el"))
+    :straight (copilot :type git :host github
+                       :repo "copilot-emacs/copilot.el"
+                       :branch "main"
+                       :files ("*.el"))
     :init
     (add-hook 'after-init-hook
               (lambda ()
@@ -1342,11 +1311,11 @@ I prefer to use terminal version.
   (use-package claude-code
     :defer t
     :commands (claude-code)
-    :quelpa (claude-code
-             :fetcher github
-             :repo "stevemolitor/claude-code.el"
-             :branch "main"
-             :files ("*.el"))
+    :straight (claude-code
+               :type git :host github
+               :repo "stevemolitor/claude-code.el"
+               :branch "main"
+               :files ("*.el"))
     :init
     (add-hook 'claude-code-process-environment-functions 'monet-start-server-function)
     :config
@@ -1360,11 +1329,11 @@ I prefer to use terminal version.
 #+begin_src emacs-lisp
   (use-package monet
     :defer t
-    :quelpa (monet
-             :fetcher github
-             :repo "stevemolitor/monet"
-             :branch "main"
-             :files ("*.el"))
+    :straight (monet
+               :type git :host github
+               :repo "stevemolitor/monet"
+               :branch "main"
+               :files ("*.el"))
     :config
     (setq monet-prefix-key nil
           monet-ediff-split-window-direction 'horizontal
@@ -1377,10 +1346,10 @@ I prefer to use terminal version.
 #+begin_src emacs-lisp
   (use-package mcp
     :defer t
-    :quelpa (mcp :fetcher github
-                 :repo "lizqwerscott/mcp.el"
-                 :branch "master"
-                 :files ("*.el"))
+    :straight (mcp :type git :host github
+                   :repo "lizqwerscott/mcp.el"
+                   :branch "master"
+                   :files ("*.el"))
     :config
     (setq mcp-hub-servers '(
                             ("local" . (:url "http://127.0.0.1:4000/sse"))
@@ -1411,7 +1380,7 @@ I prefer to use terminal version.
 #+begin_src emacs-lisp
   (use-package opencode
     :defer t
-    :quelpa (opencode :fetcher codeberg :repo "sczi/opencode.el" :branch "main")
+    :straight (opencode :type git :host codeberg :repo "sczi/opencode.el" :branch "main")
     :commands (opencode-autoconnect)
     :init
     ;; modeline setting

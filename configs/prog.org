@@ -1,7 +1,7 @@
 * LSP
 #+begin_src emacs-lisp
   (use-package eglot
-    :ensure nil
+    :straight nil
     :init
     (add-hook 'elixir-ts-mode-hook 'eglot-ensure)
     ;; install.packages("languageserver")
@@ -23,7 +23,7 @@
 
   (use-package eglot-booster
    :after eglot
-   :quelpa (eglot-booster :fetcher github :repo "jdtsmith/eglot-booster" :branch "main" :files ("*"))
+   :straight (eglot-booster :type git :host github :repo "jdtsmith/eglot-booster" :branch "main" :files ("*"))
    :init
    (defun lsp-booster--advice-json-parse (old-fn &rest args)
      "Try to parse bytecode instead of json."
@@ -63,7 +63,7 @@
 
   ;;(use-package lsp-bridge
   ;;  :defer t
-  ;;  :quelpa (lsp-bridge :fetcher github :repo "manateelazycat/lsp-bridge" :branch "master" :files ("*"))
+  ;;  :straight (lsp-bridge :type git :host github :repo "manateelazycat/lsp-bridge" :branch "master" :files ("*"))
   ;;  :init
   ;;  (global-lsp-bridge-mode)
   ;;  :config
@@ -119,9 +119,11 @@
 * Sideline
 #+begin_src emacs-lisp :tangle no
   (use-package sideline-eglot)
-  (use-package sideline-color)
+  (use-package sideline-color
+    :straight (sideline-color :type git :host github :repo "jcs-elpa/sideline-color"))
   (use-package sideline-flycheck :hook (flycheck-mode . sideline-flycheck-setup))
   (use-package sideline-eldoc
+    :straight (sideline-eldoc :type git :host github :repo "jcs-elpa/sideline-eldoc")
     :config
     (setq sideline-eldoc-documentation-max-line 15))
   (use-package sideline
@@ -150,7 +152,7 @@
 ** mode
 #+begin_src emacs-lisp
   (use-package elixir-ts-mode
-    :ensure nil
+    :straight nil
     :config
     :hook (elixir-ts-mode . (lambda ()
                               ;; (setq flycheck-eglot-exclusive nil)
@@ -210,7 +212,7 @@
 #+begin_src emacs-lisp
   (use-package treesit-fold
     :defer t
-    :quelpa (treesit-fold :fetcher github :repo "emacs-tree-sitter/treesit-fold" :branch "master")
+    :straight (treesit-fold :type git :host github :repo "emacs-tree-sitter/treesit-fold" :branch "master")
     :init
     (global-treesit-fold-mode))
 #+end_src
@@ -239,9 +241,16 @@
 * Markdown and Org Preview
 
 #+begin_src emacs-lisp
+  ;; maple-preview runtime dependency. Name "web-server" collides in MELPA:
+  ;; skeeto/emacs-web-server is actually simple-httpd; the real web-server
+  ;; (with ws-start etc.) lives at eschulte/emacs-web-server.
+  (use-package web-server
+    :defer t
+    :straight (web-server :type git :host github :repo "eschulte/emacs-web-server"))
+
   (use-package maple-preview
     :defer t
-    :quelpa (maple-preview :fetcher github :repo "honmaple/emacs-maple-preview" :files ("*.el" "index.html" "static"))
+    :straight (maple-preview :type git :host github :repo "honmaple/emacs-maple-preview" :files ("*.el" "index.html" "static"))
     :commands maple-preview-mode
     :hook (markdown-mode . maple-preview-mode)
     :hook (org-mode . maple-preview-mode)
