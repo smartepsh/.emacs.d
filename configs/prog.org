@@ -10,7 +10,7 @@
     :config
     (setq eglot-stay-out-of '(flymake))
     (add-to-list 'eglot-server-programs
-                 '((elixir-mode elixir-ts-mode heex-ts-mode) . ("elixir-ls")))
+                 '((elixir-mode elixir-ts-mode heex-ts-mode) . ("expert_darwin_arm64" "--stdio")))
     ;; (add-to-list 'eglot-server-programs
     ;;       '((latex-mode tex-mode org-mode context-mode texinfo-mode bibtex-mode) . ("texlab")))
     (setq completion-category-overrides '((eglot (styles orderless))
@@ -173,11 +173,6 @@
       "tb" 'exunit-verify
       "tr" 'exunit-rerun
       "tf" 'exunit-toggle-file-and-test))
-  ;; (with-eval-after-load 'eglot
-  ;;   (setf (alist-get '(elixir-mode elixir-ts-mode heex-ts-mode)
-  ;;                    eglot-server-programs
-  ;;                    nil nil #'equal)
-  ;;         '("expert_darwin_arm64" "--stdio")))
 #+end_src
 * AppleScript
 做点自动化的操作，还是有好处的。只是又和 mac 加深了绑定。。。
