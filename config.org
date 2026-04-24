@@ -1498,6 +1498,7 @@ I prefer to use terminal version.
       ("R" (private/opencode-call 'opencode-revert-message))
       ("A" (private/opencode-call 'opencode-abort-session))
       ("Q" opencode-disconnect :color blue)
+      ("c" nil "cancel" :color blue)
       ("q" nil "cancel" :color blue))
     (setq opencode-auto-start-server nil
           opencode-host "localhost"

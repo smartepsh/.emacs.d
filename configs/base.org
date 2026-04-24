@@ -810,6 +810,15 @@ org-ref 辅助。可以用来下载论文等。
           bibtex-completion-pdf-symbol "⌘"
           bibtex-completion-notes-symbol "✎"))
 
+  ;; org-roam-ui depends on simple-httpd. Its upstream repo basename collides
+  ;; with web-server, so keep the straight local repos distinct.
+  (use-package simple-httpd
+    :defer t
+    :straight (simple-httpd :type git
+                            :host github
+                            :repo "skeeto/emacs-web-server"
+                            :local-repo "simple-httpd"))
+
   (use-package org-roam-ui
     :after org-roam)
 #+end_src
