@@ -117,12 +117,12 @@
         x-select-enable-clipboard nil)
 
   (setq-default indent-tabs-mode nil)
-  (setq-default tabs-width 2)
+  (setq-default tab-width 2)
 #+end_src
 ** mac 修饰键配置
 #+begin_src emacs-lisp
   (setq ns-command-modifier 'super
-        ns-option-modifer 'meta
+        ns-option-modifier 'meta
         ns-right-option-modifier 'hyper
         ns-right-command-modifier 'hyper)
 #+end_src
@@ -1179,7 +1179,9 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
     :defer t
     :commands (gptel gptel-mode gptel-magit-commit-generate gptel-magit-diff-explain-prompt gptel-magit-generate-message)
     :config
-    (gptel-make-gh-copilot "Copilot")
+    (defvar private/gptel-copilot-backend nil
+      "GitHub Copilot backend used by default gptel and gptel-magit requests.")
+    (setq private/gptel-copilot-backend (gptel-make-gh-copilot "Copilot"))
     (delete (assoc "ChatGPT" gptel--known-backends) gptel--known-backends)
     (gptel-make-openai "Choiceform"
       :protocol "http"
@@ -1190,27 +1192,28 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
       :models '(openai/gpt-4o anthropic/claude-sonnet-4))
     (gptel-make-openai "Volcengine"
       :protocol "https"
-      :host "https://ark.cn-beijing.volces.com/api/coding/v3"
-      :key (password-store-get "volcengine/api-key")
-      :endpoint "/chat/completions"
+      :host "ark.cn-beijing.volces.com"
+      :key (lambda () (password-store-get "volcengine/api-key"))
+      :endpoint "/api/coding/v3/chat/completions"
       :stream t
-      :models '(doubao-seed-2.0-code​ doubao-seed-2.0-pro​ doubao-seed-2.0-lite​ doubao-seed-code​ minimax-m2.5​ glm-4.7​ deepseek-v3.2​ kimi-k2.5​))
+      :models '(doubao-seed-2.0-code doubao-seed-2.0-pro doubao-seed-2.0-lite doubao-seed-code minimax-m2.5 glm-4.7 deepseek-v3.2 kimi-k2.5))
     (gptel-make-deepseek "DeepSeek"
       :stream t
-      :key (password-store-get "deepseek/api-key"))
+      :key (lambda () (password-store-get "deepseek/api-key")))
     (setq gptel-org-branching-context nil
           gptel-default-mode 'org-mode
           gptel-log-level nil
           gptel-expert-commands t
           gptel-model 'gpt-4o
           gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
-          gptel-backend (gptel-make-gh-copilot "Copilot")))
+          gptel-backend private/gptel-copilot-backend))
 
   (use-package gptel-magit
     :hook (magit-mode . gptel-magit-install)
     :config
     ;; Note here must be a non reasoning model. Which gptel default is a reasoning model.
-    (setq gptel-magit-model 'Copilot:gpt-4o)
+    (setq gptel-magit-backend private/gptel-copilot-backend
+          gptel-magit-model 'gpt-4o)
     (setq gptel-magit-commit-prompt "You are an expert at writing Git commits. Your job is to write a short clear commit message that summarizes the changes.
 
         The commit message should be structured as follows:
