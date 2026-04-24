@@ -26,6 +26,12 @@
 
 (setq use-package-expand-minimally t
       straight-use-package-by-default t)
+
+;; Treat these as built-ins so straight does not fetch newer ELPA copies
+;; when some package (e.g. the ELPA eglot recipe) declares them as deps.
+(dolist (pkg '(eglot project flymake xref jsonrpc eldoc))
+  (add-to-list 'straight-built-in-pseudo-packages pkg))
+
 (use-package org
   :straight (org :type git
                  :host nil
