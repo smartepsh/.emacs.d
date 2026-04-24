@@ -57,11 +57,8 @@
 
 * 基础配置
 ** 加速启动时间的技巧
-启动期间的 GC 抑制及 =read-process-output-max= 设置在 =early-init.el= 中完成。
-此处在 =after-init-hook= 中把 GC 阈值降回 30MB，避免运行时长期不回收。
+启动期间的 GC 抑制、运行期恢复及 =read-process-output-max= 设置在 =early-init.el= 中完成。
 #+begin_src emacs-lisp
-  (add-hook 'after-init-hook '(lambda () (setq gc-cons-threshold 31457280)))
-
   (setq max-lisp-eval-depth 10000)
 #+end_src
 ** 编译设置
@@ -987,8 +984,6 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
            (build (match-string 3 version-string))
            (formatted-version (format "%s.%s.%s" major minor build)))
       (concat "/opt/homebrew/Cellar/emacs-plus@" major "/" emacs-version "/include")))
-
-  (message (private/emacs-module-header-root))
 
   ;; It's cauased a bug on image-mode
   ;; (use-package fira-code-mode

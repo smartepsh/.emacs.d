@@ -246,7 +246,10 @@
   ;; (with ws-start etc.) lives at eschulte/emacs-web-server.
   (use-package web-server
     :defer t
-    :straight (web-server :type git :host github :repo "eschulte/emacs-web-server"))
+    :straight (web-server :type git
+                          :host github
+                          :repo "eschulte/emacs-web-server"
+                          :local-repo "web-server"))
 
   (use-package maple-preview
     :defer t

@@ -9,7 +9,7 @@
 启用 icloud + git 双管理。
 
 #+begin_src emacs-lisp
-  (setq base-directory (expand-file-name "/Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/")
+  (setq base-directory (expand-file-name "Library/Mobile Documents/com~apple~CloudDocs/KentonBase/" "~")
         document-directory (expand-file-name "books/" base-directory)
         base-temp-directory (expand-file-name "temp/" base-directory)
         org-directory (expand-file-name "notes/" base-directory)
@@ -18,7 +18,7 @@
 
 注意，需要在 =init.el= 中，手动加入
 
-=(defvar base-directory (expand-file-name "//Users/smartepsh/Library/Mobile Documents/com~apple~CloudDocs/KentonBase/"))=
+=(defvar base-directory (expand-file-name "Library/Mobile Documents/com~apple~CloudDocs/KentonBase/" "~"))=
 
 为老的记录做个存档，进入该文件夹后依然可以进行搜索。
 #+begin_src emacs-lisp :tangle (expand-file-name "old-archives/.dir-locals.el" base-directory)
