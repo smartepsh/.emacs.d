@@ -597,9 +597,14 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
      "TAB" 'dirvish-subtree-toggle
      "<return>" 'dired-find-alternate-file
      "<mouse-2>" 'private/toggle-dir-or-open)
+    (general-define-key
+     :keymaps 'dirvish-mode-map
+     :states '(motion normal)
+     "l" 'dirvish-history-go-backward
+     "h" 'dired-up-directory)
     (common-leader
-      "fD" 'dirvish
-      "fd" 'dirvish-side)
+      "fd" 'dirvish
+      "fD" 'dirvish-side)
     (local-leader
       :keymaps 'dirvish-mode-map
       ";" 'dired-up-directory
