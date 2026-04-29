@@ -1550,7 +1550,7 @@ I prefer to use terminal version.
     (setq mu4e-maildir (expand-file-name "~/mails"))
     :config
 
-    (setq mu4e-get-mail-command "mbsync gmail"
+    (setq mu4e-get-mail-command "mbsync smartepsh"
           mu4e-update-interval 60
           mu4e-change-filenames-when-moving t
           mu4e-headers-show-threads t
