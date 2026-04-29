@@ -10,7 +10,7 @@
     :config
     (setq eglot-stay-out-of '(flymake))
     (add-to-list 'eglot-server-programs
-                 '((elixir-mode elixir-ts-mode heex-ts-mode) . ("expert" "--stdio")))
+                 '((elixir-mode elixir-ts-mode heex-ts-mode) . ("expert_darwin_arm64" "--stdio")))
     ;; (add-to-list 'eglot-server-programs
     ;;       '((latex-mode tex-mode org-mode context-mode texinfo-mode bibtex-mode) . ("texlab")))
     (setq completion-category-overrides '((eglot (styles orderless))
