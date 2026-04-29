@@ -151,6 +151,15 @@
 * 密码管理
 #+begin_src emacs-lisp
   (use-package password-store)
+
+  (use-package auth-source-pass
+  :straight nil               ;; 内置
+  :config
+  (auth-source-pass-enable)
+  (add-to-list 'auth-sources 'password-store))
+
+  ;; 让 Emacs 自己处理 GPG passphrase（弹 minibuffer，cache 在 epg-agent 里）
+  (setq epg-pinentry-mode 'loopback)
 #+end_src
 * HTTP 客户端
 #+begin_src emacs-lisp
@@ -1503,7 +1512,7 @@ I prefer to use terminal version.
       ("Q" opencode-disconnect :color blue)
       ("c" nil "cancel" :color blue)
       ("q" nil "cancel" :color blue))
-    (setq opencode-auto-start-server nil
+    (setq opencode-auto-start-server t
           opencode-host "localhost"
           opencode-port 3333)
     :general
@@ -1528,6 +1537,82 @@ I prefer to use terminal version.
 #+begin_src emacs-lisp
   (org-babel-load-file (concat private/sub-config-directory "base.org"))
   (message "Load knowledge base configurations done!")
+#+end_src
+* Emails
+#+begin_src emacs-lisp
+  (use-package mu4e
+    :straight nil
+    :commands (mu4e mu4e-compose-new)
+    :init
+    (setq mu4e-maildir (expand-file-name "~/mails"))
+    :config
+
+    (setq mu4e-get-mail-command "mbsync gmail"
+          mu4e-update-interval 60
+          mu4e-change-filenames-when-moving t
+          mu4e-headers-show-threads t
+          mu4e-headers-include-related t
+          mu4e-compose-format-flowed t
+          mu4e-view-show-images t
+          mu4e-attachment-dir "~/Downloads"
+          mu4e-confirm-quit nil)
+
+    ;; Gmail 风格：发出去的邮件 SMTP 自动归档到 Sent，本地不再存
+    (setq mu4e-sent-messages-behavior 'delete)
+
+    ;; 文件夹（如果 Step 6 同步出来的目录名不同，改这里）
+    (setq mu4e-drafts-folder "/gmail/smartepsh/Drafts"
+          mu4e-sent-folder   "/gmail/smartepsh/Sent"
+          mu4e-refile-folder "/gmail/smartepsh/Archive"
+          mu4e-trash-folder  "/gmail/smartepsh/Trash")
+    (setq mu4e-bookmarks
+          '((:name "Inbox"       :query "maildir:/gmail/smartepsh/INBOX"    :key ?i)
+            (:name "Unread"      :query "flag:unread AND NOT flag:trashed" :key ?u)
+            (:name "Today"       :query "date:today..now"                  :key ?t)
+            (:name "Last 7 days" :query "date:7d..now"                     :key ?7)
+            (:name "Flagged"     :query "flag:flagged"                     :key ?f)))
+    ;; 发信（msmtp 桥接）
+    (setq message-send-mail-function 'message-send-mail-with-sendmail
+          sendmail-program "/opt/homebrew/bin/msmtp"
+          message-sendmail-extra-arguments '("-a" "smartepsh")
+          message-sendmail-envelope-from 'header)
+    (defun private/mail-sync ()
+      "Run mbsync + mu index in background."
+      (interactive)
+      (start-process-shell-command
+       "mail-sync" "*mail-sync*"
+       "mbsync gmail && mu index"))
+
+    (defun private/mail-rebuild-index ()
+      "Rebuild mu index from scratch."
+      (interactive)
+      (start-process-shell-command
+       "mail-reindex" "*mail-reindex*"
+       "mu index --rebuild"))
+
+    (defun private/mail-prune-local (folder days)
+      "Delete local Maildir files in FOLDER older than DAYS days.
+  Does NOT touch the remote — uses raw file deletion, not \\Deleted flag.
+  After running, call `private/mail-rebuild-index'."
+      (interactive
+       (list (read-directory-name "Maildir folder: " "~/Maildir/gmail/")
+             (read-number "Older than days: " 180)))
+      (let ((cur (expand-file-name "cur" folder)))
+        (unless (file-directory-p cur)
+          (user-error "%s is not a Maildir folder" folder))
+        (call-process "find" nil "*mail-prune*" nil
+                      cur "-mtime" (format "+%d" days) "-delete"))
+      (private/mail-rebuild-index)
+      (message "Pruned %s (older than %d days). Remote untouched." folder days))
+    :general
+    (common-leader
+      "m"  '(:ignore t :which-key "mail")
+      "mm" '(mu4e :which-key "open mu4e")
+      "mc" '(mu4e-compose-new :which-key "compose")
+      "ms" '(mu4e-search :which-key "search")
+      "mu" '(private/mail-sync :which-key "sync now")
+      "mi" '(private/mail-rebuild-index :which-key "reindex")
+      "mp" '(private/mail-prune-local :which-key "prune local")))
 #+end_src
 
 * Programming
