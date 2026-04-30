@@ -161,8 +161,8 @@
   ;; 让 Emacs 自己处理 GPG passphrase（弹 minibuffer，cache 在 epg-agent 里）
   (setq epg-pinentry-mode 'loopback)
 
-  ;; auth-source 取出来的值缓存 4 小时，避免反复解密 GPG
-  (setq auth-source-cache-expiry 14400)
+  ;; auth-source 取出来的值缓存 24 小时，避免反复解密 GPG
+  (setq auth-source-cache-expiry 86400)
 #+end_src
 * HTTP 客户端
 #+begin_src emacs-lisp
