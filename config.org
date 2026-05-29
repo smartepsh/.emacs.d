@@ -1195,28 +1195,26 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
   (use-package gptel
     :defer t
     :commands (gptel gptel-mode gptel-magit-commit-generate gptel-magit-diff-explain-prompt gptel-magit-generate-message)
+    :straight (:host github :repo "karthink/gptel" :nonrecursive t)
     :config
     (defvar private/gptel-copilot-backend nil
       "GitHub Copilot backend used by default gptel and gptel-magit requests.")
     (setq private/gptel-copilot-backend (gptel-make-gh-copilot "Copilot"))
     (delete (assoc "ChatGPT" gptel--known-backends) gptel--known-backends)
-    (gptel-make-openai "Choiceform"
-      :protocol "http"
-      :host "10.1.0.21:4620/dev/ai"
-      :key "no-key-required"
+    (gptel-make-openai "Opencode-go"
+      :protocol "https"
+      :host "opencode.ai/zen/go/v1"
+      :key (lambda () (auth-source-pass-get 'secret "opencode-go/api-key"))
       :endpoint "/chat/completions"
       :stream t
-      :models '(openai/gpt-4o anthropic/claude-sonnet-4))
-    (gptel-make-openai "Volcengine"
+      :models '(glm-5.1 deepseek-v4-pro mimo-v2.5-pro))
+    (gptel-make-openai "Deepseek"
       :protocol "https"
-      :host "ark.cn-beijing.volces.com"
-      :key (lambda () (auth-source-pass-get 'secret "volcengine/api-key"))
-      :endpoint "/api/coding/v3/chat/completions"
+      :host "api.deepseek.com"
+      :key (lambda () (auth-source-pass-get 'secret "deepseek/api-key"))
+      :endpoint "/chat/completions"
       :stream t
-      :models '(doubao-seed-2.0-code doubao-seed-2.0-pro doubao-seed-2.0-lite doubao-seed-code minimax-m2.5 glm-4.7 deepseek-v3.2 kimi-k2.5))
-    (gptel-make-deepseek "DeepSeek"
-      :stream t
-      :key (lambda () (auth-source-pass-get 'secret "deepseek/api-key")))
+      :models '(deepseek-v4-flash deepseek-v4-pro))
     (setq gptel-org-branching-context nil
           gptel-default-mode 'org-mode
           gptel-log-level nil
