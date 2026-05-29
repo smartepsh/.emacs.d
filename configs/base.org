@@ -12,8 +12,8 @@
   (setq base-directory (expand-file-name "Library/Mobile Documents/com~apple~CloudDocs/KentonBase/" "~")
         document-directory (expand-file-name "books/" base-directory)
         base-temp-directory (expand-file-name "temp/" base-directory)
-        org-directory (expand-file-name "notes/" base-directory)
-        agenda-file (expand-file-name "agenda.org" org-directory))
+        org-directory (expand-file-name "loom/" base-directory)
+        agenda-file (expand-file-name "journal/" org-directory))
 #+end_src
 
 注意，需要在 =init.el= 中，手动加入
@@ -23,8 +23,8 @@
 为老的记录做个存档，进入该文件夹后依然可以进行搜索。
 #+begin_src emacs-lisp :tangle (expand-file-name "old-archives/.dir-locals.el" base-directory)
   ((nil . (
-           (org-roam-directory . (expand-file-name "old-archives/" base-directory))
-           (org-roam-db-location . (expand-file-name "old-archives/org-roam.db" base-directory)))))
+           (eval . (setq-local org-roam-directory (expand-file-name "old-archives/" base-directory)))
+           (eval . (setq-local org-roam-db-location (expand-file-name "old-archives/org-roam.db" base-directory))))))
 #+end_src
 * Webdav 同步
 需要安装 Rclone ，并且配置远程 webdav 。
@@ -693,6 +693,35 @@ org-ref 辅助。可以用来下载论文等。
                                          (org-cite-insert nil))))
 #+end_src
 
+* Vulpea
+
+#+begin_src emacs-lisp
+  (use-package vulpea
+    :init
+    (setq vulpea-db-location (expand-file-name "vulpea.db" org-directory))
+    :config
+    (vulpea-db-autosync-mode t)
+    (setq vulpea-db-parse-method 'single-temp-buffer))
+
+  (use-package vulpea-ui
+    :config
+    (setq vulpea-ui-sidebar-auto-hide t
+          vulpea-ui-outline-max-depth 3 ;; Maximum heading depth (nil = unlimited)
+          vulpea-ui-auto-refresh t
+          vulpea-ui-auto-refresh-delay 2
+          vulpea-ui-fast-parse t))
+
+  (use-package vulpea-journal
+    :after (vulpea vulpea-ui)
+    :config
+    (setq vulpea-journal-default-template (vulpea-journal-template-monthly))
+    (vulpea-journal-setup))
+
+  (use-package consult-vulpea
+    :after vulpea
+    :config
+    (consult-vulpea-mode))
+#+end_src
 * Org-roam
 查阅相关资料后，对于我这种没有知识整理，文档输出的人废物来说，org-ref 没什么大作用。。。
 +计划使用 citar 和 skim 构建一个基于 pdf 文件的笔记系统。+
@@ -704,103 +733,104 @@ org-ref 辅助。可以用来下载论文等。
     (if (< number 10)
         (concat "0" (number-to-string number))
       (number-to-string number)))
+
   (defun first-day-of-this-week-str ()
     (let* ((first-day (date-calc-first-day-of-this-week))
            (month (nth 1 first-day))
            (day (nth 2 first-day)))
       (concat (prefix-zero month) "-" (prefix-zero day))))
 
-  (use-package org-roam
-    :init
-    (add-hook 'after-init-hook 'org-roam-db-autosync-enable)
-    (setq org-roam-v2-ack t
-          org-roam-directory org-directory
-          org-roam-db-gc-threshold most-positive-fixnum
-          org-roam-db-location (concat org-directory "org-roam.db")
-          org-roam-database-connector 'sqlite-builtin)
+  ;; (use-package org-roam
+  ;;   :init
+  ;;   (add-hook 'after-init-hook 'org-roam-db-autosync-enable)
+  ;;   (setq org-roam-v2-ack t
+  ;;         org-roam-directory org-directory
+  ;;         org-roam-db-gc-threshold most-positive-fixnum
+  ;;         org-roam-db-location (concat org-directory "org-roam.db")
+  ;;         org-roam-database-connector 'sqlite-builtin)
 
-    (require 'org-roam-protocol)
+  ;;   (require 'org-roam-protocol)
 
-    :config
-    ;; must after use-package org-roam
-    (cl-defmethod org-roam-node-filetitle ((node org-roam-node))
-      "Return the file TITLE for the node."
-      (org-roam-get-keyword "TITLE" (org-roam-node-file node)))
+    ;; :config
+    ;; ;; must after use-package org-roam
+    ;; (cl-defmethod org-roam-node-filetitle ((node org-roam-node))
+    ;;   "Return the file TITLE for the node."
+    ;;   (org-roam-get-keyword "TITLE" (org-roam-node-file node)))
 
-    (cl-defmethod org-roam-node-hierarchy ((node org-roam-node))
-      "Return the hierarchy for the node."
-      (let ((title (org-roam-node-title node))
-            (olp (org-roam-node-olp node))
-            (level (org-roam-node-level node))
-            (filetitle (org-roam-node-filetitle node)))
-        (concat
-         title
-         (if (> level 0) (concat " | " filetitle))
-         (if (> level 1) (concat " > " (string-join olp " > ")))
-         )))
+    ;; (cl-defmethod org-roam-node-hierarchy ((node org-roam-node))
+    ;;   "Return the hierarchy for the node."
+    ;;   (let ((title (org-roam-node-title node))
+    ;;         (olp (org-roam-node-olp node))
+    ;;         (level (org-roam-node-level node))
+    ;;         (filetitle (org-roam-node-filetitle node)))
+    ;;     (concat
+    ;;      title
+    ;;      (if (> level 0) (concat " | " filetitle))
+    ;;      (if (> level 1) (concat " > " (string-join olp " > ")))
+    ;;      )))
 
-    (cl-defmethod org-roam-node-directories ((node org-roam-node))
-      (if-let ((dirs (file-name-directory (file-relative-name (org-roam-node-file node) org-roam-directory))))
-          (format "(%s)" (car (split-string dirs "/")))
-        ""))
+    ;; (cl-defmethod org-roam-node-directories ((node org-roam-node))
+    ;;   (if-let ((dirs (file-name-directory (file-relative-name (org-roam-node-file node) org-roam-directory))))
+    ;;       (format "(%s)" (car (split-string dirs "/")))
+    ;;     ""))
 
-    (cl-defmethod org-roam-node-backlinkscount ((node org-roam-node))
-      (let* ((count (caar (org-roam-db-query
-                           [:select (funcall count source)
-                                    :from links
-                                    :where (= dest $s1)
-                                    :and (= type "id")]
-                           (org-roam-node-id node)))))
-        (format "[%d]" count)))
+    ;; (cl-defmethod org-roam-node-backlinkscount ((node org-roam-node))
+    ;;   (let* ((count (caar (org-roam-db-query
+    ;;                        [:select (funcall count source)
+    ;;                                 :from links
+    ;;                                 :where (= dest $s1)
+    ;;                                 :and (= type "id")]
+    ;;                        (org-roam-node-id node)))))
+    ;;     (format "[%d]" count)))
 
-    (setq org-roam-completion-everywhere nil
-          org-roam-node-display-template "${directories:6} ${tags:16} ${title:100} ${backlinkscount:6}"
-          org-agenda-files `(,agenda-file)
-          org-roam-capture-templates
-          '(
-            ("d" "new work node" plain "%?"
-             :target
-             (file+head "worklog/${slug}.org" "#+title: ${title}\n#+filetags: :choiceform:\n")
-             :unnarrowed t
-             :immediate-finish t)
-            ("e" "immediate worklog" plain "** TODO ${title} :choiceform: \n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n"
-             :target
-             (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
-             :unnarrowed t
-             :immediate-finish t)
-            ;; ("w" "worklog" plain "* TODO ${title} :choiceform: \n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n %?"
-            ;;  :target
-            ;;  (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
-            ;; :unnarrowed t)
-            ("n" "new node" plain "%?"
-             :target
-             (file+head "${slug}.org" "#+title: ${title}\n")
-             :unnarrowed t
-             :immediate-finish t)
-            ("r" "bibliography reference" plain "%?"
-             :target
-             (file+head "@${citar-citekey}@%^{prompt}.org" "#+title: ${title}\n#+filetags: :Note:Ref:\n")
-             :immediate-finish t
-             :unnarrowed t)
-            ("a" "Agenda Item" plain "** TODO ${title} \n SCHEDULED: %T\n"
-             :target
-             (file+olp "%(concat org-directory \"agenda.org\")" ("Fleeting TODOs"))
-             :unnarrowed t
-             :immediate-finish t)
-            )
-          org-roam-capture-ref-templates '(
-                                           ("n" "single note" plain "%?"
-                                            :target
-                                            (file+head "ref/${ref}.org" "#+title: ${title}\n#+filetags: :Note:\n")
-                                            :unnarrowed t
-                                            :immediate-finish t
-                                            :jump-to-captured t))))
+    ;; (setq org-roam-completion-everywhere nil
+    ;;       org-roam-node-display-template "${directories:6} ${tags:16} ${title:100} ${backlinkscount:6}"
+    ;;       org-agenda-files `(,agenda-file)
+    ;;       org-roam-capture-templates
+    ;;       '(
+    ;;         ("d" "new work node" plain "%?"
+    ;;          :target
+    ;;          (file+head "${slug}.org" "#+title: ${title}\n#+filetags: :rinto:\n")
+    ;;          :unnarrowed t
+    ;;          :immediate-finish t)
+    ;;         ;; ("e" "immediate worklog" plain "** TODO ${title} :choiceform: \n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n"
+    ;;         ;;  :target
+    ;;         ;;  (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
+    ;;         ;;  :unnarrowed t
+    ;;         ;;  :immediate-finish t)
+    ;;         ;; ("w" "worklog" plain "* TODO ${title} :choiceform: \n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n %?"
+    ;;         ;;  :target
+    ;;         ;;  (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
+    ;;         ;; :unnarrowed t)
+    ;;         ("n" "new node" plain "%?"
+    ;;          :target
+    ;;          (file+head "${slug}.org" "#+title: ${title}\n")
+    ;;          :unnarrowed t
+    ;;          :immediate-finish t)
+    ;;         ("r" "bibliography reference" plain "%?"
+    ;;          :target
+    ;;          (file+head "@${citar-citekey}@%^{prompt}.org" "#+title: ${title}\n#+filetags: :Note:Ref:\n")
+    ;;          :immediate-finish t
+    ;;          :unnarrowed t)
+    ;;         ("a" "Agenda Item" plain "** TODO ${title} \n SCHEDULED: %T\n"
+    ;;          :target
+    ;;          (file+olp "%(concat org-directory \"agenda.org\")" ("Fleeting TODOs"))
+    ;;          :unnarrowed t
+    ;;          :immediate-finish t)
+    ;;         )
+    ;;       org-roam-capture-ref-templates '(
+    ;;                                        ("n" "single note" plain "%?"
+    ;;                                         :target
+    ;;                                         (file+head "ref/${ref}.org" "#+title: ${title}\n#+filetags: :Note:\n")
+    ;;                                         :unnarrowed t
+    ;;                                         :immediate-finish t
+    ;;                                         :jump-to-captured t))))
 
-  (use-package org-roam-bibtex
-    :hook (org-mode . org-roam-bibtex-mode)
-    :after org-roam
-    :init
-    (setq orb-roam-ref-format 'org-cite))
+  ;; (use-package org-roam-bibtex
+  ;;   :hook (org-mode . org-roam-bibtex-mode)
+  ;;   :after org-roam
+  ;;   :init
+  ;;   (setq orb-roam-ref-format 'org-cite))
 
   (use-package bibtex-completion
     :init
@@ -812,15 +842,15 @@ org-ref 辅助。可以用来下载论文等。
 
   ;; org-roam-ui depends on simple-httpd. Its upstream repo basename collides
   ;; with web-server, so keep the straight local repos distinct.
-  (use-package simple-httpd
-    :defer t
-    :straight (simple-httpd :type git
-                            :host github
-                            :repo "skeeto/emacs-web-server"
-                            :local-repo "simple-httpd"))
+  ;; (use-package simple-httpd
+  ;;   :defer t
+  ;;   :straight (simple-httpd :type git
+  ;;                           :host github
+  ;;                           :repo "skeeto/emacs-web-server"
+  ;;                           :local-repo "simple-httpd"))
 
-  (use-package org-roam-ui
-    :after org-roam)
+  ;; (use-package org-roam-ui
+  ;;   :after org-roam)
 #+end_src
 
 ** Alternative to orb-note-actions
@@ -1071,7 +1101,7 @@ org-ref 辅助。可以用来下载论文等。
 
 * TODO 预览脚注或者其他
 可以预览链接（org-roam）或脚注。设置快捷键。
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (defun org-roam-tip ()
     (interactive)
     (save-excursion
@@ -1113,7 +1143,7 @@ org-ref 辅助。可以用来下载论文等。
 #+end_src
 
 * Agenda
-#+begin_src emacs-lisp :tangle no
+#+begin_src emacs-lisp
   (use-package org-super-agenda)
 #+end_src
 ** TODO TimeBlock
@@ -1334,12 +1364,13 @@ org-ref 辅助。可以用来下载论文等。
    "C-c ]" 'citar-insert-citation)
 
   (common-leader
-    "r" '(:ignore t :which-key "org-roam")
-    "rf" 'private/org-roam-node-find-without-specific-tag
-    "ri" 'private/org-roam-node-insert-without-specific-tag
-    "wf" 'private/org-roam-node-find-with-specific-tag
-    "wi" 'private/org-roam-node-insert-with-specific-tag
-    "rr" 'citar-open)
+    "r" '(:ignore t :which-key "roam note")
+    "rf" 'vulpea-find
+    "rr" 'citar-open
+    "rb" 'vulpea-find-backlink)
+    ;; "ri" 'private/org-roam-node-insert-without-specific-tag
+    ;; "wf" 'private/org-roam-node-find-with-specific-tag
+    ;; "wi" 'private/org-roam-node-insert-with-specific-tag)
 
   (common-leader
     :keymaps '(org-remark-mode-map)
@@ -1381,13 +1412,27 @@ org-ref 辅助。可以用来下载论文等。
     "li" 'org-insert-last-stored-link)
 
   (local-leader
+    :keymaps 'vulpea-ui-sidebar-mode-map
+    "," 'vulpea-ui-sidebar-toggle
+    "<return>" 'widget-button-press
+    "[" 'vulpea-journal-ui-previous
+    "]" 'vulpea-journal-ui-next)
+
+  (general-define-key
+   :keymaps 'vulpea-ui-sidebar-mode-map
+   :states 'normal
+   "gr" 'vulpea-ui-sidebar-refresh)
+
+  (local-leader
     :keymaps 'org-mode-map
-    "," 'private/orb-note-actions/body
+    ;; "," 'private/orb-note-actions/body
+    "," 'vulpea-ui-sidebar-toggle
+    "[mouse-1]" 'widget-button-click
     "i" '(:ignore t :which-key "insert")
-    "ii" 'private/org-roam-node-insert-without-specific-tag
-    "ia" 'org-roam-alias-add
-    "ir" 'org-roam-ref-add
-    "it" 'org-roam-tag-add
+    "ii" 'vulpea-insert
+    "ia" 'vulpea-buffer-alias-add
+    ;; "ir" 'org-roam-ref-add
+    "it" 'vulpea-buffer-tags-add
     "t" '(:ignore t :which-key "org-transclude")
     "ta" 'org-transclusion-add
     "td" 'org-transclusion-deactivate
@@ -1413,13 +1458,13 @@ org-ref 辅助。可以用来下载论文等。
    "t i" 'private/insert-transclude-link
    "t t" 'org-transclusion-make-from-link
    "i" '(:ignore t :which-key "add property")
-   "i a" 'org-roam-alias-add
-   "i r" 'org-roam-ref-add
-   "i t" 'org-roam-tag-add
+   "i a" 'vulpea-buffer-alias-add
+   ;; "i r" 'org-roam-ref-add
+   "i t" 'vulpea-buffer-tags-add
    "d" '(:ignore t :which-key "remove property")
-   "d a" 'org-roam-alias-remove
-   "d r" 'org-roam-ref-remove
-   "d t" 'org-roam-tag-remove)
+   "d a" 'vulpea-buffer-alias-add
+   ;; "d r" 'org-roam-ref-remove
+   "d t" 'vulpea-buffer-tags-remove)
 
   (general-define-key
    :keymaps 'org-roam-mode-map
