@@ -13,7 +13,8 @@
         document-directory (expand-file-name "books/" base-directory)
         base-temp-directory (expand-file-name "temp/" base-directory)
         org-directory (expand-file-name "loom/" base-directory)
-        agenda-file (expand-file-name "journal/" org-directory))
+        journal-dir (expand-file-name "journal/" org-directory)
+        agenda-file (expand-file-name "fleetings.org" org-directory))
 #+end_src
 
 注意，需要在 =init.el= 中，手动加入
@@ -102,11 +103,11 @@
     (add-hook 'org-cycle-hook 'org-display-subtree-inline-images)
     (add-to-list 'org-export-backends 'md)
     (setq org-confirm-babel-evaluate nil)
-    (setq org-todo-keywords '((sequence "TODO(t/!)" "DOING(i/!)" "|" "DONE(d/!)" "CANCELED(c@)"))
-          ;; org-default-notes-file org-agenda-file
+    (setq org-todo-keywords '((sequence "TODO(t/!)" "ACTIVE(i/!)" "|" "DONE(d/!)" "CANCELED(c@)"))
+          org-default-notes-file agenda-file
+          org-agenda-files `(,journal-dir ,agenda-file)
           org-archive-location (concat org-directory "Archived/" "%s_archive::")
           org-id-locations-file (concat org-directory ".org-id-locations")
-          ;; org-plantuml-jar-path (concat private/config-directory "plantuml-1.2021.16.jar")
           org-log-done nil
           ;; (nconc org-modules '(org-id))
           ;; org-refile-targets '((org-agenda-files :maxlevel . 2))
@@ -118,12 +119,12 @@
           org-confirm-babel-evaluate nil
           org-use-sub-superscripts  '{}
           org-M-RET-may-split-line '((headline . nil) (item . nil) (default . t))
-          org-html-validation-link nil)
+          org-html-validation-link nil))
     ;; refresh cache when emacs idle 5 mins
-    (run-with-idle-timer 300 t (lambda ()
-                                 (org-refile-cache-clear)
-                                 ;; (org-refile-get-targets)
-                                 (org-roam-db-sync))))
+    ;; (run-with-idle-timer 300 t (lambda ()
+    ;;                              (org-refile-cache-clear)
+    ;;                              ;; (org-refile-get-targets)
+    ;;                              (org-roam-db-sync))))
 #+end_src
 
 * Ebook Reader & Webpage & Notes
