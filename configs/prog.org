@@ -90,7 +90,7 @@
   (use-package flycheck
     :defer t
     :init
-    (add-hook 'after-init-hook 'global-flycheck-mode)
+    (add-hook 'prog-mode-hook 'global-flycheck-mode)
     :config
     ;; use sideline to show errors , not in minibuffer by default
     (setq flycheck-display-errors-function nil))
