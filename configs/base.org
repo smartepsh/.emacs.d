@@ -484,7 +484,7 @@ install =epdfinfo= server by run =pdf-tools-install .=
                   "-group" "Emacs"
                   "-title" title
                   "-sender" "org.gnu.Emacs"
-                  "-mesage" message
+                  "-message" message
                   "-activate" "org.gnu.Emacs"))
 #+end_src
 
