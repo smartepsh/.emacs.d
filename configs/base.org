@@ -997,7 +997,7 @@ org-ref 辅助。可以用来下载论文等。
     (general-define-key
      "s-E" 'sdcv-search-pointer+)
     (common-leader
-      "k" '(:igonre :whick-key "sdcv")
+      "k" '(:ignore :whick-key "sdcv")
       "ks" 'private/say-word-at-point
       "kk" 'sdcv-search-pointer+
       "kf" 'sdcv-search-pointer))
@@ -1053,7 +1053,7 @@ org-ref 辅助。可以用来下载论文等。
       (general-define-key
        "s-<mouse-1>" 'gt-do-translate)
       (common-leader
-        "k" '(:igonre :which-key "translation")
+        "k" '(:ignore :which-key "translation")
         "kk" 'gt-do-translate))
 #+end_src
 * Eudic
@@ -1379,7 +1379,7 @@ org-ref 辅助。可以用来下载论文等。
 
   (common-leader
     :keymaps '(pdf-view-mode-map)
-    "a" '(:ignore :t :which-key "annotation")
+    "a" '(:ignore t :which-key "annotation")
     "aa" 'pdf-annot-list-annotations
     "aq" 'pdf-annot-add-underline-markup-annotation
     "aw" 'pdf-annot-add-highlight-markup-annotation
