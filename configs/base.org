@@ -537,9 +537,9 @@ install =epdfinfo= server by run =pdf-tools-install .=
           ;; org-modern-hide-stars "  "
           org-modern-hide-stars 'leading
           org-modern-timestamp '(" %y-%m-%d " . " %H:%M ")
-          org-modern-priority '((?A . "‼️")  ;; High priority
-                                (?B . "⚠️")  ;; Medium priority
-                                (?C . "️❕")) ;; Low priority
+          org-modern-priority '((?A .  "🔥")  ;; High priority
+                                (?B . "⭐")  ;; Medium priority
+                                (?C . "💤")) ;; Low priority
           org-modern-list
           '(;; (?- . "-")
             (?* . "•")
