@@ -397,20 +397,20 @@ install =epdfinfo= server by run =pdf-tools-install .=
     (with-eval-after-load 'pdf-annot
       (add-hook 'pdf-annot-activate-handler-functions 'org-noter-pdftools-jump-to-note)))
 
-  (use-package org-noter
-    :config
-    (org-noter-enable-org-roam-integration)
-    (setq org-noter-notes-search-path '((concat org-directory "ref/"))
-          org-noter-always-create-frame nil
-          org-noter-highlight-selected-text t
-          org-noter-arrow-background-color "cyan"
-          org-noter-arrow-foreground-color "black")
-    (require 'org-noter-pdftools)
-    :general
-    (general-nmap
-      :keymaps '(org-noter-mode-map pdf-view-mode-map)
-      "i" 'org-noter-insert-note
-      "I" 'org-noter-insert-note-toggle-no-questions))
+  ;; (use-package org-noter
+  ;;   :config
+  ;;   (org-noter-enable-org-roam-integration)
+  ;;   (setq org-noter-notes-search-path '((concat org-directory "ref/"))
+  ;;         org-noter-always-create-frame nil
+  ;;         org-noter-highlight-selected-text t
+  ;;         org-noter-arrow-background-color "cyan"
+  ;;         org-noter-arrow-foreground-color "black")
+  ;;   (require 'org-noter-pdftools)
+  ;;   :general
+  ;;   (general-nmap
+  ;;     :keymaps '(org-noter-mode-map pdf-view-mode-map)
+  ;;     "i" 'org-noter-insert-note
+  ;;     "I" 'org-noter-insert-note-toggle-no-questions))
 #+end_src
 
 * Helpers
@@ -682,12 +682,12 @@ org-ref 辅助。可以用来下载论文等。
     :no-require
     :config (citar-embark-mode))
 
-  (use-package citar-org-roam
-    :after (citar org-roam)
-    :config
-    (citar-org-roam-mode)
-    (setq citar-org-roam-note-title-template "${title}"
-          citar-org-roam-capture-template-key "r"))
+  ;; (use-package citar-org-roam
+  ;;   :after (citar org-roam)
+  ;;   :config
+  ;;   (citar-org-roam-mode)
+  ;;   (setq citar-org-roam-note-title-template "${title}"
+  ;;         citar-org-roam-capture-template-key "r"))
 #+end_src
 
 ** Org-ref
@@ -1460,9 +1460,9 @@ org-ref 辅助。可以用来下载论文等。
   (general-define-key
    :keymaps 'org-mode-map
    :prefix "C-c C-r"
-   "r" 'org-roam-buffer-toggle
-   "C-i" 'org-roam-node-insert
-   "g" 'org-roam-graph
+   "r" 'vulpea-ui-sidebar-toggle
+   "C-i" 'vulpea-insert
+   ;; "g" 'org-roam-graph
    "t" '(:ignore t :which-key "org-transclude")
    "t a" 'org-transclusion-add
    "t d" 'org-transclusion-deactivate
@@ -1477,9 +1477,9 @@ org-ref 辅助。可以用来下载论文等。
    ;; "d r" 'org-roam-ref-remove
    "d t" 'vulpea-buffer-tags-remove)
 
-  (general-define-key
-   :keymaps 'org-roam-mode-map
-   [mouse-1] 'org-roam-visit-thing)
+  ;; (general-define-key
+  ;;  :keymaps 'org-roam-mode-map
+  ;;  [mouse-1] 'org-roam-visit-thing)
 
   (general-define-key
    "H-q" 'private/toggle-ui)
