@@ -93,6 +93,7 @@
        (racket . t)
        (elixir . t)))
     :config
+    (require 'org-protocol)
     ;;; auto display inline images on Org TAB cycle expand headlines.
     ;; (add-hook 'org-mode-hook 'scimax-src-keymap-mode)
     (add-to-list 'org-src-lang-modes '("elixir" . elixir-ts))
@@ -102,8 +103,13 @@
     (add-hook 'org-babel-after-execute-hook 'shk-fix-inline-images)
     (add-hook 'org-cycle-hook 'org-display-subtree-inline-images)
     (add-to-list 'org-export-backends 'md)
+    (setq org-capture-templates '(
+                                  ("t" "Todo" entry (file+headline org-default-notes-file "TODOs") "* TODO [#B] %?\nSCHEDULED: %t %i\n" :prepend t)
+                                  ("o" "Todo out of emacs" entry (file+headline org-default-notes-file "TODOs") "* TODO [#B] %i\nSCHEDULED: %t\n" :prepend t :immediate-finish t)
+                                  ("r" "Read it later" entry (file+headline org-default-notes-file "Readings") "* TODO [#B] [[%:link][%:description]]\n:PROPERTIES:\n:CREATED_AT: %T\n:END:\nSCHEDULED: %t\n%i" :immediate-finish t :prepend t)
+                                  ))
     (setq org-confirm-babel-evaluate nil)
-    (setq org-todo-keywords '((sequence "TODO(t/!)" "ACTIVE(i/!)" "|" "DONE(d/!)" "CANCELED(c@)"))
+    (setq org-todo-keywords '((sequence "TODO(t/!)" "ACTIVE(a/!)" "|" "DONE(d/!)" "CANCELED(c@)"))
           org-default-notes-file agenda-file
           org-agenda-files `(,journal-dir ,agenda-file)
           org-archive-location (concat org-directory "Archived/" "%s_archive::")
@@ -120,11 +126,11 @@
           org-use-sub-superscripts  '{}
           org-M-RET-may-split-line '((headline . nil) (item . nil) (default . t))
           org-html-validation-link nil))
-    ;; refresh cache when emacs idle 5 mins
-    ;; (run-with-idle-timer 300 t (lambda ()
-    ;;                              (org-refile-cache-clear)
-    ;;                              ;; (org-refile-get-targets)
-    ;;                              (org-roam-db-sync))))
+  ;; refresh cache when emacs idle 5 mins
+  ;; (run-with-idle-timer 300 t (lambda ()
+  ;;                              (org-refile-cache-clear)
+  ;;                              ;; (org-refile-get-targets)
+  ;;                              (org-roam-db-sync))))
 #+end_src
 
 * Ebook Reader & Webpage & Notes
@@ -702,7 +708,11 @@ org-ref 辅助。可以用来下载论文等。
     (setq vulpea-db-location (expand-file-name "vulpea.db" org-directory))
     :config
     (vulpea-db-autosync-mode t)
-    (setq vulpea-db-parse-method 'single-temp-buffer))
+    (setq vulpea-db-parse-method 'single-temp-buffer
+          vulpea-create-default-template '(:file-name "${timestamp}_${slug}.org"
+                                                      :tags ("inbox")
+                                                      :head "#+created: %<[%Y-%m-%d]>")
+                                                      ))
 
   (use-package vulpea-ui
     :config
