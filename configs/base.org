@@ -42,6 +42,12 @@
   (interactive)
   (async-shell-command (format "rclone sync \"%s\" %s" document-directory private/webdav-remote)))
 #+end_src
+* 文件快速访问
+#+begin_src emacs-lisp
+  (defun goto-agenda-org ()
+    (interactive)
+    (find-file agenda-file))
+#+end_src
 * 移除 org-mode
 移除 emacs 自带 org 。
 #+begin_src emacs-lisp
@@ -1391,6 +1397,9 @@ in eshell, run this command to grant permission
                              (let ((node-tags (org-roam-node-tags node)))
                                (cl-every (lambda (x) (not (member x node-tags))) tags))
                              ))))
+
+  (general-define-key
+   "<f6>" 'goto-agenda-org)
 
   (general-define-key
    :keymaps 'org-mode-map
