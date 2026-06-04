@@ -1327,6 +1327,33 @@ org-ref 辅助。可以用来下载论文等。
         (private/ebook-reading-ui)
       (private/prog-ui)))
 #+end_src
+
+* Org-Reminder
+
+~brew install ginqi7/formulae/org-reminders-cli~
+
+in eshell, run this command to grant permission
+
+~osascript -e 'tell application "Reminders" to show (first list whose name is "blabla")~
+
+#+begin_src emacs-lisp
+  (use-package emacs-websocket
+    :defer t
+    :straight (emacs-websocket :type git :host github :repo "ahyatt/emacs-websocket" :branch "main")
+    )
+  (use-package websocket-bridge
+    :defer t
+    :straight (websocket-bridge :type git :host github :repo "ginqi7/websocket-bridge" :branch "main")
+    )
+  (use-package org-reminders
+    :defer t
+    :straight (org-reminders :type git :host github :repo "ginqi7/org-reminders" :branch "main")
+    :init
+    (org-reminders-start-auto-sync)
+    :config
+    (setq org-reminders-sync-file org-default-notes-file))
+#+end_src
+
 * KeyBindings
 整体规划 org-mode 的按键。涉及到默认按键更改、全局按键、org-mode 按键。
 #+begin_src emacs-lisp
