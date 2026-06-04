@@ -315,7 +315,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
 #+end_src
 
 ** dashboard
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package dashboard
     :init
     (add-hook 'dashboard-mode-hook (lambda () (setq-local mode-line-format nil)))
