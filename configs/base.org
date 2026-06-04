@@ -1414,7 +1414,8 @@ in eshell, run this command to grant permission
                              ))))
 
   (general-define-key
-   "<f6>" 'goto-agenda-org)
+   "<f6>" 'goto-agenda-org
+   "<f7>" 'org-agenda-list)
 
   (general-define-key
    :keymaps 'org-mode-map
