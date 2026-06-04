@@ -1355,8 +1355,9 @@ in eshell, run this command to grant permission
     :defer t
     :straight (org-reminders :type git :host github :repo "ginqi7/org-reminders" :branch "main")
     :init
-    (org-reminders-start-auto-sync)
+    (org-reminders-mode)
     :config
+    (org-reminders-start-auto-sync)
     (setq org-reminders-sync-file org-default-notes-file))
 #+end_src
 
