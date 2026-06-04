@@ -1486,6 +1486,11 @@ in eshell, run this command to grant permission
    :states 'normal
    "gr" 'vulpea-ui-sidebar-refresh)
 
+  (common-leader
+    "o" '(:ignore t :which-key "org")
+    "oo" 'org-capture
+    "oa" 'org-agenda)
+
   (local-leader
     :keymaps 'org-mode-map
     ;; "," 'private/orb-note-actions/body
