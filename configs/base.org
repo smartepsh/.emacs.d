@@ -1365,7 +1365,7 @@ in eshell, run this command to grant permission
 
 ~osascript -e 'tell application "Reminders" to show (first list whose name is "blabla")~
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package emacs-websocket
     :defer t
     :straight (emacs-websocket :type git :host github :repo "ahyatt/emacs-websocket" :branch "main")
