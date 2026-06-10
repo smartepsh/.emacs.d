@@ -1221,7 +1221,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
           gptel-default-mode 'org-mode
           gptel-log-level nil
           gptel-expert-commands t
-          gptel-model 'gpt-4o
+          gptel-model 'opencode-go/deepseek-v4-pro
           gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
           gptel-backend private/gptel-copilot-backend))
 
