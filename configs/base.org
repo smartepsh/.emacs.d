@@ -64,6 +64,14 @@
     :after org
     :config
     (setq ob-mermaid-cli-path "mmdc"))
+  (use-package ob-d2
+    :straight (:type git :host github :repo "dmacvicar/ob-d2")
+    :after org
+    :config
+    (add-to-list 'display-buffer-alist
+                 '("\\*Org-Babel Error Output\\*"
+                   (display-buffer-no-window)
+                   (allow-no-window . t))))
   (use-package ox-gfm :after org)
   (use-package ob-racket
     :straight (ob-racket :type git :host github :repo "hasu/emacs-ob-racket" :branch "master")
@@ -96,6 +104,7 @@
      '((emacs-lisp . t)
        (sql . t)
        (mermaid . t)
+       (d2 . t)
        (racket . t)
        (elixir . t)))
     :config

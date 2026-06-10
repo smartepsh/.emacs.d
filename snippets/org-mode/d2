@@ -1,0 +1,8 @@
+# -*- mode: snippet -*-
+# name: d2
+# key: <d2
+# --
+
+#+begin_src d2 :layout elk :file `(concat "./diagrams/" (format-time-string "%Y%m%d-%H%M%S") ".svg")`
+$0
+#+end_src
