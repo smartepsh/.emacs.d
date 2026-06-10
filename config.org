@@ -1229,8 +1229,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
     :hook (magit-mode . gptel-magit-install)
     :config
     ;; Note here must be a non reasoning model. Which gptel default is a reasoning model.
-    (setq gptel-magit-backend private/gptel-copilot-backend
-          gptel-magit-model 'gpt-4o)
+    (setq gptel-magit-model 'deepseek/deepseek-v4-flash)
     (setq gptel-magit-commit-prompt "You are an expert at writing Git commits. Your job is to write a short clear commit message that summarizes the changes.
 
         The commit message should be structured as follows:
