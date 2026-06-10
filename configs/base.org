@@ -752,7 +752,7 @@ org-ref 辅助。可以用来下载论文等。
     :after (citar vulpea)
     :custom
     ;; Tag used to identify bibliographic notes
-    (citar-vulpea-keyword "bib")
+    (citar-vulpea-keyword "ReadingNote")
     ;; Name of the property used for citation keys
     (citar-vulpea-references-property "REFERENCES")
     ;; Template for new note titles
