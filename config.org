@@ -186,6 +186,8 @@
   (use-package exec-path-from-shell
     :config
     (exec-path-from-shell-initialize))
+   (use-package mise
+    :hook (after-init . global-mise-mode))
 #+end_src
 * 外观
 ** modeline
