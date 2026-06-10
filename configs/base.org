@@ -727,7 +727,7 @@ org-ref 辅助。可以用来下载论文等。
           vulpea-create-default-template '(:file-name "${timestamp}_${slug}.org"
                                                       :tags ("inbox")
                                                       :head "#+created: %<[%Y-%m-%d]>")
-                                                      ))
+          ))
 
   (use-package vulpea-ui
     :config
@@ -747,6 +747,20 @@ org-ref 辅助。可以用来下载论文等。
     :after vulpea
     :config
     (consult-vulpea-mode))
+
+  (use-package citar-vulpea
+    :after (citar vulpea)
+    :custom
+    ;; Tag used to identify bibliographic notes
+    (citar-vulpea-keyword "bib")
+    ;; Name of the property used for citation keys
+    (citar-vulpea-references-property "REFERENCES")
+    ;; Template for new note titles
+    (citar-vulpea-note-title-template "Notes on ${title}/${date}")
+    ;; Directory to store notes (nil uses vulpea-default-notes-directory)
+    (citar-vulpea-notes-directory org-directory)
+    :config
+    (citar-vulpea-mode t))
 #+end_src
 * Org-roam
 查阅相关资料后，对于我这种没有知识整理，文档输出的人废物来说，org-ref 没什么大作用。。。
@@ -1508,7 +1522,7 @@ in eshell, run this command to grant permission
     "i" '(:ignore t :which-key "insert")
     "ii" 'vulpea-insert
     "ia" 'vulpea-buffer-alias-add
-    ;; "ir" 'org-roam-ref-add
+    "ir" 'citar-insert-citation
     "it" 'vulpea-buffer-tags-add
     "t" '(:ignore t :which-key "org-transclude")
     "ta" 'org-transclusion-add
