@@ -351,6 +351,22 @@ org-mode 用来干嘛呢？对吧？
     (clear-spc
       :keymaps 'nov-mode-map))
 #+end_src
+** skim(pdf)
+pdf-tools 的阅读体验远不如 skim ，所以还是退缩了
+#+begin_src emacs-lisp
+  (use-package org-skim
+  :straight (org-skim :type git :host github :repo "smartepsh/org-skim")
+  :config
+  (setq org-skim-capture-in-new-frame t
+        org-skim-view-note-in-new-frame t
+        org-skim-page-link-format "${title} P.${page}"
+        org-skim-bookmark-name-format "P.${page}"
+        org-skim-open-org-note-function 'vulpea-visit ;; I'm using vulpea for note taking
+        org-skim-note-title-template "Notes on ${title}/${year}"
+        org-skim-note-filetags "ReadingNote"
+        org-skim-note-references-property "REFERENCES"))
+#+end_src
+
 ** pdf-tools(pdf)
 
 install =epdfinfo= server by run =pdf-tools-install .=
@@ -627,6 +643,14 @@ install =epdfinfo= server by run =pdf-tools-install .=
 org-ref 辅助。可以用来下载论文等。
 
 #+begin_src emacs-lisp
+  (use-package bibtex-completion
+    :init
+    (setq bibtex-completion-bibliography `(,collections-bib ,publications-bib))
+    :config
+    (setq bibtex-completion-pdf-field "file"
+          bibtex-completion-pdf-symbol "⌘"
+          bibtex-completion-notes-symbol "✎"))
+
   (defun private/replace-element (key new-value alist)
     "Replace the element with KEY in ALIST with (KEY . NEW-VALUE)."
     (let ((element (assoc key alist)))
@@ -671,14 +695,27 @@ org-ref 辅助。可以用来下载论文等。
        :function 'citar-is-cited
        :padding "  "
        :tag "is:cited"))
+    (defun private/citar-key-for-file (file)
+      "Return the first citekey whose library file is FILE, nil if none."
+      (let ((file (expand-file-name file))
+            (keys nil))
+        (maphash (lambda (key files)
+                   (when (and (not keys)
+                              (member file (mapcar #'expand-file-name files)))
+                     (push key keys)))
+                 (citar-get-files))
+        (car keys)))
+    (defun private/open-file-by-skim (file)
+      (let ((citekey (private/citar-key-for-file file)))
+        (citar-file-open-external file)
+        (when citekey (org-skim-set-bibtex-key citekey))))
     (setq citar-bibliography `(,collections-bib ,publications-bib)
           org-cite-global-bibliography citar-bibliography
           org-cite-insert-processor 'citar
           org-cite-follow-processor 'citar
           org-cite-activate-processor 'citar
           citar-at-point-function 'embark-act
-          citar-open-note-functions '(orb-citar-edit-note)
-          citar-file-open-functions '(("pdf" . find-file) ("epub" . find-file) (t . citar-file-open-external))
+          citar-file-open-functions '(("pdf" . private/open-file-by-skim) ("epub" . find-file) (t . citar-file-open-external))
           citar-notes-paths `(,org-directory)
           citar-library-paths `(,document-directory ,publications-dir)
           citar-library-paths-recursive t
@@ -717,6 +754,8 @@ org-ref 辅助。可以用来下载论文等。
 
 * Vulpea
 
+用于替换 =org-roam= 。
+
 #+begin_src emacs-lisp
   (use-package vulpea
     :init
@@ -752,174 +791,17 @@ org-ref 辅助。可以用来下载论文等。
     :after (citar vulpea)
     :custom
     ;; Tag used to identify bibliographic notes
-    (citar-vulpea-keyword "ReadingNote")
+    (citar-vulpea-keyword org-skim-note-filetags)
     ;; Name of the property used for citation keys
-    (citar-vulpea-references-property "REFERENCES")
+    (citar-vulpea-references-property org-skim-note-references-property)
     ;; Template for new note titles
-    (citar-vulpea-note-title-template "Notes on ${title}/${date}")
+    (citar-vulpea-note-title-template org-skim-note-title-template)
     ;; Directory to store notes (nil uses vulpea-default-notes-directory)
     (citar-vulpea-notes-directory org-directory)
     :config
     (citar-vulpea-mode t))
 #+end_src
-* Org-roam
-查阅相关资料后，对于我这种没有知识整理，文档输出的人废物来说，org-ref 没什么大作用。。。
-+计划使用 citar 和 skim 构建一个基于 pdf 文件的笔记系统。+
-发现 pdf-tools 性能好像变得还可以了，摆脱 skim 。
-#+begin_src emacs-lisp
-  (require 'date-calc)
 
-  (defun prefix-zero (number)
-    (if (< number 10)
-        (concat "0" (number-to-string number))
-      (number-to-string number)))
-
-  (defun first-day-of-this-week-str ()
-    (let* ((first-day (date-calc-first-day-of-this-week))
-           (month (nth 1 first-day))
-           (day (nth 2 first-day)))
-      (concat (prefix-zero month) "-" (prefix-zero day))))
-
-  ;; (use-package org-roam
-  ;;   :init
-  ;;   (add-hook 'after-init-hook 'org-roam-db-autosync-enable)
-  ;;   (setq org-roam-v2-ack t
-  ;;         org-roam-directory org-directory
-  ;;         org-roam-db-gc-threshold most-positive-fixnum
-  ;;         org-roam-db-location (concat org-directory "org-roam.db")
-  ;;         org-roam-database-connector 'sqlite-builtin)
-
-  ;;   (require 'org-roam-protocol)
-
-    ;; :config
-    ;; ;; must after use-package org-roam
-    ;; (cl-defmethod org-roam-node-filetitle ((node org-roam-node))
-    ;;   "Return the file TITLE for the node."
-    ;;   (org-roam-get-keyword "TITLE" (org-roam-node-file node)))
-
-    ;; (cl-defmethod org-roam-node-hierarchy ((node org-roam-node))
-    ;;   "Return the hierarchy for the node."
-    ;;   (let ((title (org-roam-node-title node))
-    ;;         (olp (org-roam-node-olp node))
-    ;;         (level (org-roam-node-level node))
-    ;;         (filetitle (org-roam-node-filetitle node)))
-    ;;     (concat
-    ;;      title
-    ;;      (if (> level 0) (concat " | " filetitle))
-    ;;      (if (> level 1) (concat " > " (string-join olp " > ")))
-    ;;      )))
-
-    ;; (cl-defmethod org-roam-node-directories ((node org-roam-node))
-    ;;   (if-let ((dirs (file-name-directory (file-relative-name (org-roam-node-file node) org-roam-directory))))
-    ;;       (format "(%s)" (car (split-string dirs "/")))
-    ;;     ""))
-
-    ;; (cl-defmethod org-roam-node-backlinkscount ((node org-roam-node))
-    ;;   (let* ((count (caar (org-roam-db-query
-    ;;                        [:select (funcall count source)
-    ;;                                 :from links
-    ;;                                 :where (= dest $s1)
-    ;;                                 :and (= type "id")]
-    ;;                        (org-roam-node-id node)))))
-    ;;     (format "[%d]" count)))
-
-    ;; (setq org-roam-completion-everywhere nil
-    ;;       org-roam-node-display-template "${directories:6} ${tags:16} ${title:100} ${backlinkscount:6}"
-    ;;       org-agenda-files `(,agenda-file)
-    ;;       org-roam-capture-templates
-    ;;       '(
-    ;;         ("d" "new work node" plain "%?"
-    ;;          :target
-    ;;          (file+head "${slug}.org" "#+title: ${title}\n#+filetags: :rinto:\n")
-    ;;          :unnarrowed t
-    ;;          :immediate-finish t)
-    ;;         ;; ("e" "immediate worklog" plain "** TODO ${title} :choiceform: \n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n"
-    ;;         ;;  :target
-    ;;         ;;  (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
-    ;;         ;;  :unnarrowed t
-    ;;         ;;  :immediate-finish t)
-    ;;         ;; ("w" "worklog" plain "* TODO ${title} :choiceform: \n:PROPERTIES:\n :ID: %(org-id-uuid)\n:END:\n %?"
-    ;;         ;;  :target
-    ;;         ;;  (file+head "%(concat org-directory \"worklog/\" \"%<%Y>-W%<%W>-%(first-day-of-this-week-str).org\")" "#+title: %<%Y>-W%<%W>-%(first-day-of-this-week-str)\n#+filetags: :choiceform:\n")
-    ;;         ;; :unnarrowed t)
-    ;;         ("n" "new node" plain "%?"
-    ;;          :target
-    ;;          (file+head "${slug}.org" "#+title: ${title}\n")
-    ;;          :unnarrowed t
-    ;;          :immediate-finish t)
-    ;;         ("r" "bibliography reference" plain "%?"
-    ;;          :target
-    ;;          (file+head "@${citar-citekey}@%^{prompt}.org" "#+title: ${title}\n#+filetags: :Note:Ref:\n")
-    ;;          :immediate-finish t
-    ;;          :unnarrowed t)
-    ;;         ("a" "Agenda Item" plain "** TODO ${title} \n SCHEDULED: %T\n"
-    ;;          :target
-    ;;          (file+olp "%(concat org-directory \"agenda.org\")" ("Fleeting TODOs"))
-    ;;          :unnarrowed t
-    ;;          :immediate-finish t)
-    ;;         )
-    ;;       org-roam-capture-ref-templates '(
-    ;;                                        ("n" "single note" plain "%?"
-    ;;                                         :target
-    ;;                                         (file+head "ref/${ref}.org" "#+title: ${title}\n#+filetags: :Note:\n")
-    ;;                                         :unnarrowed t
-    ;;                                         :immediate-finish t
-    ;;                                         :jump-to-captured t))))
-
-  ;; (use-package org-roam-bibtex
-  ;;   :hook (org-mode . org-roam-bibtex-mode)
-  ;;   :after org-roam
-  ;;   :init
-  ;;   (setq orb-roam-ref-format 'org-cite))
-
-  (use-package bibtex-completion
-    :init
-    (setq bibtex-completion-bibliography `(,collections-bib ,publications-bib))
-    :config
-    (setq bibtex-completion-pdf-field "file"
-          bibtex-completion-pdf-symbol "⌘"
-          bibtex-completion-notes-symbol "✎"))
-
-  ;; org-roam-ui depends on simple-httpd. Its upstream repo basename collides
-  ;; with web-server, so keep the straight local repos distinct.
-  ;; (use-package simple-httpd
-  ;;   :defer t
-  ;;   :straight (simple-httpd :type git
-  ;;                           :host github
-  ;;                           :repo "skeeto/emacs-web-server"
-  ;;                           :local-repo "simple-httpd"))
-
-  ;; (use-package org-roam-ui
-  ;;   :after org-roam)
-#+end_src
-
-** Alternative to orb-note-actions
-
-因为 orb-note-actions 默认模式没有快捷键，hydra 模式无法自定义快捷键，所以这里自己制作一个 hydra 菜单来替代他。
-#+begin_src emacs-lisp
-  (defmacro private/hydra-with-current-citekey (function)
-    "Macro to make functions in the hydra with citekey argument."
-    (interactive)
-    `(let ((citekey (orb-get-node-citekey nil 'assert)))
-       (funcall ,function (list citekey))))
-
-  (defhydra private/orb-note-actions (:exit t :color blue)
-    "
-                Orb Note Actions
-
-              | Bibtex                           |
-              |----------------------------------|
-              | _o_: Open PDF file(s)            |
-              | _l_: Open URL or DOI in browser  |
-              | _d_: Show record in the bibtex file |
-
-  _q_: quit
-                  "
-    ("o" (private/hydra-with-current-citekey 'orb-open-attached-file) nil)
-    ("l" (private/hydra-with-current-citekey 'bibtex-completion-open-url-or-doi)  nil)
-    ("d" (private/hydra-with-current-citekey 'bibtex-completion-show-entry)  nil)
-    ("q" nil nil))
-#+end_src
 * Org-clock
 #+begin_src emacs-lisp
   (setq org-clock-clocked-in-display nil
