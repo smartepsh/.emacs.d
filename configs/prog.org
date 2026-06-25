@@ -3,16 +3,11 @@
   (use-package eglot
     :straight nil
     :init
-    (add-hook 'elixir-ts-mode-hook 'eglot-ensure)
     ;; install.packages("languageserver")
     (add-hook 'ess-r-mode-hook 'eglot-ensure)
-    (add-hook 'typescript-ts-mode-hook 'eglot-ensure)
-    (add-hook 'tsx-ts-mode-hook 'eglot-ensure)
     ;; (add-hook 'org-mode-hook 'eglot-ensure)
     :config
     (setq eglot-stay-out-of '(flymake))
-    (add-to-list 'eglot-server-programs
-                 '((elixir-mode elixir-ts-mode heex-ts-mode) . ("expert_darwin_arm64" "--stdio")))
     ;; (add-to-list 'eglot-server-programs
     ;;       '((latex-mode tex-mode org-mode context-mode texinfo-mode bibtex-mode) . ("texlab")))
     (setq completion-category-overrides '((eglot (styles orderless))
@@ -155,8 +150,10 @@
 #+begin_src emacs-lisp
   (use-package elixir-ts-mode
     :straight nil
-    :config
-    :hook (elixir-ts-mode . (lambda ()
+    :init
+    (add-to-list 'eglot-server-programs
+                 '((elixir-ts-mode heex-ts-mode) . ("expert_darwin_arm64" "--stdio")))
+    :hook ((elixir-ts-mode heex-ts-mode) . (lambda ()
                               ;; (setq flycheck-eglot-exclusive nil)
                               (eglot-ensure)
                               (flycheck-eglot-mode 1)
@@ -227,6 +224,8 @@ Language servers (npm):
     :init
     (setq typescript-ts-mode-indent-offset 2)
     :hook ((typescript-ts-mode tsx-ts-mode) . (lambda ()
+                                                (eglot-ensure)
+                                                (flycheck-eglot-mode 1)
                                                 (add-hook 'before-save-hook 'eglot-format nil t))))
 
   (use-package svelte-ts-mode
