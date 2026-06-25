@@ -6,6 +6,8 @@
     (add-hook 'elixir-ts-mode-hook 'eglot-ensure)
     ;; install.packages("languageserver")
     (add-hook 'ess-r-mode-hook 'eglot-ensure)
+    (add-hook 'typescript-ts-mode-hook 'eglot-ensure)
+    (add-hook 'tsx-ts-mode-hook 'eglot-ensure)
     ;; (add-hook 'org-mode-hook 'eglot-ensure)
     :config
     (setq eglot-stay-out-of '(flymake))
@@ -202,6 +204,37 @@
           web-mode-css-indent-offset 2
           web-mode-code-indent-offset 2
           web-mode-comment-style 2))
+#+end_src
+
+* TypeScript & Svelte
+Uses built-in treesit major modes (~typescript-ts-mode~ / ~tsx-ts-mode~) plus
+eglot. ~.svelte~ files are highlighted by ~svelte-mode~ and served by
+~svelte-language-server~, which internally drives ~tsserver~ for ~<script
+lang="ts">~ blocks.
+
+Language servers (npm):
+#+begin_src sh :tangle no
+  npm i -g typescript typescript-language-server svelte-language-server
+#+end_src
+
+#+begin_src emacs-lisp
+  (use-package typescript-ts-mode
+    :straight nil
+    :mode (("\\.ts\\'" . typescript-ts-mode)
+           ("\\.tsx\\'" . tsx-ts-mode)
+           ("\\.mts\\'" . typescript-ts-mode)
+           ("\\.cts\\'" . typescript-ts-mode))
+    :init
+    (setq typescript-ts-mode-indent-offset 2)
+    :hook ((typescript-ts-mode tsx-ts-mode) . (lambda ()
+                                                (add-hook 'before-save-hook 'eglot-format nil t))))
+
+  (use-package svelte-ts-mode
+    :straight (svelte-ts-mode :type git :host github :repo "leafOfTree/svelte-ts-mode" :branch "main")
+    :after eglot
+    :mode "\\.svelte\\'"
+    :init
+    (add-to-list 'eglot-server-programs '(svelte-ts-mode . ("svelteserver" "--stdio"))))
 #+end_src
 
 * treesitter
