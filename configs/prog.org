@@ -151,8 +151,9 @@
   (use-package elixir-ts-mode
     :straight nil
     :init
-    (add-to-list 'eglot-server-programs
-                 '((elixir-ts-mode heex-ts-mode) . ("expert_darwin_arm64" "--stdio")))
+    (with-eval-after-load 'eglot
+      (add-to-list 'eglot-server-programs
+                   '((elixir-ts-mode heex-ts-mode) . ("expert_darwin_arm64" "--stdio"))))
     :hook ((elixir-ts-mode heex-ts-mode) . (lambda ()
                               ;; (setq flycheck-eglot-exclusive nil)
                               (eglot-ensure)
@@ -203,7 +204,7 @@
           web-mode-comment-style 2))
 #+end_src
 
-* TypeScript & Svelte
+* TypeScript
 Uses built-in treesit major modes (~typescript-ts-mode~ / ~tsx-ts-mode~) plus
 eglot. ~.svelte~ files are highlighted by ~svelte-mode~ and served by
 ~svelte-language-server~, which internally drives ~tsserver~ for ~<script
@@ -227,18 +228,36 @@ Language servers (npm):
                                                 (eglot-ensure)
                                                 (flycheck-eglot-mode 1)
                                                 (add-hook 'before-save-hook 'eglot-format nil t))))
-
-  (use-package svelte-ts-mode
-    :straight (svelte-ts-mode :type git :host github :repo "leafOfTree/svelte-ts-mode" :branch "main")
-    :after eglot
-    :mode "\\.svelte\\'"
-    :init
-    (add-to-list 'eglot-server-programs '(svelte-ts-mode . ("svelteserver" "--stdio"))))
 #+end_src
 
 * treesitter
 #+begin_src emacs-lisp
-  (use-package tree-sitter-langs)
+  (use-package tree-sitter-langs
+    :config
+    (defun private/install-treesitter-grammar-from-local ()
+      "Install a tree-sitter grammar from `tree-sitter-langs' into Emacs' own dir.
+    Lists the prebuilt grammar binaries shipped in
+    `tree-sitter-langs-grammar-dir'/bin, lets you pick one, then copies it
+    into the \"tree-sitter/\" directory under `private/config-directory' so
+    the built-in treesit can load it."
+      (interactive)
+      (let* ((source-dir (expand-file-name "bin/" tree-sitter-langs-grammar-dir))
+             (binaries (and (file-directory-p source-dir)
+                            (directory-files source-dir nil "\\.\\(so\\|dylib\\|dll\\)\\'"))))
+        (unless binaries
+          (user-error "No grammar binaries found in %s" source-dir))
+        (let* ((choice (completing-read "Install grammar: " binaries nil t))
+               (source (expand-file-name choice source-dir))
+               (target-dir (expand-file-name "tree-sitter/" private/config-directory))
+               ;; treesit expects "libtree-sitter-LANG.<ext>"; tree-sitter-langs
+               ;; ships them as "LANG.<ext>", so add the prefix if missing.
+               (target-name (if (string-prefix-p "libtree-sitter-" choice)
+                                choice
+                              (concat "libtree-sitter-" choice)))
+               (target (expand-file-name target-name target-dir)))
+          (make-directory target-dir t)
+          (copy-file source target t)
+          (message "Installed %s -> %s" choice target)))))
 #+end_src
 
 #+begin_src emacs-lisp
