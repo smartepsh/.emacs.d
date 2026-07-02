@@ -1391,7 +1391,7 @@ I prefer to use terminal version.
               tools)))
 #+end_src
 ** Opencode
-[[id:1BD9D4BB-2CA1-47C8-9244-225288A1BA53][OpenCode + OpenChamber macOS LaunchAgent 部署指南]]
+参考：OpenCode + OpenChamber macOS LaunchAgent 部署指南
 #+begin_src emacs-lisp
   (use-package opencode
     :defer t
