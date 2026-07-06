@@ -580,6 +580,14 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
   (defun private/open-in-finder ()
     (interactive)
     (shell-command (concat "open " (shell-quote-argument (dired-current-directory)))))
+  (defun private/dirvish-or-up ()
+    "In a dired buffer go up a directory; otherwise open dirvish.
+  Lets `SPC f d' act as the global dirvish launcher everywhere while
+  overriding to `dired-up-directory' inside dired/dirvish buffers."
+    (interactive)
+    (if (derived-mode-p 'dired-mode)
+        (call-interactively 'dired-up-directory)
+      (call-interactively 'dirvish)))
   (defun private/toggle-dir-or-open ()
     (if (file-directory-p (dired-get-filename nil t))
         (dirvish-subtree-toggle-or-open)
@@ -617,7 +625,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
      "l" 'dirvish-history-go-backward
      "h" 'dired-up-directory)
     (common-leader
-      "fd" 'dirvish
+      "fd" 'private/dirvish-or-up
       "fD" 'dirvish-side)
     (local-leader
       :keymaps 'dirvish-mode-map
