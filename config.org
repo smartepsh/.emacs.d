@@ -374,9 +374,9 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
   ;;(message "%s" (dashboard-choose-banner 'logo))
   ;; (image-type-available-p 'png)
   ;; (cdr (assq 'png dynamic-library-alist))
-  (use-package page-break-lines
-    :defer t
-    :hook (dashboard-mode . page-break-lines-mode))
+  ;; Emacs 31 内置了 ^L 的横线渲染（whitespace-style 的 page-delimiters），
+  ;; 取代了 page-break-lines。配色见 `whitespace-page-delimiter' face。
+  (add-hook 'dashboard-mode-hook 'whitespace-page-delimiters-mode)
 #+end_src
 
 ** svg 显示
@@ -475,6 +475,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
 #+begin_src emacs-lisp
   (use-package which-key
     :after god-mode
+    :straight nil
     :init
     (add-hook 'after-init-hook 'which-key-mode)
     :config

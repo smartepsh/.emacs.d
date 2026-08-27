@@ -231,42 +231,44 @@ Language servers (npm):
 #+end_src
 
 * treesitter
-#+begin_src emacs-lisp
-  (use-package tree-sitter-langs
-    :config
-    (defun private/install-treesitter-grammar-from-local ()
-      "Install a tree-sitter grammar from `tree-sitter-langs' into Emacs' own dir.
-    Lists the prebuilt grammar binaries shipped in
-    `tree-sitter-langs-grammar-dir'/bin, lets you pick one, then copies it
-    into the \"tree-sitter/\" directory under `private/config-directory' so
-    the built-in treesit can load it."
-      (interactive)
-      (let* ((source-dir (expand-file-name "bin/" tree-sitter-langs-grammar-dir))
-             (binaries (and (file-directory-p source-dir)
-                            (directory-files source-dir nil "\\.\\(so\\|dylib\\|dll\\)\\'"))))
-        (unless binaries
-          (user-error "No grammar binaries found in %s" source-dir))
-        (let* ((choice (completing-read "Install grammar: " binaries nil t))
-               (source (expand-file-name choice source-dir))
-               (target-dir (expand-file-name "tree-sitter/" private/config-directory))
-               ;; treesit expects "libtree-sitter-LANG.<ext>"; tree-sitter-langs
-               ;; ships them as "LANG.<ext>", so add the prefix if missing.
-               (target-name (if (string-prefix-p "libtree-sitter-" choice)
-                                choice
-                              (concat "libtree-sitter-" choice)))
-               (target (expand-file-name target-name target-dir)))
-          (make-directory target-dir t)
-          (copy-file source target t)
-          (message "Installed %s -> %s" choice target)))))
+
+** Grammar 安装
+
+Emacs 31 起 treesit 自带 grammar 自动安装，不再需要 ~tree-sitter-langs~ 和手工拷贝
+二进制：~treesit-auto-install-grammar~ 默认为 ~ask~，打开某个 ts-mode 而 grammar 缺失时
+会提示安装，装到 ~treesit-extra-load-path~ 的第一个可写目录；该变量为空时落到
+~user-emacs-directory~ 下的 =tree-sitter/= —— 正好是原先手工拷贝的位置，所以已装的
+grammar 继续可用，保持默认即可。
+
+grammar 来源现在支持 keyword，可以钉住 commit：
+
+#+begin_src emacs-lisp :tangle no
+  (add-to-list 'treesit-language-source-alist
+               '(json "https://github.com/tree-sitter/tree-sitter-json" :commit "4d770d3"))
 #+end_src
 
+若想让所有可用的 ts-mode 自动接管对应的传统 mode，把 ~treesit-enabled-modes~ 设成 t
+或一个 mode 列表（它会据各包提供的 ~treesit-major-mode-remap-alist~ 改写
+~major-mode-remap-alist~）。这里保持默认 nil，仍在各语言小节里显式启用。
+
+** 折叠
+
+Emacs 31 的 hideshow 原生支持 tree-sitter —— 所有 treesit mode 都通过 treesit thing
+~list~ 提供折叠（见 ~hs-treesit-things~），取代了 treesit-fold。
+
 #+begin_src emacs-lisp
-  (use-package treesit-fold
-    :defer t
-    :straight (treesit-fold :type git :host github :repo "emacs-tree-sitter/treesit-fold" :branch "master")
+  (use-package hideshow
+    :straight nil
+    :hook (prog-mode . hs-minor-mode)
     :init
-    (global-treesit-fold-mode))
+    ;; 指示器默认关，打开后在 fringe 显示可折叠/已折叠标记
+    (setq hs-show-indicators t
+          hs-display-lines-hidden t))
 #+end_src
+
+命令在 =C-c @= 前缀下：~hs-toggle-hiding~、新增的 ~hs-cycle~（当前块 → 只折叠子块 →
+全展开循环）和 ~hs-toggle-all~。31 还有 ~hs-cycle-filter~ 可以把 TAB 绑成折叠循环，但
+evil 的按键映射优先级更高会盖掉它，这里没启用。
 
 * OpenSCAD
 #+begin_src emacs-lisp
