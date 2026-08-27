@@ -1034,17 +1034,6 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
       "s-=" 'cnfonts-increase-fontsize
       "s--" 'cnfonts-decrease-fontsize))
 
-  (defun private/emacs-module-header-root ()
-    (interactive)
-    (let* ((version-string (emacs-version))
-           (version-regex "\\([0-9]+\\)\\.\\([0-9]+\\)\\.\\([0-9]+\\)")
-           (match (string-match version-regex version-string))
-           (major (match-string 1 version-string))
-           (minor (match-string 2 version-string))
-           (build (match-string 3 version-string))
-           (formatted-version (format "%s.%s.%s" major minor build)))
-      (concat "/opt/homebrew/Cellar/emacs-plus@" major "/" emacs-version "/include")))
-
   ;; It's cauased a bug on image-mode
   ;; (use-package fira-code-mode
   ;;   :init
@@ -1058,7 +1047,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
     (setq default-input-method "rime"
           ;; brew install librime
           rime-librime-root "/opt/homebrew"
-          rime-emacs-module-header-root (private/emacs-module-header-root)
+          rime-emacs-module-header-root "/Applications/Emacs.app/Contents/Resources/include"
           rime-user-data-dir "~/Library/Rime"
           rime-show-candidate 'posframe
           rime-posframe-style 'vertical
