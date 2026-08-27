@@ -163,6 +163,20 @@
 
   ;; auth-source 取出来的值缓存 24 小时，避免反复解密 GPG
   (setq auth-source-cache-expiry 86400)
+
+  ;; 注意：`auth-source-pass-get' 是个独立的便捷读取函数，直接 insert-file-contents
+  ;; 读 .gpg，压根不经过 `auth-source-search'，所以上面的缓存对它无效——每次调用都要
+  ;; 解密一次（实测 ~300ms）。像 minuet 那种「每次补全前都检查 key 是否可用」的调用
+  ;; 方式会因此卡顿并刷屏 "Decrypting ...done"。
+  ;; 走 `auth-source-search' 就能命中缓存（实测首次 ~300ms，之后 0ms）。
+  (defun private/api-key (entry)
+    "Return the secret for pass ENTRY, e.g. \"deepseek/api-key\".
+ENTRY is split as HOST/USER and looked up through `auth-source-search',
+so the result is cached for `auth-source-cache-expiry' seconds."
+    (pcase-let ((`(,host ,user) (split-string entry "/")))
+      (when-let* ((match (car (auth-source-search :host host :user user :max 1)))
+                  (secret (plist-get match :secret)))
+        (if (functionp secret) (funcall secret) secret))))
 #+end_src
 * HTTP 客户端
 #+begin_src emacs-lisp
@@ -1215,14 +1229,14 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
     (gptel-make-openai "Opencode-go"
       :protocol "https"
       :host "opencode.ai/zen/go/v1"
-      :key (lambda () (auth-source-pass-get 'secret "opencode-go/api-key"))
+      :key (lambda () (private/api-key "opencode-go/api-key"))
       :endpoint "/chat/completions"
       :stream t
       :models '(glm-5.1 deepseek-v4-pro mimo-v2.5-pro))
     (gptel-make-openai "Deepseek"
       :protocol "https"
       :host "api.deepseek.com"
-      :key (lambda () (auth-source-pass-get 'secret "deepseek/api-key"))
+      :key (lambda () (private/api-key "deepseek/api-key"))
       :endpoint "/chat/completions"
       :stream t
       :models '(deepseek-v4-flash deepseek-v4-pro))
@@ -1274,7 +1288,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
 #+end_src
 
 ** Copilot
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package copilot
     :defer t
     :straight (copilot :type git :host github
@@ -1302,70 +1316,6 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
      "\C-c \C-p" 'copilot-previous-completion))
 #+end_src
 
-** +Aider+
-
-~brew install aider~
-
-#+begin_src emacs-lisp :tangle no
-  ;; api keys is in env
-  (use-package aidermacs
-    :defer t
-    :commands (aidermacs-transient-menu)
-    :config
-    (setq aidermacs-use-architect-mode t
-          aidermacs-backend 'comint
-          aidermacs-watch-files t
-          aidermacs-show-diff-after-change nil
-          aideremacs-default-mdoel "openai/claude-sonnet-4")
-    :general
-    (general-define-key
-     "C-c C-a" 'aidermacs-transient-menu))
-
-  (use-package aider
-  :config
-  ;; For latest claude sonnet model
-  (setq aider-args '("--no-auto-accept-architect" "--no-auto-commits" "--watch-files"))
-  ;; or use aider-transient-menu-2cols / aider-transient-menu-1col, for narrow screen
-  (aider-magit-setup-transients))
-#+end_src
-
-** ClaudeCode
-I prefer to use terminal version.
-#+begin_src emacs-lisp :tangle no
-  (use-package claude-code
-    :defer t
-    :commands (claude-code)
-    :straight (claude-code
-               :type git :host github
-               :repo "stevemolitor/claude-code.el"
-               :branch "main"
-               :files ("*.el"))
-    :init
-    (add-hook 'claude-code-process-environment-functions 'monet-start-server-function)
-    :config
-    (monet-mode t)
-    (setq claude-code-term-name "xterm-24bit"
-          claude-code-eat-read-only-mode-cursor-type '(nil nil t)))
-  ;;   :general
-  ;;   (local-leader "c" '(:keymap claude-code-command-map :which-key "claude code")))
-#+end_src
-
-#+begin_src emacs-lisp
-  (use-package monet
-    :defer t
-    :straight (monet
-               :type git :host github
-               :repo "stevemolitor/monet"
-               :branch "main"
-               :files ("*.el"))
-    :config
-    (setq monet-prefix-key nil
-          monet-ediff-split-window-direction 'horizontal
-          monet-diff-tool 'monet-ediff-tool
-          monet-ediff-accept-key "C-c C-c"
-          monet-ediff-quit-key "C-c C-k"
-          monet-diff-cleanup-tool 'monet-ediff-cleanup-tool))
-#+end_src
 ** MCP
 #+begin_src emacs-lisp
   (use-package mcp
@@ -1401,7 +1351,7 @@ I prefer to use terminal version.
 #+end_src
 ** Opencode
 参考：OpenCode + OpenChamber macOS LaunchAgent 部署指南
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package opencode
     :defer t
     :straight (opencode :type git :host codeberg :repo "sczi/opencode.el" :branch "main")
