@@ -259,13 +259,30 @@ so the result is cached for `auth-source-cache-expiry' seconds."
 **
 ** theme
 #+begin_src emacs-lisp
+  ;; Emacs 31 (提交 23d8633) 起 gnus-group-news-low 默认继承
+  ;; gnus-group-news-low-empty，而 doom-themes 让后者反向继承前者，
+  ;; 构成继承环。Emacs 31 禁止继承环，于是 load-theme 及任何
+  ;; face-spec-set 调用都会报错中断。见 doomemacs/themes#875 ——
+  ;; 该 issue 已被关闭，但 upstream 53645a9 的顺序调换并未真正修复
+  ;; （默认那条边在赋值前就已存在），多人在其后仍能复现。
+  ;; 这里改 doom-themes 自己的 face 表，让 -empty 继承 -empty，
+  ;; 符合 Emacs 31 的层次且天然无环。可在上游真正修复后移除。
+  (defun private/fix-doom-themes-gnus-cycle ()
+    "Repoint gnus-group-news-low-empty to break the inheritance cycle."
+    (when-let ((cell (assoc 'gnus-group-news-low-empty doom-themes-base-faces)))
+      (setcdr cell '(:inherit 'gnus-group-mail-1-empty :weight 'normal))))
+
   (use-package doom-themes
     :init
     (setq doom-themes-enable-bold t
           doom-themes-enable-italic t)
     (defun load-doom-theme (frame)
-      (select-frame frame)
-      (load-theme 'doom-one t))
+      (with-selected-frame frame
+        (private/fix-doom-themes-gnus-cycle)
+        (load-theme 'doom-one t))
+      (remove-hook 'after-make-frame-functions 'load-doom-theme))
+    :config
+    (private/fix-doom-themes-gnus-cycle)
     (if (daemonp)
         (add-hook 'after-make-frame-functions 'load-doom-theme)
       (load-theme 'doom-one t)))
