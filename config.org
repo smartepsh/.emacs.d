@@ -1636,21 +1636,21 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
 * Database
 #+begin_src emacs-lisp
   (use-package pg :defer t)
-    (use-package clutch
-      :demand t
-      :init
-      (require 'pg)
-      (setq clutch-connection-alist '(("responsus-dev"     . (:backend pg
-                                                                       :host "database.kenton.wang" :port 5432
-                                                                       :user "smartepsh"
-                                                                       :pass-entry "database.kenton.wang/password"
-                                                                       :database "responsus_studio_dev"))))
-      :config
-      (setq clutch-connect-timeout-seconds 10
-            clutch-read-idle-timeout-seconds 30
-            clutch-query-timeout-seconds 20
-            clutch-jdbc-rpc-timeout-seconds 15)
-      )
+  (use-package clutch
+    :demand t
+    :init
+    (require 'pg)
+    (setq clutch-connection-alist '(("responsus-dev"     . (:backend pg
+                                                                     :host "database.kenton.wang" :port 5432
+                                                                     :user "smartepsh"
+                                                                     :pass-entry "database.kenton.wang/password"
+                                                                     :database "responsus_studio_dev"))))
+    :config
+    (setq clutch-connect-timeout-seconds 10
+          clutch-read-idle-timeout-seconds 30
+          clutch-query-timeout-seconds 20
+          clutch-jdbc-rpc-timeout-seconds 15)
+    )
 #+end_src
 * Programming
 #+begin_src emacs-lisp
