@@ -269,7 +269,7 @@ so the result is cached for `auth-source-cache-expiry' seconds."
   ;; 符合 Emacs 31 的层次且天然无环。可在上游真正修复后移除。
   (defun private/fix-doom-themes-gnus-cycle ()
     "Repoint gnus-group-news-low-empty to break the inheritance cycle."
-    (when-let ((cell (assoc 'gnus-group-news-low-empty doom-themes-base-faces)))
+    (when-let* ((cell (assoc 'gnus-group-news-low-empty doom-themes-base-faces)))
       (setcdr cell '(:inherit 'gnus-group-mail-1-empty :weight 'normal))))
 
   (use-package doom-themes
