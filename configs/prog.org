@@ -274,9 +274,14 @@ Emacs 31 的 hideshow 原生支持 tree-sitter —— 所有 treesit mode 都通
 evil 的按键映射优先级更高会盖掉它，这里没启用。
 
 * OpenSCAD
+install [[https://github.com/Leathong/openscad-LSP][openscad lsp]] first.
 #+begin_src emacs-lisp
   (use-package scad-mode
     :defer t
+    :init
+    (with-eval-after-load 'eglot
+      (add-to-list 'eglot-server-programs
+                   '((scad-mode) . ("openscad-lsp" "--stdio"))))
     :config
     (setq scad-command "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
           scad-preview-colorscheme `("Cornfield" . "BeforeDawn")))
