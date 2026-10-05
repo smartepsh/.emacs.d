@@ -1092,9 +1092,11 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
       "jl" 'avy-goto-line))
 #+end_src
 
-** FlySpell 拼写错误检查
+** +FlySpell 拼写错误检查+
 在 [[https://www.emacswiki.org/emacs/FlySpell][我的Wiki： Fly Spell]] 找到了自建词典的使用方法，见 =flyspell-learn-work-at-point= 方法。该方法会将收录的新词保存在 =~/.hunspell_en_US= 文件内，我会将该文件链接到 =.emacs.d= 项目中，方便同步。
-#+begin_src emacs-lisp
+
+已改用下方的 Jinx；旧配置仅供参考，不再 tangle，避免同时启用两套拼写检查。
+#+begin_src emacs-lisp :tangle no
   (use-package flyspell
     ;;:ensure-system-package hunspell
     :hook (text-mode . flyspell-mode)
@@ -1130,6 +1132,74 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
      "C-;" 'flyspell-correct-wrapper
      "C-," nil
      "C-'" 'flyspell-learn-word-at-point))
+#+end_src
+
+** Jinx 拼写错误检查
+使用 [[https://github.com/minad/jinx][Jinx]] → Enchant → Aspell 检查美式英语。初始化完成后统一启用 =global-jinx-mode= ，由 Jinx 默认选择 =text-mode= 、 =prog-mode= 和 =conf-mode= 派生模式，并跳过只读、间接及内部 buffer。代码中默认检查注释、文档字符串和字符串，Org 等模式使用 Jinx 自带的排除规则。
+
+汉字不送入英语词典：仅在 Jinx 专用语法表中将 Unicode Han 字符视为分隔符，保留中英紧邻时的英文检查（如 =中文helo中文= 仍会标记 =helo= ）。这不会改变编辑模式的分词规则。重新求值本节后，在已有 buffer 中关闭再开启 =jinx-mode=，清除旧标记并重新检查。
+
+首次加载前，在终端安装系统依赖。Homebrew 的包名是 =enchant= ，其依赖包含 Aspell； =pkgconf= 用于编译 Jinx 原生模块时定位 Enchant。Emacs 需支持动态模块，并能在 =exec-path= 中找到 =clang= 和 =pkg-config= 。
+#+begin_src sh :tangle no :eval never
+  brew install enchant
+  mkdir -p ~/.config/enchant
+  # 去重后导入；保留原文件
+  LC_ALL=C sort -u ~/.hunspell_en_US > ~/.config/enchant/en_US.dic
+
+  # 检查可用后端、词典，以及模块编译所需的参数。
+  enchant-lsmod-2 -list-dicts
+  pkg-config --cflags --libs enchant-2
+#+end_src
+
+确认词典列表中存在 Aspell 的 =en_US= 。如需明确指定后端，在 =~/.config/enchant/enchant.ordering= 中添加 =en_US:aspell= （保留已有的其他语言设置）。 =jinx-languages= 只选择语言，不选择后端。
+
+- =C-;= ：纠正附近的拼写错误；有选区时处理选区。
+- =C-u C-;= ：逐个纠正整个 buffer 的错误；=C-u C-u C-;=：强制处理当前词。
+- =C-'= / =C-c s= ：打开当前词的收录菜单，预填 =@=，确认 =@word= 候选后保存到个人词典。与旧配置相比多一次确认。
+- Evil 的 =z== 处理当前词， =]s= / =[s= 跳转错误；纠错菜单中也可用 =M-n= / =M-p= 切换。
+
+旧的 =~/.hunspell_en_US= 不会自动迁移。切换时保留该文件，将词条合并到 Enchant 的个人词表（默认 =~/.config/enchant/en_US.dic=；实际路径也受版本、后端和 =ENCHANT_CONFIG_DIR= 影响），确认收录和重启后识别正常，再设置词表同步。
+
+修改后重启 =kenton= daemon，让旧 Flyspell hooks 和已开启的 buffer 状态退出；仅重新求值本节不会清除当前会话中的旧配置。首次加载 Jinx 会编译原生模块。安装验证后用 =M-x straight-freeze-versions= 更新版本锁文件。本配置不负责卸载 Hunspell 或其 Qt 依赖。
+
+#+begin_src emacs-lisp
+  (use-package jinx
+    :straight
+    (jinx :type git :host github :repo "minad/jinx"
+          :files (:defaults "jinx-mod.c" "emacs-module.h"))
+    :hook (after-init . global-jinx-mode)
+    :init
+    (setq jinx-languages "en_US")
+
+    :config
+    ;; 排除汉字并分开中英混排；仅用排除正则会跳过整个混合词。
+    ;; Jinx 尚未提供公开的分词语法表选项，此处仅调整其内部专用表。
+    (map-char-table
+     (lambda (range script)
+       (when (eq script 'han)
+         (modify-syntax-entry range "." jinx--syntax-table)))
+     char-script-table)
+
+    (defun private/jinx-save-word-at-point ()
+      "Offer to save the current word to the personal dictionary."
+      (interactive)
+      (jinx-correct-word nil nil "@"))
+
+    :general
+    (general-define-key
+     "M-$" 'jinx-correct
+     "C-c s" 'private/jinx-save-word-at-point)
+    (general-define-key
+     :keymaps 'jinx-mode-map
+     "C-;" 'jinx-correct
+     "C-'" 'private/jinx-save-word-at-point)
+    (general-define-key
+     :states 'normal
+     "z=" 'jinx-correct-word)
+    (general-define-key
+     :states 'motion
+     "]s" 'jinx-next
+     "[s" 'jinx-previous))
 #+end_src
 
 ** 自动 revert
