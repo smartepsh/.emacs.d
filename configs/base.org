@@ -899,7 +899,7 @@ org-ref 辅助。可以用来下载论文等。
           org-media-note-use-refcite-first t))
 #+end_src
 * Translation
-其中 ~sdcv~ 不再使用，转而使用 ~go-translate~ 。后者可以同时集成网络翻译及 sdcv 。
+其中 ~sdcv~ 的独立 Emacs 插件不再使用，转而使用 ~gt~ （原 ~go-translate~ ）。后者可以同时集成网络翻译及 sdcv 命令行词典。上游入口已改为 ~gt-translate~ ；straight 的包名也必须使用 ~gt~ ，才能从 ~gt.el~ 正确读取包括 ~pdd~ 在内的依赖。
 
 #+begin_src emacs-lisp :tangle no
   (use-package sdcv
@@ -929,7 +929,7 @@ org-ref 辅助。可以用来下载论文等。
 3. 使用 ~sdcv -l~ 检查已安装的词典
 
   #+begin_src emacs-lisp
-    ;; go-translate use it to send request by curl
+    ;; Optional HTTP backend for gt.
     (use-package plz)
 
     (defun private/translation-key-binding ()
@@ -944,10 +944,10 @@ org-ref 辅助。可以用来下载论文等。
       (let* ((word (car (oref gt-translator text))))
         (eudic-add-word-to-studylist word)))
 
-    (use-package go-translate
-      :straight (go-translate :type git :host github :repo "lorniu/gt.el")
+    (use-package gt
+      :straight (gt :type git :host github :repo "lorniu/gt.el")
       :defer t
-      :commands gt-do-translate
+      :commands gt-translate
       :config
       (add-hook 'gt-posframe-pop-render-init-hook 'private/translation-key-binding)
       (setq gt-langs '(en zh)
@@ -956,8 +956,8 @@ org-ref 辅助。可以用来下载论文等。
                                    :taker (gt-taker :langs '(en zh) :text 'word :then 'private/add-word-to-eudic)
                                    :engines (list
                                              (gt-youdao-dict-engine)
-                                             (gt-chatgpt-engine :key (private/api-key "copilot/api-key") :host "https://api.githubcopilot.com" :path "/chat/completions" :model "gpt-4o" :temperature 0.7 :prompt "Explain word {{text}} and give tenses, parts of speech changes. Returns result with org-mode format." :stream t)
-                                             (gt-chatgpt-engine :key (private/api-key "deepseek/api-key") :host "https://api.deepseek.com" :path "/chat/completions" :model "deepseek-chat" :temperature 0.7 :prompt "将下面文本翻译成 {{lang}} 并执行后续的操作(如果查询的是单词，给出词根、词性、同义词、反义词、常用短语和2个例句；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；如果是句子，不做额外动作)并以 org-mode 的格式返回结果: {{text}}" :stream t)
+                                             ;; (gt-chatgpt-engine :key (private/api-key "copilot/api-key") :host "https://api.githubcopilot.com" :path "/chat/completions" :model "gpt-4o" :temperature 0.7 :prompt "Explain word {{text}} and give tenses, parts of speech changes. Returns result with org-mode format." :stream t)
+                                             (gt-chatgpt-engine :key (private/api-key "local-ai/api-key") :host "https://ai.kenton.wang" :path "/v1/chat/completions" :model "qwen3" :temperature 0.9 :prompt "将下面文本翻译成 {{lang}} 并执行后续的操作(如果查询的是单词，给出词根、词性、同义词、反义词、常用短语和2个例句；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；如果是句子，不做额外动作)并以 org-mode 的格式返回结果: {{text}}")
                                              (gt-stardict-engine :dict "牛津现代英汉双解词典" :exact t :if 'word)
                                              ;;(gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
                                              ;;(gt-stardict-engine :dict "Collins Cobuild English Dictionary" :exact t :if 'word)
@@ -972,10 +972,10 @@ org-ref 辅助。可以用来下载论文等。
       ;;                 :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9)))))
       :general
       (general-define-key
-       "s-<mouse-1>" 'gt-do-translate)
+       "s-<mouse-1>" 'gt-translate)
       (common-leader
         "k" '(:ignore :which-key "translation")
-        "kk" 'gt-do-translate))
+        "kk" 'gt-translate))
 #+end_src
 * Eudic
 #+begin_src emacs-lisp

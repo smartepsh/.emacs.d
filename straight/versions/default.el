@@ -121,6 +121,7 @@
  ("ox-pandoc" . "1caeb56a4be26597319e7288edbc2cabada151b4")
  ("parsebib" . "5b837e0a5b91a69cc0e5086d8e4a71d6d86dac93")
  ("password-store" . "3ca13cd8882cae4083c1c478858adbf2e82dd037")
+ ("pdd.el" . "533e8fde36cb9fae1fae3bf44eb6dbf39ec10f53")
  ("pdf-tools" . "365f88238f46f9b1425685562105881800f10386")
  ("pdf-view-restore" . "5a1947c01a3edecc9e0fe7629041a2f53e0610c9")
  ("peg" . "a913f2e152958505c85c8658fa69b64d3aa04130")
