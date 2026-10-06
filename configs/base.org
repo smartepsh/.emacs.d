@@ -48,13 +48,6 @@
     (interactive)
     (find-file agenda-file))
 #+end_src
-* 移除 org-mode
-移除 emacs 自带 org 。
-#+begin_src emacs-lisp
-  (assq-delete-all 'org package--builtins)
-  (assq-delete-all 'org package--builtin-versions)
-#+end_src
-
 * Org-babel
 
 #+begin_src emacs-lisp

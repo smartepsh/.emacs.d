@@ -35,7 +35,7 @@
 (use-package org
   :straight (org :type git
                  :host nil
-                 :repo "https://git.savannah.gnu.org/git/emacs/org-mode.git"
+                 :repo "https://https.git.savannah.nongnu.org/git/org-mode.git"
                  :branch "bugfix"))
 (org-babel-load-file
  (expand-file-name "config.org" user-emacs-directory))
