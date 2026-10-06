@@ -1106,8 +1106,8 @@ org-ref 辅助。可以用来下载论文等。
   三本词典均启用 sdcv 模糊匹配，例如 ~translators~ 或 ~tranlsators~ 可以匹配到 ~translator~ 。
 
 朗读使用 gt 内置的 ~edge-tts~ 后端，默认音色为 ~en-US-AvaMultilingualNeural~ 。
-依赖现有虚拟环境中的 ~edge-tts~ 和 Homebrew 的 ~mpv~ ：
-~uv pip install --python ~/.emacs.d/.venv/bin/python3 edge-tts~ 、~brew install mpv~ 。
+从系统 ~PATH~ 查找 ~edge-tts~ ，不再使用 Emacs 的 ~.venv~ 。
+通过 Homebrew Python 安装独立命令： ~uv tool install --python /opt/homebrew/bin/python3 edge-tts~ ，播放器使用 ~brew install mpv~ 。
 选中文本会发送到微软在线语音服务，合成、音频缓存和播放由 gt 管理。
 朗读专用 mpv 进程禁用用户配置和自动脚本，并使用空视频输出，避免频谱脚本重新打开窗口。
 

@@ -1,3 +1,0 @@
-[env]
-# Use the existing venv only in this directory and its descendants.
-_.python.venv = { path = ".venv", create = false }
