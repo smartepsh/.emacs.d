@@ -928,66 +928,134 @@ org-ref 辅助。可以用来下载论文等。
 2. 下载词库，并安装到 ~$HOME/.stardict/dic~ 目录
 3. 使用 ~sdcv -l~ 检查已安装的词典
 
-  #+begin_src emacs-lisp
-    ;; Optional HTTP backend for gt.
-    (use-package plz)
-
-    (defun private/translation-key-binding ()
-      (let ((buf gt-posframe-pop-render-buffer))
-        (if (string-equal (buffer-name) buf)
-            (progn
-              (evil-local-set-key 'normal (kbd "q") `(lambda () (interactive) (posframe-delete ,buf)))
-              (evil-local-set-key 'normal (kbd "j") 'evil-scroll-line-down)
-              (evil-local-set-key 'normal (kbd "k") 'evil-scroll-line-up)))))
-
-    (defun private/add-word-to-eudic (gt-translator)
-      (let* ((word (car (oref gt-translator text))))
-        (eudic-add-word-to-studylist word)))
-
-    (use-package gt
-      :straight (gt :type git :host github :repo "lorniu/gt.el")
-      :defer t
-      :commands gt-translate
-      :config
-      (add-hook 'gt-posframe-pop-render-init-hook 'private/translation-key-binding)
-      (setq gt-langs '(en zh)
-            gt-chatgpt-system-prompt "You are a translation assistant. You will returning the result with emacs org-mode format."
-            gt-default-translator (gt-translator
-                                   :taker (gt-taker :langs '(en zh) :text 'word :then 'private/add-word-to-eudic)
-                                   :engines (list
-                                             (gt-youdao-dict-engine)
-                                             ;; (gt-chatgpt-engine :key (private/api-key "copilot/api-key") :host "https://api.githubcopilot.com" :path "/chat/completions" :model "gpt-4o" :temperature 0.7 :prompt "Explain word {{text}} and give tenses, parts of speech changes. Returns result with org-mode format." :stream t)
-                                             (gt-chatgpt-engine :key (private/api-key "local-ai/api-key") :host "https://ai.kenton.wang" :path "/v1/chat/completions" :model "qwen3" :temperature 0.9 :prompt "将下面文本翻译成 {{lang}} 并执行后续的操作(如果查询的是单词，给出词根、词性、同义词、反义词、常用短语和2个例句；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；如果是句子，不做额外动作)并以 org-mode 的格式返回结果: {{text}}")
-                                             (gt-stardict-engine :dict "牛津现代英汉双解词典" :exact t :if 'word)
-                                             ;;(gt-stardict-engine :dict "Oxford Advanced Learner's Dictionary" :exact t :if 'word)
-                                             ;;(gt-stardict-engine :dict "Collins Cobuild English Dictionary" :exact t :if 'word)
-                                             ;;(gt-stardict-engine :dict "Longman Dictionary of Contemporary English" :exact t :if 'word)
-                                             )
-                                   :render (gt-buffer-render
-                                            :mode 'org-mode)))
-      ;; (gt-posframe-pop-render :frame-params (list
-      ;;                    :border-width 2
-      ;;                   :border-color (doom-color 'base5)
-      ;;                  :foreground-color (doom-color 'fg)
-      ;;                 :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9)))))
-      :general
-      (general-define-key
-       "s-<mouse-1>" 'gt-translate)
-      (common-leader
-        "k" '(:ignore :which-key "translation")
-        "kk" 'gt-translate))
-#+end_src
-* Eudic
+** Eudic
 #+begin_src emacs-lisp
   (use-package eudic
-    ;; :load-path "/Users/smartepsh/Kenton/eudic.el"
+    ;; 本地开发：straight 负责构建和加载，Git 分支自行管理。
     :straight (eudic :type git :host github :repo "smartepsh/eudic.el" :branch "master")
     :defer t
     :commands (eudic-create-studylist eudic-delete-studylist eudic-refresh-studylists eudic-add-word-to-studylist)
     :config
     (setq eudic-api-key (private/api-key "eudic/api-key")
+          eudic-activate nil
           eudic-default-studylist "133962088703401689"))
 #+end_src
+
+** gt 翻译与朗读
+#+begin_src emacs-lisp :tangle yes
+  (use-package plz)
+
+  (defun private/translation-key-binding ()
+    (let ((buf gt-posframe-pop-render-buffer))
+      (if (string-equal (buffer-name) buf)
+          (progn
+            (evil-local-set-key 'normal (kbd "q") `(lambda () (interactive) (posframe-delete ,buf)))
+            (evil-local-set-key 'normal (kbd "j") 'evil-scroll-line-down)
+            (evil-local-set-key 'normal (kbd "k") 'evil-scroll-line-up)))))
+
+  (defun private/add-word-to-eudic (gt-translator)
+    (let* ((word (car (oref gt-translator text))))
+      (eudic-add-word-to-studylist word)))
+
+  (use-package gt
+    :straight (gt :type git :host github :repo "lorniu/gt.el")
+    :defer t
+    :commands (gt-translate gt-setup gt-switch-translator gt-speak gt-tts-edge-tts-change-voice)
+    :init
+    (add-to-list 'exec-path (expand-file-name ".venv/bin" private/config-directory))
+    (setq gt-tts-native-engine 'edge-tts
+          gt-tts-edge-tts-voice "en-US-AvaMultilingualNeural"
+          gt-tts-speaker "/opt/homebrew/bin/mpv")
+    (defun private/gt-stop-speech ()
+      (interactive)
+      (when (and (boundp 'gt-speak-task) (pdd-task-p gt-speak-task))
+        (pdd-signal gt-speak-task 'cancel)
+        (setq gt-speak-task nil)))
+    (defun private/gt-speak-direct (original)
+      (if current-prefix-arg
+          (progn
+            (private/gt-stop-speech)
+            (funcall original))
+        (let ((text (string-join (gt-collect-text (gt-text (gt-taker :text 'word) nil)) "\n")))
+          (when (string-blank-p text)
+            (user-error "请选中文本，或将光标放在要朗读的单词上"))
+          (private/gt-stop-speech)
+          (setq gt-speak-task (gt-speech 'native text nil)))))
+
+    :config
+    (require 'eudic-gt)
+    (defun private/gt-fix-completion-category (table)
+      "Normalize gt completion metadata while preserving the original table."
+      (apply-partially
+       (lambda (table input pred action)
+         (let ((result (funcall table input pred action)))
+           (when (and (eq action 'metadata)
+                      (equal (cdr (assq 'category (cdr result))) "gt"))
+             (setq result (copy-tree result))
+             (setcdr (assq 'category (cdr result)) 'gt))
+           result))
+       table))
+    (advice-add 'gt-make-completion-table :filter-return #'private/gt-fix-completion-category)
+    (advice-remove 'gt-speak #'private/gt-stop-speech)
+    (advice-add 'gt-speak :around #'private/gt-speak-direct)
+    (add-hook 'gt-posframe-pop-render-init-hook 'private/translation-key-binding)
+    (setq gt-langs '(en zh)
+          gt-chatgpt-system-prompt "You are a translation assistant. You will returning the result with emacs org-mode format."
+          gt-polyglot-p nil
+          gt-preset-translators
+          `((eudic . ,(gt-translator
+                       :taker (gt-taker :langs '(en zh) :text 'word :pick nil)
+                       :engines (eudic-gt-engine :popup nil)
+                       :render (eudic-gt-render)))
+            (internal . ,(gt-translator
+                          :taker (gt-taker :langs '(en zh) :text 'word
+                                           :then #'private/add-word-to-eudic)
+                          :engines (list
+                                    ;;(gt-stardict-engine :dict "牛津现代英汉双解词典" :exact nil :if 'word)
+                                    (gt-stardict-engine
+                                     :tag "Collins"
+                                     :dict "Collins Cobuild English Dictionary"
+                                     :exact nil :if 'word)
+                                    (gt-chatgpt-engine
+                                     :key (private/api-key "local-ai/api-key")
+                                     :host "https://ai.kenton.wang"
+                                     :path "/v1/chat/completions"
+                                     :model "qwen3"
+                                     :temperature 0.9
+                                     :prompt "将下面文本《 {{text}} 》 翻译成 {{lang}} 并执行后续的操作(如果查询的是单词，给出词根、词性、常用短语；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；其他情况，不做额外动作) 。以纯文本的格式返回")
+                                    )
+                          :render (gt-posframe-pop-render :frame-params (list :border-width 2 :border-color (doom-color 'base5) :foreground-color (doom-color 'fg) :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9))))))
+          gt-default-translator (clone (alist-get 'internal gt-preset-translators)))
+    :general
+    (general-define-key
+     "s-<mouse-1>" 'gt-translate)
+    (common-leader
+      "k" '(:ignore :which-key "gt-translation")
+      "kk" 'gt-translate
+      "kt" '(gt-switch-translator :which-key "translation preset")
+      "ks" '(gt-speak :which-key "speak text")
+      "kS" '(private/gt-stop-speech :which-key "stop speech")
+      "kv" '(gt-tts-edge-tts-change-voice :which-key "speech voice")))
+#+end_src
+
+翻译预设只有 ~eudic~ 和 ~internal~ 两套，启动时默认使用 ~internal~ 。
+~SPC k t~ / ~M-x gt-switch-translator~ 切换预设后，~SPC k k~ 使用选定预设翻译。
+也可通过 ~M-x gt-setup~ 的 ~c~ 切换整套预设。
+
+- ~eudic~：沿用欧路查词流程，结果显示在欧路主窗口。
+- ~internal~：Qwen3 翻译，并在单词查询时同时显示牛津高阶、柯林斯和朗文的英英释义，输出到 posframe 弹窗。
+  三本词典均启用 sdcv 模糊匹配，例如 ~translators~ 或 ~tranlsators~ 可以匹配到 ~translator~ 。
+
+朗读使用 gt 内置的 ~edge-tts~ 后端，默认音色为 ~en-US-AvaMultilingualNeural~ 。
+依赖现有虚拟环境中的 ~edge-tts~ 和 Homebrew 的 ~mpv~ ：
+~uv pip install --python ~/.emacs.d/.venv/bin/python3 edge-tts~ 、~brew install mpv~ 。
+选中文本会发送到微软在线语音服务，合成、音频缓存和播放由 gt 管理。
+
+- ~SPC k s~ / ~M-x gt-speak~ ：用当前 Edge TTS 音色直接朗读选区，无选区时读光标下的单词，不再弹出确认框。
+- ~C-u M-x gt-speak~ ：使用 gt 原来的交互入口，确认或修改文本，并可用 ~C-n~ 切换引擎。
+- ~SPC k S~ ：取消当前 gt 语音任务（合成或播放）。再次调用 ~gt-speak~ 也会取消上次任务。
+- ~SPC k v~ ：使用 gt 的命令切换音色，本次会话有效。
+
 * transclusion
 #+begin_src emacs-lisp
   (defun private/insert-transclude-link ()
