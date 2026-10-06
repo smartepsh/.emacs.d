@@ -45,7 +45,7 @@
  ("embark" . "27de48004242e98586b9c9661fdb6912f26fe70f")
  ("embrace.el" . "c7e748603151d7d91c237fd2d9cdf56e9f3b1ea8")
  ("esxml" . "6a375888a74b7563eb53176aad81faee8b858189")
- ("eudic.el" . "7df0d5ab521000f9fe466f1e0724bc5c987a6cc2")
+ ("eudic.el" . "89ca614ff7a2ad9a26f565318bb10547decfb7fb")
  ("evil" . "729d9a58b387704011a115c9200614e32da3cefc")
  ("evil-anzu" . "7309650425797420944075c9c1556c7c1ff960b3")
  ("evil-collection" . "8018b2c855fbb871293c3a32d64837e265cd2a56")
