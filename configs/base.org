@@ -957,6 +957,55 @@ org-ref 辅助。可以用来下载论文等。
     (let* ((word (car (oref gt-translator text))))
       (eudic-add-word-to-studylist word)))
 
+  (defun private/gt-posframe-style (translator)
+    "Style the translation popup with a warm light palette."
+    (let* ((bg "#FAF9F6")
+           (fg "#293442")
+           (accent "#326A9E")
+           (muted "#657384")
+           (panel "#EAF0F5")
+           (render (oref translator render)))
+      ;; gt calls :init before posframe-show; apply the popup's own palette.
+      (oset render forecolor fg)
+      (oset render backcolor bg)
+      ;; :border-width overrides gt's :padding (internal-border-width).
+      ;; Use fringes for horizontal padding and gt's blank lines vertically.
+      (oset render frame-params
+            (list :border-width 1
+                  :border-color "#C8D3DE"
+                  :left-fringe 14 :right-fringe 14
+                  :height nil :min-height 6
+                  :max-height (min 28 (max 6 (/ (window-body-height) 2)))
+                  :respect-header-line t
+                  :lines-truncate nil))
+      (setq-local line-spacing 0.15
+                  word-wrap t
+                  truncate-lines nil
+                  cursor-type nil
+                  cursor-in-non-selected-windows nil)
+      (when (bound-and-true-p hl-line-mode)
+        (hl-line-mode -1))
+      ;; Buffer-local remapping keeps these faces out of other gt renderers.
+      (setq-local face-remapping-alist
+                  `((default (:foreground ,fg :background ,bg) default)
+                    (fringe (:background ,bg :foreground ,bg))
+                    (header-line (:foreground ,muted :background ,panel
+                                  :box (:line-width 6 :color ,panel)
+                                  :height 0.9 :weight normal))
+                    (gt-buffer-render-header-lang-face (:foreground ,accent :weight bold))
+                    (gt-buffer-render-header-desc-face (:foreground ,muted))
+                    (gt-buffer-render-block-prefix-face
+                     (:foreground ,accent :background ,panel :weight bold
+                      :extend t :box (:line-width 4 :color ,panel)))
+                    (gt-buffer-render-inline-prefix-face (:foreground ,muted :height 0.9))
+                    (gt-buffer-render-loading-face (:foreground ,muted :slant italic))
+                    (gt-buffer-render-source-face (:foreground ,fg :background ,panel))
+                    (gt-buffer-render-error-face (:foreground "#A33B3B" :weight bold))
+                    (gt-chatgpt-reasoning-face (:foreground ,muted))
+                    (gt-stardict-dict-face (:foreground ,muted))
+                    (gt-stardict-word-face (:foreground ,fg :weight bold))
+                    (gt-stardict-phonetic-face (:foreground ,accent))))))
+
   (use-package gt
     :straight (gt :type git :host github :repo "lorniu/gt.el")
     :defer t
@@ -1026,7 +1075,11 @@ org-ref 辅助。可以用来下载论文等。
                                      :temperature 0.9
                                      :prompt "将下面文本《 {{text}} 》 翻译成 {{lang}} 并执行后续的操作(如果查询的是单词，给出词根、词性、常用短语；如果是动词，附带上时态变化；如果查询的是短语，给出 3 个例句；其他情况，不做额外动作) 。以纯文本的格式返回")
                                     )
-                          :render (gt-posframe-pop-render :frame-params (list :border-width 2 :border-color (doom-color 'base5) :foreground-color (doom-color 'fg) :background-color (doom-blend (doom-color 'bg) (doom-color 'modeline-bg) 0.9))))))
+                          :render (gt-posframe-pop-render
+                                   :width (lambda (_translator)
+                                            (max 20 (min 72 (- (frame-width) 8))))
+                                   :padding 0
+                                   :init #'private/gt-posframe-style))))
           gt-default-translator (clone (alist-get 'internal gt-preset-translators)))
     :general
     (general-define-key
@@ -1043,6 +1096,10 @@ org-ref 辅助。可以用来下载论文等。
 翻译预设只有 ~eudic~ 和 ~internal~ 两套，启动时默认使用 ~internal~ 。
 ~SPC k t~ / ~M-x gt-switch-translator~ 切换预设后，~SPC k k~ 使用选定预设翻译。
 也可通过 ~M-x gt-setup~ 的 ~c~ 切换整套预设。
+
+弹窗使用独立的浅色配色：暖白底、深灰正文、蓝色标题、浅蓝灰词典分区，配合 1 像素细边框、左右各 14 像素留白和语言标题栏。
+宽度最多 72 列，高度随内容增长，最多 28 行且通常不超过当前窗口的一半；长结果进入弹窗后用 ~j~ / ~k~ 滚动，~q~ 关闭。
+这里的 ~:frame-params~ 是传给 ~posframe-show~ 的关键字参数列表；~:border-width~ 与 ~:internal-border-width~ 是优先级不同的同一边框设置，不能用来分别设置边框和留白。
 
 - ~eudic~：沿用欧路查词流程，结果显示在欧路主窗口。
 - ~internal~：Qwen3 翻译，并在单词查询时同时显示牛津高阶、柯林斯和朗文的英英释义，输出到 posframe 弹窗。
