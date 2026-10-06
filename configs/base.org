@@ -964,7 +964,10 @@ org-ref 辅助。可以用来下载论文等。
     :init
     (setq gt-tts-native-engine 'edge-tts
           gt-tts-edge-tts-voice "en-US-AvaMultilingualNeural"
-          gt-tts-speaker "/opt/homebrew/bin/mpv --no-video --force-window=no")
+          ;; 自动加载的 mpv 脚本可能重新启用窗口或生成音频频谱画面。
+          gt-tts-speaker (concat "/opt/homebrew/bin/mpv --no-config --load-scripts=no"
+                                 " --no-video --vo=null --force-window=no"
+                                 " --macos-app-activation-policy=prohibited"))
     (defun private/gt-stop-speech ()
       (interactive)
       (when (and (boundp 'gt-speak-task) (pdd-task-p gt-speak-task))
@@ -1049,6 +1052,7 @@ org-ref 辅助。可以用来下载论文等。
 依赖现有虚拟环境中的 ~edge-tts~ 和 Homebrew 的 ~mpv~ ：
 ~uv pip install --python ~/.emacs.d/.venv/bin/python3 edge-tts~ 、~brew install mpv~ 。
 选中文本会发送到微软在线语音服务，合成、音频缓存和播放由 gt 管理。
+朗读专用 mpv 进程禁用用户配置和自动脚本，并使用空视频输出，避免频谱脚本重新打开窗口。
 
 - ~SPC k s~ / ~M-x gt-speak~ ：用当前 Edge TTS 音色直接朗读选区，无选区时读光标下的单词，不再弹出确认框。
 - ~C-u M-x gt-speak~ ：使用 gt 原来的交互入口，确认或修改文本，并可用 ~C-n~ 切换引擎。
