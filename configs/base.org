@@ -962,7 +962,6 @@ org-ref 辅助。可以用来下载论文等。
     :defer t
     :commands (gt-translate gt-setup gt-switch-translator gt-speak gt-tts-edge-tts-change-voice)
     :init
-    (add-to-list 'exec-path (expand-file-name ".venv/bin" private/config-directory))
     (setq gt-tts-native-engine 'edge-tts
           gt-tts-edge-tts-voice "en-US-AvaMultilingualNeural"
           gt-tts-speaker "/opt/homebrew/bin/mpv")
