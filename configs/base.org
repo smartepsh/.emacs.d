@@ -864,18 +864,6 @@ org-ref 辅助。可以用来下载论文等。
     :init
     (add-hook 'org-mode-hook 'toc-org-mode))
 #+end_src
-* ox-hugo
-#+begin_src emacs-lisp :tangle no
-  (use-package ox-hugo
-    :after ox
-    :init
-    (setq org-hugo-base-dir "~/Kenton/kenton.wang/")
-    :config
-    (defun insert-mermaid ()
-      (interactive)
-      (yas-expand "<mermaid"))
-    )
-#+end_src
 * org-pandoc-import
 #+begin_src emacs-lisp :tangle no
   (use-package org-pandoc-import
