@@ -1243,8 +1243,8 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
   (use-package projectile
     :init
     (add-hook 'after-init-hook 'projectile-mode)
-    (setq project-cache-file "~/.emacs.d/projectile.cache"
-          project-know-projects-file "~/.emacs.d/projectile-bookmarks.eld"
+    (setq projectile-cache-file "~/.emacs.d/projectile.cache"
+          projectile-know-projects-file "~/.emacs.d/projectile-bookmarks.eld"
           projectile-project-search-path '("~/Kenton/"))
     :config
     (projectile-discover-projects-in-search-path)
