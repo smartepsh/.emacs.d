@@ -945,8 +945,6 @@ org-ref 辅助。可以用来下载论文等。
 
 ** gt 翻译与朗读
 #+begin_src emacs-lisp :tangle yes
-  (use-package plz)
-
   (defun private/translation-key-binding ()
     (let ((buf gt-posframe-pop-render-buffer))
       (if (string-equal (buffer-name) buf)
