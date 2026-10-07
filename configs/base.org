@@ -1212,7 +1212,7 @@ org-ref 辅助。可以用来下载论文等。
     :after org-agenda
     :init
     (setq org-super-agenda-groups '((:name "Important" :priority "A")
-                                    (:name "Active Items" :time-grid t :todo "Active")
+                                    (:name "Active Items" :time-grid t :todo "ACTIVE")
                                     (:name "Next Items" :time-grid t :todo "NEXT")
                                     (:name "Projects" :tag "Project" :order 2)
                                     (:priority<= "B" :scheduled future :order 1)))
