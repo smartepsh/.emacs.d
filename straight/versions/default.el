@@ -58,8 +58,6 @@
  ("expand-region.el" . "351279272330cae6cecea941b0033a8dd8bcc4e8")
  ("exunit.el" . "bef971bde5634992fc2e4c8436b3feaddd8d7ed6")
  ("f.el" . "931b6d0667fe03e7bf1c6c282d6d8d7006143c52")
- ("flycheck" . "9076d01a8a685bb0f03302e7bf3feaf41e6c34dc")
- ("flycheck-eglot" . "173b38fcf5cfaacad5715969cd5b6b45c616be5a")
  ("flyover" . "8815cb067ca0d3d32607c9ae5093673cb29663a0")
  ("forge" . "4233cbba4f566988d78cdb9c5f85af8a171f518d")
  ("free-keys" . "bed8e9c356c889cd98dd7a4a63c69d6c4960cf82")
