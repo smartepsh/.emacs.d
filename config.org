@@ -714,7 +714,8 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
 
   (use-package diff-hl
     :defer t
-    :hook (prog-mode . diff-hl-flydiff-mode))
+    :hook (prog-mode . diff-hl-flydiff-mode)
+    :hook (prog-mode . diff-hl-mode))
 
   (use-package vc-msg
     :defer t
