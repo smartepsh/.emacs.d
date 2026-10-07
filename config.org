@@ -825,6 +825,37 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
 
   (use-package embark
     :config
+    (defun private/embark-target-eglot-diagnostic ()
+      "Prefer Eglot diagnostics at point as Embark targets."
+      (when (and (not (minibufferp))
+                 (not (use-region-p))
+                 (fboundp 'eglot-managed-p)
+                 (eglot-managed-p)
+                 (eglot-server-capable :codeActionProvider))
+        (when-let* ((diagnostic
+                     (seq-find
+                      (lambda (diag)
+                        (alist-get 'eglot-lsp-diag
+                                   (flymake-diagnostic-data diag)))
+                      (flymake-diagnostics (point)))))
+          `(private/eglot-diagnostic
+            ,(flymake-diagnostic-text diagnostic)
+            ,(flymake-diagnostic-beg diagnostic)
+            . ,(flymake-diagnostic-end diagnostic)))))
+    (defvar private/embark-eglot-diagnostic-map
+      (make-sparse-keymap)
+      "Embark actions for Eglot diagnostics.")
+    (set-keymap-parent private/embark-eglot-diagnostic-map embark-flymake-map)
+    (general-define-key
+     :keymaps 'private/embark-eglot-diagnostic-map
+     "RET" #'eglot-code-actions
+     "d" #'flymake-show-buffer-diagnostics)
+    (add-to-list 'embark-keymap-alist
+                 '(private/eglot-diagnostic . private/embark-eglot-diagnostic-map))
+    (add-hook 'embark-target-finders #'private/embark-target-eglot-diagnostic)
+    ;; Eglot must prompt for an action, not receive the diagnostic text as input.
+    (add-to-list 'embark-target-injection-hooks
+                 '(eglot-code-actions embark--ignore-target))
     (add-to-list 'display-buffer-alist
                  '("\\`\\*Embark Collect \\(Live\\|Completions\\)\\*"
                    nil
