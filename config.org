@@ -792,8 +792,9 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
   (use-package orderless
     :init
     (setq completion-styles '(orderless basic)
-          completion-category-defaults nil
-          completion-category-overrides '((file (styles partial-completion))))
+          completion-category-defaults nil)
+    (setf (alist-get 'file completion-category-overrides)
+          '((styles partial-completion)))
 
    ;; only for orderless, not the input method
    (use-package pyim)
@@ -1078,6 +1079,21 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
 #+end_src
 
 * 编辑相关
+** LSP
+#+begin_src emacs-lisp
+  (use-package eglot
+    :straight nil
+    :config
+    (setf (alist-get 'eglot completion-category-overrides)
+          '((styles orderless))
+          (alist-get 'eglot-capf completion-category-overrides)
+          '((styles orderless)))
+    (advice-add 'eglot-completion-at-point :around 'cape-wrap-buster)
+    :general
+    (common-leader
+      "." 'xref-find-definitions
+      "," 'xref-go-back))
+#+end_src
 ** 页面内跳转
 #+begin_src emacs-lisp
   (use-package avy
