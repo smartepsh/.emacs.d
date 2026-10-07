@@ -887,6 +887,8 @@ org-ref 辅助。可以用来下载论文等。
 
 关于 B 站弹幕，通过[[https://github.com/UlyssesZh/bdanmaku][这个脚本]]实现。只需要把脚本放在对应的文件夹里即可。 关于弹幕设置 =biliass_options= 的设置，需要看[[https://github.com/yutto-dev/biliass/blob/d3a51fb1ddc76f6495d487f8eec8759ae881d45c/biliass/__main__.py][这里]] 。
 
+本机新版 biliass 使用 =--display-region-ratio 0.3333= 将普通弹幕限制在画面上方三分之一；改为 =0.25= 则是上方四分之一。参数以本机 =biliass --help= 为准，旧版的 =-p/--protect= 已不适用。
+
 #+begin_src emacs-lisp
   (use-package mpv)
   (use-package org-media-note
@@ -895,20 +897,15 @@ org-ref 辅助。可以用来下载论文等。
     :init
     (setq  org-media-note-use-cite t)
     :config
-    (add-to-list 'org-media-note-mpv-online-website-options-alist
-             '("\\(youtube\\.com\\|youtu\\.be\\)"
-              ;; download both automatically generated and manually created subtitles.
-              "--script-opts=ytdl_hook-ytdl_path=yt-dlp"
-              "--ytdl-raw-options=write-subs=,write-auto-subs=,sub-langs=\"en\",no-simulate=,skip-download=,cookies-from-browser=firefox,downloader=aria2c"))
-    (add-to-list 'org-media-note-mpv-online-website-options-alist
-                 '("bilibili\\.com"
-                   "--ytdl-raw-options=write-subs=,write-auto-subs=,no-simulate=,skip-download=,cookies-from-browser=firefox"
-                   "--script-opts=biliass_options=\"-fn HYYueGuangWu -dm 12 -ds 5 -a 0.4 -fs 68\""))
-    ;; (setq mpv-default-options '("--fs"))
-    ;; (mpv-set-property "window-scale" "0.8")
-    ;; (mpv-set-property "fs" t)
-
-    ;; (setq org-media-note-mpv-online-website-options-alist nil)
+    ;; 脚本参数统一放在一条 --script-opts 中，避免互相覆盖。
+    (setq org-media-note-mpv-general-options
+          '("--script-opts=ytdl_hook-ytdl_path=yt-dlp,biliass_options=-fn HYYueGuangWu -dm 18 -ds 5 -a 0.4 -fs 60 --display-region-ratio 0.3333"))
+    (setq org-media-note-mpv-online-website-options-alist
+          '(("\\(youtube\\.com\\|youtu\\.be\\)"
+             ;; download both automatically generated and manually created subtitles.
+             "--ytdl-raw-options=write-subs=,write-auto-subs=,sub-langs=\"en\",no-simulate=,skip-download=,cookies-from-browser=firefox,downloader=aria2c")
+            ("bilibili\\.com"
+             "--ytdl-raw-options=write-subs=,write-auto-subs=,no-simulate=,skip-download=,cookies-from-browser=firefox")))
     (setq org-media-note-interface 'transient
           org-media-note-cite-priority 'url-first
           org-media-note-ref-key-field "ROAM_REFS"
