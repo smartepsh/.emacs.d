@@ -22,6 +22,12 @@
    :after eglot
    :straight (eglot-booster :type git :host github :repo "jdtsmith/eglot-booster" :branch "main" :files ("*"))
    :init
+   ;; Bytecode conversion returns unibyte action titles.  Non-ASCII titles
+   ;; (e.g. Harper's curly quotes) then fail Eglot's menu lookup after
+   ;; minibuffer completion.  Keep I/O buffering, but parse ordinary JSON.
+   ;; Existing servers need `eglot-shutdown' then `eglot'; reconnect reuses
+   ;; the previous process command, including its bytecode flags.
+   (setq eglot-booster-io-only t)
    (defun lsp-booster--advice-json-parse (old-fn &rest args)
      "Try to parse bytecode instead of json."
      (or
