@@ -621,9 +621,10 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
         (call-interactively 'dired-up-directory)
       (call-interactively 'dirvish)))
   (defun private/toggle-dir-or-open ()
+    (interactive)
     (if (file-directory-p (dired-get-filename nil t))
         (dirvish-subtree-toggle-or-open)
-      ( dired-mouse-find-file )))
+      (dired-mouse-find-file)))
   (use-package dirvish
     :init
     (dirvish-override-dired-mode)
