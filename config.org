@@ -484,7 +484,6 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
             split-window-right
             split-window-right-and-focus
             switch-window)))
-
 #+end_src
 
 ** 提示
@@ -1317,17 +1316,6 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
     :commands (gptel gptel-mode gptel-magit-commit-generate gptel-magit-diff-explain-prompt gptel-magit-generate-message)
     :straight (:host github :repo "karthink/gptel" :nonrecursive t)
     :config
-    (defvar private/gptel-copilot-backend nil
-      "GitHub Copilot backend used by default gptel and gptel-magit requests.")
-    (setq private/gptel-copilot-backend (gptel-make-gh-copilot "Copilot"))
-    (delete (assoc "ChatGPT" gptel--known-backends) gptel--known-backends)
-    (gptel-make-openai "Opencode-go"
-      :protocol "https"
-      :host "opencode.ai/zen/go/v1"
-      :key (lambda () (private/api-key "opencode-go/api-key"))
-      :endpoint "/chat/completions"
-      :stream t
-      :models '(glm-5.1 deepseek-v4-pro mimo-v2.5-pro))
     (gptel-make-openai "Deepseek"
       :protocol "https"
       :host "api.deepseek.com"
@@ -1339,16 +1327,45 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
           gptel-default-mode 'org-mode
           gptel-log-level nil
           gptel-expert-commands t
-          gptel-model 'opencode-go/deepseek-v4-pro
+          gptel-model 'gpt-6.1-sol
           gptel-prompt-prefix-alist '((markdown-mode . "## ") (org-mode . "** ") (text-mode . "## "))
-          gptel-backend private/gptel-copilot-backend))
+          gptel-backend (gptel-make-openai-oauth "OpenAI")))
 
   (use-package gptel-magit
     :hook (magit-mode . gptel-magit-install)
     :config
-    ;; Note here must be a non reasoning model. Which gptel default is a reasoning model.
-    (setq gptel-magit-model 'deepseek/deepseek-v4-flash)
-    (setq gptel-magit-commit-prompt "You are an expert at writing Git commits. Your job is to write a short clear commit message that summarizes the changes.
+    ;; gptel-magit#8: custom callbacks receive reasoning even when
+    ;; `gptel-include-reasoning' is nil.  Only forward the final text.
+    (defun private/gptel-magit-handle-response (callback response info)
+      "Forward text to CALLBACK; report failures and ignore reasoning events."
+      (cond
+       ((stringp response) (funcall callback response info))
+       ((null response)
+        (message "gptel-magit: Request failed: %s"
+                 (or (plist-get info :error)
+                     (plist-get info :status)
+                     "No response")))
+       ((eq response 'abort)
+        (message "gptel-magit: Request cancelled"))))
+
+    (defun private/gptel-magit-filter-request (args)
+      "Wrap the callback in ARGS to accept complete text responses only."
+      (let* ((options (copy-sequence (cdr args)))
+             (callback (plist-get options :callback)))
+        (when callback
+          (setq options
+                (plist-put options :callback
+                           (apply-partially #'private/gptel-magit-handle-response
+                                            callback)))
+          ;; Wait for the whole message before opening the commit editor.
+          (setq options (plist-put options :stream nil)))
+        (cons (car args) options)))
+
+    (advice-add 'gptel-magit--request :filter-args
+                #'private/gptel-magit-filter-request)
+    (setq gptel-magit-backend (gptel-get-backend "Deepseek")
+          gptel-magit-model 'deepseek-v4-flash
+          gptel-magit-commit-prompt "You are an expert at writing Git commits. Your job is to write a short clear commit message that summarizes the changes.
 
         The commit message should be structured as follows:
 
@@ -1380,35 +1397,6 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
     ;; Ensure prompts are updated if prompt files change
     (gptel-prompts-add-update-watchers)
     (setq gptel-prompts-directory (concat private/config-directory "prompts")))
-#+end_src
-
-** Copilot
-#+begin_src emacs-lisp :tangle no
-  (use-package copilot
-    :defer t
-    :straight (copilot :type git :host github
-                       :repo "copilot-emacs/copilot.el"
-                       :branch "main"
-                       :files ("*.el"))
-    :init
-    (add-hook 'after-init-hook
-              (lambda ()
-                (add-hook 'prog-mode-hook (lambda ()
-                                            (unless (or (string-prefix-p " " (buffer-name))
-                                                        (string-prefix-p "*scratch*" (buffer-name))
-                                                        (string-prefix-p "*temp*" (buffer-name)))
-                                              (copilot-mode))))))
-    :config
-    (add-to-list 'copilot-major-mode-alist '("elixir-ts" . "elixir"))
-    (setq copilot-indent-offset-warning-disable t
-          copilot-max-char -1)
-    :general
-    (general-define-key
-     :states 'insert
-     :keymaps '(prog-mode-map)
-     "\C-c \C-c" 'copilot-accept-completion
-     "\C-c \C-n" 'copilot-next-completion
-     "\C-c \C-p" 'copilot-previous-completion))
 #+end_src
 
 ** MCP
