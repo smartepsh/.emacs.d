@@ -15,6 +15,7 @@ company-statistics-cache.el
 var/
 projectile.cache
 projectile-bookmarks.eld
+projectile-frecency.eld
 eshell/
 url/
 undo-tree-history/
