@@ -123,10 +123,7 @@
     (with-eval-after-load 'eglot
       (add-to-list 'eglot-server-programs
                    '((org-mode markdown-mode) . ("harper-ls" "--stdio"))))
-    :hook ((org-mode) . (lambda()
-                          (eglot-ensure)
-                          (flycheck-eglot-mode 1)
-                          ))
+    :hook (org-mode . eglot-ensure)
     :config
     (require 'org-protocol)
     ;;; auto display inline images on Org TAB cycle expand headlines.

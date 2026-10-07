@@ -5,9 +5,7 @@
     :init
     ;; install.packages("languageserver")
     (add-hook 'ess-r-mode-hook 'eglot-ensure)
-    ;; (add-hook 'org-mode-hook 'eglot-ensure)
     :config
-    (setq eglot-stay-out-of '(flymake))
     ;; (add-to-list 'eglot-server-programs
     ;;       '((latex-mode tex-mode org-mode context-mode texinfo-mode bibtex-mode) . ("texlab")))
     (setq completion-category-overrides '((eglot (styles orderless))
@@ -88,26 +86,23 @@
   ;;    "," 'lsp-bridge-find-def-return))
 #+end_src
 
-* Flycheck
+* Flymake
+Eglot 将语言服务器的诊断交给内置 Flymake，Flyover 负责行内显示。
+非 LSP 的编程 buffer 使用 major mode 提供的 Flymake backend。
 #+begin_src emacs-lisp
-  (use-package flycheck
-    :defer t
-    :init
-    (add-hook 'prog-mode-hook 'global-flycheck-mode)
+  (use-package flymake
+    :straight nil
+    :hook (prog-mode . flymake-mode)
     :config
-    ;; use sideline to show errors , not in minibuffer by default
-    (setq flycheck-display-errors-function nil))
-
-  (use-package flycheck-eglot
-    :after (flycheck eglot)
-    :config
-    (global-flycheck-eglot-mode t))
+    ;; Flyover supplies inline messages; avoid a second end-of-line display.
+    (setq flymake-show-diagnostics-at-end-of-line nil))
 
   (use-package flyover
     :defer t
-    :hook (flycheck-mode . flyover-mode)
+    :hook (flymake-mode . flyover-mode)
     :config
-    (setq flyover-levels '(error warning info)
+    (setq flyover-checkers '(flymake)
+          flyover-levels '(error warning info)
           flyover-use-theme-colors t
           flyover-info-icon "ℹ️"
           flyover-warning-icon "⚠"
@@ -161,9 +156,7 @@
       (add-to-list 'eglot-server-programs
                    '((elixir-ts-mode heex-ts-mode) . ("expert_darwin_arm64" "--stdio"))))
     :hook ((elixir-ts-mode heex-ts-mode) . (lambda ()
-                              ;; (setq flycheck-eglot-exclusive nil)
                               (eglot-ensure)
-                              (flycheck-eglot-mode 1)
                               (add-hook 'before-save-hook 'eglot-format nil t))))
 
   (use-package exunit
@@ -232,7 +225,6 @@ Language servers (npm):
     (setq typescript-ts-mode-indent-offset 2)
     :hook ((typescript-ts-mode tsx-ts-mode) . (lambda ()
                                                 (eglot-ensure)
-                                                (flycheck-eglot-mode 1)
                                                 (add-hook 'before-save-hook 'eglot-format nil t))))
 #+end_src
 
