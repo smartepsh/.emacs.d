@@ -3,18 +3,18 @@
 +计划使用 citar 和 skim 构建一个基于 pdf 文件的笔记系统。+
 发现 pdf-tools 性能好像变得还可以了，摆脱 skim 。
 #+begin_src emacs-lisp
-  (require 'date-calc)
+  ;;(require 'date-calc)
 
-  (defun prefix-zero (number)
-    (if (< number 10)
-        (concat "0" (number-to-string number))
-      (number-to-string number)))
+  ;;(defun prefix-zero (number)
+  ;;  (if (< number 10)
+  ;;      (concat "0" (number-to-string number))
+  ;;    (number-to-string number)))
 
-  (defun first-day-of-this-week-str ()
-    (let* ((first-day (date-calc-first-day-of-this-week))
-           (month (nth 1 first-day))
-           (day (nth 2 first-day)))
-      (concat (prefix-zero month) "-" (prefix-zero day))))
+  ;;(defun first-day-of-this-week-str ()
+  ;;  (let* ((first-day (date-calc-first-day-of-this-week))
+  ;;         (month (nth 1 first-day))
+  ;;         (day (nth 2 first-day)))
+  ;;    (concat (prefix-zero month) "-" (prefix-zero day))))
 
   ;; (use-package org-roam
   ;;   :init
