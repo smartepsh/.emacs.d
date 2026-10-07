@@ -591,6 +591,12 @@ install =epdfinfo= server by run =pdf-tools-install .=
           ;; org-modern-hide-stars "  "
           org-modern-hide-stars 'leading
           org-modern-timestamp '(" %y-%m-%d " . " %H:%M ")
+          ;; 学习程度标签沿用原生标签外观，只区分颜色。
+          org-modern-tag-faces
+          '(("again" :background "#BF616A" :foreground "#FFFFFF")
+            ("hard"  :background "#EBCB8B" :foreground "#2E3440")
+            ("good"  :background "#81A1C1" :foreground "#2E3440")
+            ("easy"  :background "#A3BE8C" :foreground "#2E3440"))
           org-modern-priority '((?A .  "🔥")  ;; High priority
                                 (?B . "⭐")  ;; Medium priority
                                 (?C . "💤")) ;; Low priority
