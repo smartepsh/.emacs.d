@@ -300,6 +300,11 @@ install [[https://github.com/Leathong/openscad-LSP][openscad lsp]] first.
 * Markdown and Org Preview
 
 #+begin_src emacs-lisp
+  (use-package markdown-ts-mode
+    :straight nil
+    :mode (("\\.md\\'" . markdown-ts-mode)
+           ("\\.markdown\\'" . markdown-ts-mode)))
+
   ;; maple-preview runtime dependency. Name "web-server" collides in MELPA:
   ;; skeeto/emacs-web-server is actually simple-httpd; the real web-server
   ;; (with ws-start etc.) lives at eschulte/emacs-web-server.
@@ -310,14 +315,22 @@ install [[https://github.com/Leathong/openscad-LSP][openscad lsp]] first.
                           :repo "eschulte/emacs-web-server"
                           :local-repo "web-server"))
 
+  (use-package markdown-ts-appear
+    :straight (markdown-ts-appear
+               :type git
+               :host github
+               :repo "Thysrael/markdown-ts-appear"
+               :files ("*.el"))
+    :hook (markdown-ts-mode . markdown-ts-appear-mode))
+
   (use-package maple-preview
     :defer t
     :straight (maple-preview :type git :host github :repo "honmaple/emacs-maple-preview" :files ("*.el" "index.html" "static"))
     :commands maple-preview-mode
-    :hook (markdown-mode . maple-preview-mode)
+    :hook (markdown-ts-mode . maple-preview-mode)
     :hook (org-mode . maple-preview-mode)
     :config
-    (setq maple-preview-allow-modes '(org-mode markdown-mode)
+    (setq maple-preview-allow-modes '(org-mode markdown-ts-mode)
           maple-preview-host "localhost"           ;; 监听所有接口
           maple-preview-port 12399               ;; 固定端口
           maple-preview-auto-update t
