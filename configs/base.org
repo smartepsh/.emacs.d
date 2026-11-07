@@ -1271,6 +1271,131 @@ org-ref 辅助。可以用来下载论文等。
 ~brew install mactex~
 
 #+begin_src emacs-lisp
+  ;; 本节直接访问 org-latex-preview 的变量与钩子，先确保包已加载。
+  (require 'org-latex-preview)
+
+  ;;; 展示公式预览水平居中
+
+  (defun private/org-latex-preview--display-math-overlay-p (ov)
+    "判断覆盖 OV 预览的是否是独立成行的展示公式。
+即 \\\\[...\\\\]、$$...$$ 与 LaTeX 环境；行内的 \\\\(...\\\\) 与 $...$ 不算。"
+    (and (overlayp ov)
+         (overlay-buffer ov)
+         (save-excursion
+           (goto-char (overlay-start ov))
+           (when-let* ((elem (org-element-context)))
+             (pcase (org-element-type elem)
+               ('latex-environment t)
+               ('latex-fragment
+                (string-match-p
+                 "\\`\\(?:\\\\\\[\\|\\$\\$\\)"
+                 (or (org-element-property :value elem) ""))))))))
+
+  (defun private/org-latex-preview--center-justify (img)
+    "为图片 IMG 构造水平居中的 before-string 显示属性。
+`(N . image)' 表达式在 :align-to 这类水平位置上下文里取的是图片
+宽度的 N 倍，所以半宽就是 0.5；偏移随图片实际显示尺寸缩放，
+不写死像素。参见 (info \"(elisp) Pixel Specification\")。"
+    (propertize " "
+                'display `(space :align-to (- center (0.5 . ,img)))
+                'face 'default))
+
+  (defun private/org-latex-preview--remove-center (ov)
+    "移除 OV 上本模式添加的居中间距。
+只处理自己写入的 before-string，保留 Org 的错误标记等其他内容。"
+    (when-let* ((ours (and (overlayp ov) (overlay-buffer ov)
+                           (overlay-get ov 'private/org-latex-preview-center))))
+      (when (eq (overlay-get ov 'before-string) ours)
+        (overlay-put ov 'before-string nil))
+      (overlay-put ov 'private/org-latex-preview-center nil)))
+
+  (defun private/org-latex-preview-uncenter-overlay (ov)
+    "编辑打开覆盖 OV 时移除居中间距，保持原始源码不缩进。"
+    (private/org-latex-preview--remove-center ov))
+
+  (defun private/org-latex-preview-center-overlay (ov)
+    "覆盖 OV 预览展示公式时，为其图片添加水平居中间距。
+编辑中（org-view-text）、行内公式或图片尚未生成时，仅清理本模式
+自己留下的间距；Org 的错误叹号、编译指示等其他 before-string 优先，
+原样保留。"
+    (when (and (overlayp ov) (overlay-buffer ov))
+      (let* ((current (overlay-get ov 'before-string))
+             (foreign-p (and current
+                             (not (eq current
+                                      (overlay-get ov 'private/org-latex-preview-center)))))
+             (justify (and (not foreign-p)
+                           (not (overlay-get ov 'org-view-text))
+                           (private/org-latex-preview--display-math-overlay-p ov)
+                           (when-let* ((img (overlay-get ov 'org-preview-image)))
+                             (private/org-latex-preview--center-justify img)))))
+        (cond (justify
+               (overlay-put ov 'private/org-latex-preview-center justify)
+               (overlay-put ov 'before-string justify))
+              (foreign-p nil)
+              (t (private/org-latex-preview--remove-center ov))))))
+
+  (defun private/org-latex-preview--latex-overlays ()
+    "返回当前缓冲区中所有的公式预览覆盖。"
+    (cl-remove-if-not
+     (lambda (o) (eq (overlay-get o 'org-overlay-type) 'org-latex-overlay))
+     (overlays-in (point-min) (point-max))))
+
+  (define-minor-mode org-latex-preview-center-mode
+    "水平居中展示公式（\\\\[...\\\\]、$$...$$、LaTeX 环境）的预览图片。
+行内公式不受影响；正在编辑的公式不会缩进原始源码。"
+    :global nil
+    (require 'org-latex-preview)
+    (if org-latex-preview-center-mode
+        (progn
+          (add-hook 'org-latex-preview-overlay-open-functions
+                    #'private/org-latex-preview-uncenter-overlay nil 'local)
+          (add-hook 'org-latex-preview-overlay-close-functions
+                    #'private/org-latex-preview-center-overlay nil 'local)
+          (add-hook 'org-latex-preview-overlay-update-functions
+                    #'private/org-latex-preview-center-overlay nil 'local)
+          ;; 对已存在的预览覆盖立即生效
+          (mapc #'private/org-latex-preview-center-overlay
+                (private/org-latex-preview--latex-overlays)))
+      ;; 只移除本模式的本地钩子与自己写入的间距
+      (remove-hook 'org-latex-preview-overlay-open-functions
+                   #'private/org-latex-preview-uncenter-overlay 'local)
+      (remove-hook 'org-latex-preview-overlay-close-functions
+                   #'private/org-latex-preview-center-overlay 'local)
+      (remove-hook 'org-latex-preview-overlay-update-functions
+                   #'private/org-latex-preview-center-overlay 'local)
+      (mapc #'private/org-latex-preview--remove-center
+            (private/org-latex-preview--latex-overlays))))
+
+  ;;; 初次显示的公式预览
+
+  ;; `org-latex-preview-mode' 只跟踪新增/修改的公式，缓冲区里已有的
+  ;; 公式在启动时不会自动生成预览；而 `org-latex-preview' 带有
+  ;; (display-graphic-p) 保护，daemon 在 GUI 帧出现前调用会静默跳过。
+  ;; 这里借助 buffer-local 的 `window-buffer-change-functions'，在缓冲区
+  ;; 第一次真正显示在图形窗口时再生成一次预览（普通 GUI 启动与
+  ;; emacsclient 新建帧都覆盖）；非图形环境下的空操作不会标记初始化，
+  ;; 未显示的缓冲区（如后台 agenda）也完全不会编译。
+  (defvar-local private/org-latex-preview-initial-displayed nil
+    "本缓冲区是否已成功发起初次预览；不代表异步编译已完成。")
+
+  (defun private/org-latex-preview--initial-preview (window)
+    "本缓冲区第一次显示在图形窗口 WINDOW 中时，生成全缓冲区公式预览。
+只处理 WINDOW 当前确实展示本缓冲区的情况；window 切换/尺寸变化
+不会重复触发（一次性标记）。`org-latex-preview' 和编译器都以选中
+窗口/帧的显示参数为准，所以在选中 WINDOW 的上下文里调用；同步报错
+不算初始化成功，缓冲区下次显示时仍会重试。"
+    (when (and (eq (window-buffer window) (current-buffer))
+               (not private/org-latex-preview-initial-displayed)
+               (display-graphic-p (window-frame window))
+               (bound-and-true-p org-latex-preview-mode))
+      (with-selected-window window
+        (condition-case err
+            (progn
+              (org-latex-preview 'buffer)
+              (setq private/org-latex-preview-initial-displayed t))
+          (error
+           (message "Org LaTeX 初次预览失败：%s" (error-message-string err)))))))
+
   (defun private/org-latex-preview-local-path ()
     "本地 Org 文件使用相对文件名编译公式预览。"
     (unless (file-remote-p default-directory)
@@ -1283,7 +1408,22 @@ org-ref 辅助。可以用来下载论文等。
                  (cdr entry) :latex-compiler
                  '("%l -interaction nonstopmode -output-directory %o %b.tex"))))))
 
-  (add-hook 'org-mode-hook #'private/org-latex-preview-local-path)
+  (defun private/org-latex-preview-setup ()
+    "按依赖顺序启用公式预览：编译路径 -> 居中模式 -> 预览模式。
+模式开启前检查是否已激活，重复调用不会重装 live-preview 等生成器；
+初次预览推迟到缓冲区显示在图形窗口时（见
+`private/org-latex-preview--initial-preview'）。"
+    (private/org-latex-preview-local-path)
+    (unless (bound-and-true-p org-latex-preview-center-mode)
+      (org-latex-preview-center-mode 1))
+    (unless (bound-and-true-p org-latex-preview-mode)
+      (org-latex-preview-mode 1))
+    (add-hook 'window-buffer-change-functions
+              #'private/org-latex-preview--initial-preview nil 'local)
+    ;; 缓冲区已经显示在窗口里的情况（如 org-mode 重开），立即补一次。
+    (when-let* ((win (get-buffer-window (current-buffer) 0)))
+      (private/org-latex-preview--initial-preview win)))
+
   (plist-put org-latex-preview-appearance-options
              :page-width 0.8)
 
@@ -1293,7 +1433,8 @@ org-ref 辅助。可以用来下载论文等。
 
   ;; Turn on `org-latex-preview-mode', it's built into Org and much faster/more
   ;; featured than org-fragtog. (Remember to turn off/uninstall org-fragtog.)
-  (add-hook 'org-mode-hook 'org-latex-preview-mode)
+  ;; 单个入口保证顺序：编译路径 -> 居中 -> 预览；初次预览推迟到图形显示时。
+  (add-hook 'org-mode-hook #'private/org-latex-preview-setup)
 
   ;; ;; Block C-n, C-p etc from opening up previews when using `org-latex-preview-mode'
   ;; (setq org-latex-preview-mode-ignored-commands
@@ -1328,6 +1469,7 @@ org-ref 辅助。可以用来下载论文等。
     :defer t
     :hook (org-mode . org-cdlatex-mode))
 #+end_src
+
 * Math equation OCR
 #+begin_src emacs-lisp
   (use-package mathpix
