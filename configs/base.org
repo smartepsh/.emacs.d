@@ -1271,6 +1271,46 @@ org-ref 辅助。可以用来下载论文等。
 ~brew install mactex~
 
 #+begin_src emacs-lisp
+  (defun private/org-latex-preview-local-path ()
+    "本地 Org 文件使用相对文件名编译公式预览。"
+    (unless (file-remote-p default-directory)
+      (require 'org-latex-preview)
+      (setq-local org-latex-preview-process-alist
+                  (copy-tree org-latex-preview-process-alist))
+      (let ((entry (assq 'dvisvgm org-latex-preview-process-alist)))
+        (setcdr entry
+                (plist-put
+                 (cdr entry) :latex-compiler
+                 '("%l -interaction nonstopmode -output-directory %o %b.tex"))))))
+
+  (add-hook 'org-mode-hook #'private/org-latex-preview-local-path)
+  (plist-put org-latex-preview-appearance-options
+             :page-width 0.8)
+
+  ;; ;; Use dvisvgm to generate previews
+  ;; ;; You don't need this, it's the default:
+  ;; (setq org-latex-preview-process-default 'dvisvgm)
+
+  ;; Turn on `org-latex-preview-mode', it's built into Org and much faster/more
+  ;; featured than org-fragtog. (Remember to turn off/uninstall org-fragtog.)
+  (add-hook 'org-mode-hook 'org-latex-preview-mode)
+
+  ;; ;; Block C-n, C-p etc from opening up previews when using `org-latex-preview-mode'
+  ;; (setq org-latex-preview-mode-ignored-commands
+  ;;       '(next-line previous-line mwheel-scroll
+  ;;         scroll-up-command scroll-down-command))
+
+  ;; ;; Enable consistent equation numbering
+  ;; (setq org-latex-preview-numbered t)
+
+  ;; Bonus: Turn on live previews.  This shows you a live preview of a LaTeX
+  ;; fragment and updates the preview in real-time as you edit it.
+  ;; To preview only environments, set it to '(block edit-special) instead
+  (setq org-latex-preview-mode-display-live t)
+
+  ;; More immediate live-previews -- the default delay is 1 second
+  (setq org-latex-preview-mode-update-delay 0.25)
+
   (setq org-preview-latex-image-directory (concat base-temp-directory "latex/")
         org-preview-latex-default-process 'dvisvgm
         org-format-latex-options (plist-put org-format-latex-options :scale 2.5)
@@ -1283,15 +1323,6 @@ org-ref 辅助。可以用来下载论文等。
     :defer t
     :init
     (setq reftex-plug-into-AUCTeX t))
-
-  (use-package org-fragtog
-    ;; like org-modern, when cursor on fragment, edit it; left will render it.
-    :defer t
-    :init
-    (add-hook 'org-mode-hook 'org-latex-preview)
-    (add-hook 'org-mode-hook 'org-fragtog-mode)
-    :config
-    (setq org-fragtog-preview-delay 1))
 
   (use-package cdlatex
     :defer t

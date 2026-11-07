@@ -35,10 +35,14 @@
 (use-package org
   :straight (org :type git
                  :host nil
+                 :branch "main"
                  :repo "https://https.git.savannah.nongnu.org/git/org-mode.git"
-                 :branch "bugfix"))
+                 :files ("lisp/*.el" "lisp/org-version.el" "lisp/org-loaddefs.el" "etc")
+                 ))
+
 (org-babel-load-file
  (expand-file-name "config.org" user-emacs-directory))
+
 
 (provide 'init)
 ;;; init.el ends here
