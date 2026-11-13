@@ -1592,7 +1592,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
             _i_: idle             ^ ^                   _b_: add buffer        _Q_: disconnect
             ^ ^                   ^ ^                   _r_: add region        _c_: cancel
             "
-      ("n" (private/opencode-call opencode-new-session))
+      ("n" (private/opencode-call 'opencode-new-session))
       ("s" (private/opencode-call 'opencode-rename-session))
       ("k" (private/opencode-call 'opencode-kill-session))
       ("i" (private/opencode-call 'opencode-select-idle))
@@ -1616,7 +1616,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
      :states 'insert
      :keymaps 'opencode-session-mode-map
      "S-<return>" 'newline
-     "<return>" 'comint-send-input)
+     "<return>" (lambda () (interactive) (comint-send-input) (if (not (evil-normal-state-p)) (evil-normal-state))))
     (common-leader
       "po" 'private/opencode-project-entry)
     (local-leader
