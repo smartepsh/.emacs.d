@@ -1523,7 +1523,7 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
     ;; modeline setting
     (doom-modeline-def-modeline 'opencode
       '(major-mode matches bar process)
-      '(input-method buffer-position))
+      '(input-method))
     (add-hook 'opencode-session-mode-hook '(lambda () (doom-modeline-set-modeline 'opencode)))
 
     ;; helpers

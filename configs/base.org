@@ -1546,7 +1546,8 @@ org-ref 辅助。可以用来下载论文等。
 
 #+begin_src emacs-lisp
   (defun private/ebook-reading-ui ()
-    (consult-theme 'doom-nord-light)
+    ;; (consult-theme 'doom-nord-light)
+    (consult-theme 'ef-spring)
     (cnfonts--select-profile "profile2"))
 
   (defun private/prog-ui ()
