@@ -1617,8 +1617,14 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
      :keymaps 'opencode-session-mode-map
      "S-<return>" 'newline
      "<return>" (lambda () (interactive) (comint-send-input) (if (not (evil-normal-state-p)) (evil-normal-state))))
+    (general-define-key
+     :keymaps 'opencode-session-mode-map
+     "<tab>" 'hs-toggle-hiding
+     "<S-tab>" 'opencode--tab-dispatch
+     )
     (common-leader
-      "po" 'private/opencode-project-entry)
+      "po" 'opencode-select-session
+      "pO" 'opencode-select-open-session)
     (local-leader
       :keymaps '(opencode-session-mode-map)
       "o" 'private/opencode-hydra/body
