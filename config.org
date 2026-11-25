@@ -1094,6 +1094,10 @@ UI chrome 在 =early-init.el= 中通过 =default-frame-alist= 抑制，避免启
      :keymaps 'rime-mode-map
      "C-`" 'rime-send-keybinding))
 
+  (use-package rime-dict
+    :straight (rime-dict :type git :host github :repo "smartepsh/emacs-rime-dict" :branch "main" :files ("rime-dict.el"))
+    :commands (rime-dict-add-word rime-dict-add-shortcut))
+
   ;; 使用 key-echo 进行单修饰键触发（用于输入法切换）
   (use-package key-echo
     :straight (key-echo :type git :host github :repo "manateelazycat/key-echo" :branch "master" :files ("*"))
